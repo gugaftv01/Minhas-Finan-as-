@@ -141,9 +141,7 @@ dialog::backdrop{background:rgba(20,20,50,.55)}
   <div class="dh"><h2 id="dTitle"></h2><button class="del" id="delCat" type="button">Excluir título</button><button type="button" class="mx" id="xCat" aria-label="Fechar">×</button></div>
   <div>
     <form class="row" id="fGasto">
-      <label>Valor (R$)<input name="valor" type="number" step="0.01" min="0" required inputmode="decimal"></label>
-      <label>Data<input name="data" type="date" required></label>
-      <label>Observação<input name="desc" placeholder="Opcional"></label>
+      <label>Valor (R$)<input name="valor" type="number" step="0.01" min="0" required inputmode="decimal" placeholder="0,00"></label>
       <button class="pri">Lançar</button>
     </form>
     <div class="list" id="gastos"></div>
@@ -215,7 +213,7 @@ function renderCat(){
   const c=st.cats.find(x=>x.id===aberta);if(!c)return;
   $('dTitle').textContent=c.nome;
   const g=[...c.gastos].sort((a,b)=>b.data.localeCompare(a.data));
-  $('gastos').innerHTML=g.length?g.map(x=>`<div class="item"><div class="t">${dataBR(x.data)}<small>${esc(x.desc||'—')}</small></div><span class="m">${brl(x.valor)}</span><button class="del" data-delg="${x.id}">Excluir</button></div>`).join(''):'<p class="empty">Nenhum gasto lançado neste título.</p>';
+  $('gastos').innerHTML=g.length?g.map(x=>`<div class="item"><div class="t">${brl(x.valor)}<small>Lançado em ${dataBR(x.data)}</small></div><button class="del" data-delg="${x.id}">Excluir</button></div>`).join(''):'<p class="empty">Nenhum gasto lançado neste título.</p>';
 }
 
 // Navegação
@@ -231,7 +229,7 @@ addEventListener('hashchange',rota);
 $('cats').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='addCat'){$('fNew').reset();$('dNew').showModal();return}
-  aberta=b.dataset.c;$('fGasto').reset();$('fGasto').data.value=hoje();renderCat();$('dCat').showModal();
+  aberta=b.dataset.c;$('fGasto').reset();renderCat();$('dCat').showModal();$('fGasto').valor.focus();
 });
 $('fNew').addEventListener('submit',e=>{e.preventDefault();const n=e.target.nome.value.trim();if(!n)return;st.cats.push({id:uid(),nome:n,gastos:[]});save();render();$('dNew').close()});
 $('addTop').onclick=()=>{$('fNew').reset();$('dNew').showModal()};
@@ -239,7 +237,7 @@ $('xNew').onclick=()=>$('dNew').close();
 $('xCat').onclick=()=>$('dCat').close();
 $('dCat').addEventListener('close',()=>{aberta=null});
 $('fGasto').addEventListener('submit',e=>{e.preventDefault();const f=e.target;const c=st.cats.find(x=>x.id===aberta);
-  c.gastos.push({id:uid(),valor:+f.valor.value,data:f.data.value,desc:f.desc.value.trim()});save();f.valor.value='';f.desc.value='';render();f.valor.focus()});
+  c.gastos.push({id:uid(),valor:+f.valor.value,data:hoje(),desc:''});save();f.valor.value='';render();f.valor.focus()});
 $('gastos').addEventListener('click',e=>{const id=e.target.dataset.delg;if(!id)return;const c=st.cats.find(x=>x.id===aberta);c.gastos=c.gastos.filter(g=>g.id!==id);save();render()});
 let confirmar=0;
 $('delCat').onclick=e=>{
