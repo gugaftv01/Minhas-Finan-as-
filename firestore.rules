@@ -1,0 +1,19 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Mesmo código de usuário que está em ADMIN_UIDS no firebase-config.js
+    function eAdmin() {
+      return request.auth != null && request.auth.uid in ['COLE_AQUI_SEU_CODIGO'];
+    }
+
+    // Cada pessoa só lê e grava o próprio documento. O administrador só lê os dos outros.
+    match /usuarios/{uid} {
+      allow read: if request.auth != null && (request.auth.uid == uid || eAdmin());
+      allow write: if request.auth != null && request.auth.uid == uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
