@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Minhas finanças</title>
-<meta name="claude:search" content="Protótipo de controle de finanças pessoais em página branca e limpa. A pessoa registra gastos por categoria de despesa, adiciona novas categorias com um botão de mais, acompanha quem lhe deve dinheiro e calcula a média do salário recebido e do que ainda vai receber. Parece um app simples de orçamento doméstico.">
+<meta name="claude:search" content="Protótipo de controle de finanças pessoais em página branca no estilo de planilha. A pessoa lança valores em títulos de despesa com subitens, vê o total geral, o salário e a diferença do mês, adiciona novas categorias com um botão de mais, acompanha quem lhe deve dinheiro e calcula a média do salário recebido e do que ainda vai receber. Parece um app simples de orçamento doméstico.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <style>
 /* mesmo modelo da página de liturgia: fundo branco, faixa azul-marinho, cabeçalho roxo, faixas coloridas, Roboto */
@@ -43,6 +43,19 @@ section[hidden],[hidden]{display:none!important}
 .k0{--bg:#eef6fe;--st:#b9e0fb}.k1{--bg:#fef9e9;--st:#fce28a}.k2{--bg:#fff7ec;--st:#fdd3a8}
 .k3{--bg:#effafb;--st:#c6eef0}.k4{--bg:#f6f2fe;--st:#dcd3fb}.k5{--bg:#e8f7ed;--st:#9ee0b3}
 .k6{--bg:#fff0f2;--st:#fcccd4}.k7{--bg:#f5f9ea;--st:#d9ebab}.k8{--bg:#faf1eb;--st:#e8b896}
+.card .sub{display:flex;justify-content:space-between;gap:8px;padding:5px 12px;border-top:1px solid rgba(0,0,0,.06);font-size:14px}
+.card .sub span:last-child{white-space:nowrap}
+.card .ctot{display:flex;justify-content:space-between;align-items:end;gap:8px;padding:8px 12px 10px;margin-top:auto;border-top:1px solid rgba(0,0,0,.12)}
+.resumo{margin-top:14px;border:1px solid #d0d7e2;border-radius:10px;overflow:hidden}
+.resumo div{display:flex;justify-content:space-between;gap:10px;padding:10px 14px;font-weight:700;font-size:16px;border-top:1px solid #d0d7e2}
+.resumo div:first-child{border-top:0;background:var(--t1);color:#fff}
+.resumo .neg{color:var(--bad);background:#fdecea}.resumo .pos{color:var(--ok);background:#e6f4ea}
+.sublan{display:grid;grid-template-columns:minmax(0,1fr) 130px auto;gap:8px;align-items:center;padding:8px 10px;border:1px solid #d0d7e2;border-radius:10px;background:var(--bg,#f7f8fb);margin-bottom:6px}
+.sublan .nm{font-weight:700}.sublan .nm small{display:block;font-weight:400;font-size:12px;color:#555}
+.sublan input{min-height:40px}
+.addsub{display:flex;gap:8px;margin:10px 0}.addsub button{flex:none}
+.hist{margin-top:12px}.hist h3{font-size:14px;color:#444;margin-bottom:6px}
+@media(max-width:480px){.sublan{grid-template-columns:minmax(0,1fr) 110px}.sublan .nm{grid-column:1/-1}.sublan button{grid-column:2}}
 .cardadd{border:2px dashed #b9c0d0;background:#fff;align-items:center;justify-content:center;color:#1e8e3e;font-weight:700;min-height:92px;font-size:15px}
 .cardadd b{font-size:30px;line-height:1}
 form.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;align-items:end;padding:10px;border:1px solid #d0d7e2;border-radius:10px;background:#f7f8fb;margin-bottom:10px}
@@ -92,6 +105,7 @@ dialog::backdrop{background:rgba(20,20,50,.55)}
   <section id="s-despesas">
     <p class="lbl" id="mesTxt" style="margin:0 0 10px"></p>
     <div class="grid" id="cats"></div>
+    <div class="resumo" id="resumo"></div>
   </section>
 
   <section id="s-devedores" hidden>
@@ -140,11 +154,9 @@ dialog::backdrop{background:rgba(20,20,50,.55)}
 <dialog id="dCat">
   <div class="dh"><h2 id="dTitle"></h2><button class="del" id="delCat" type="button">Excluir título</button><button type="button" class="mx" id="xCat" aria-label="Fechar">×</button></div>
   <div>
-    <form class="row" id="fGasto">
-      <label>Valor (R$)<input name="valor" type="number" step="0.01" min="0" required inputmode="decimal" placeholder="0,00"></label>
-      <button class="pri">Lançar</button>
-    </form>
-    <div class="list" id="gastos"></div>
+    <div id="subs"></div>
+    <form class="addsub" id="fSub"><input name="nome" placeholder="Novo subitem (ex.: Internet)" aria-label="Nome do novo subitem"><button class="btn">+ Subitem</button></form>
+    <div class="hist"><h3>Lançamentos deste mês</h3><div class="list" id="gastos"></div></div>
   </div>
 </dialog>
 
@@ -160,8 +172,12 @@ dialog::backdrop{background:rgba(20,20,50,.55)}
 
 <script>
 {
-const KEY='minhas-financas-v1';
-const PADRAO=['Minha família','Conta de luz','Conta de gás','Conta de internet','Dízimo','Oferta','Apartamento/Aluguel','Carro','Despesa de gasolina'];
+const KEY='minhas-financas-v2';
+/* títulos e subitens da planilha */
+const PADRAO=[['Dízimo',['10%']],['Oferta',['Valor fixo']],['Carro',['Parcela','Gasolina']],
+ ['Apartamento',['Entrada do apartamento','Taxa de condomínio','Água','Luz','Parcela do apartamento']],
+ ['Família Venâncio',['Gás de cozinha','Energia']],['Marcela',['Inter','Nubank','Mercado Pago','Cartão Caixa','Americanas']],
+ ['Plano Vivo',[]],['Aula de inglês',[]],['Salgado',[]],['Arena Hope',[]]];
 const uid=()=>Math.random().toString(36).slice(2,10);
 const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -171,7 +187,9 @@ const mesNome=s=>{const[y,m]=s.split('-');return new Date(+y,+m-1,1).toLocaleDat
 
 let st;
 try{st=JSON.parse(localStorage.getItem(KEY))}catch(e){}
-if(!st)st={cats:PADRAO.map(n=>({id:uid(),nome:n,gastos:[]})),devs:[],recs:[],prevs:[]};
+const novaCat=(n,subs)=>({id:uid(),nome:n,subs:(subs.length?subs:['']).map(x=>({id:uid(),nome:x,gastos:[]}))});
+if(!st){let v1=null;try{v1=JSON.parse(localStorage.getItem('minhas-financas-v1'))}catch(e){}
+  st={cats:PADRAO.map(([n,s])=>novaCat(n,s)),devs:v1?.devs||[],recs:v1?.recs||[],prevs:v1?.prevs||[]}}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 
 const $=id=>document.getElementById(id);
@@ -179,16 +197,22 @@ const mesAtual=hoje().slice(0,7);
 let aberta=null;const tot={};
 const NOMES={despesas:['Despesas do mês','Total gasto: '],devedores:['Devedores','A receber: '],salario:['Média de salário','Média: ']};
 let secAtual='despesas';
+/* salário do mês: o recebido neste mês, ou a média se ainda não lançou */
+function salMes(){const r=st.recs.find(x=>x.mes===mesAtual);if(r)return {v:r.valor,l:'Salário'};
+  const m=st.recs.length?st.recs.reduce((a,x)=>a+x.valor,0)/st.recs.length:0;return {v:m,l:st.recs.length?'Salário (média)':'Salário (lance na aba Média de salário)'}}
 function hd(){const n=NOMES[secAtual];$('hdSec').textContent=n[0];$('hdTot').textContent=n[1]+(tot[secAtual]||'');$('addTop').hidden=secAtual!=='despesas'}
 
 function render(){
   // Despesas: total do mês atual por título
-  const doMes=c=>c.gastos.filter(g=>g.data.startsWith(mesAtual));
-  $('mesTxt').textContent='Lançamentos de '+mesNome(mesAtual)+'. Toque num título para lançar um gasto.';
-  tot.despesas=brl(st.cats.reduce((s,c)=>s+doMes(c).reduce((a,g)=>a+g.valor,0),0));
-  $('cats').innerHTML=st.cats.map((c,i)=>{const g=doMes(c);const t=g.reduce((a,x)=>a+x.valor,0);
-    return `<button class="card k${i%9}" data-c="${c.id}"><span class="ct">${esc(c.nome)}</span><span class="cb"><span class="n">${g.length?g.length+(g.length>1?' lançamentos':' lançamento'):'Nenhum gasto este mês'}</span><span class="v">${brl(t)}</span></span></button>`}).join('')
+  const doMes=sb=>sb.gastos.filter(g=>g.data.startsWith(mesAtual));
+  const tSub=sb=>doMes(sb).reduce((a,g)=>a+g.valor,0),tCat=c=>c.subs.reduce((a,sb)=>a+tSub(sb),0);
+  $('mesTxt').textContent='Lançamentos de '+mesNome(mesAtual)+'. Toque num título para colocar os valores.';
+  const geral=st.cats.reduce((a,c)=>a+tCat(c),0);tot.despesas=brl(geral);
+  $('cats').innerHTML=st.cats.map((c,i)=>{const nom=c.subs.filter(sb=>sb.nome);
+    return `<button class="card k${i%9}" data-c="${c.id}"><span class="ct">${esc(c.nome)}</span>${nom.map(sb=>`<span class="sub"><span>${esc(sb.nome)}</span><span>${brl(tSub(sb))}</span></span>`).join('')}<span class="ctot"><span class="n">Total</span><span class="v">${brl(tCat(c))}</span></span></button>`}).join('')
     +`<button class="card cardadd" id="addCat" aria-label="Adicionar título"><b>+</b>Novo título</button>`;
+  const sal=salMes();const dif=sal.v-geral;
+  $('resumo').innerHTML=`<div><span>Total geral</span><span>${brl(geral)}</span></div><div><span>${sal.l}</span><span>${brl(sal.v)}</span></div><div class="${dif<0?'neg':'pos'}"><span>Diferença</span><span>${brl(dif)}</span></div>`;
 
   // Devedores
   const abertos=st.devs.filter(d=>!d.pago);
@@ -212,8 +236,12 @@ function render(){
 function renderCat(){
   const c=st.cats.find(x=>x.id===aberta);if(!c)return;
   $('dTitle').textContent=c.nome;
-  const g=[...c.gastos].sort((a,b)=>b.data.localeCompare(a.data));
-  $('gastos').innerHTML=g.length?g.map(x=>`<div class="item"><div class="t">${brl(x.valor)}<small>Lançado em ${dataBR(x.data)}</small></div><button class="del" data-delg="${x.id}">Excluir</button></div>`).join(''):'<p class="empty">Nenhum gasto lançado neste título.</p>';
+  const k=st.cats.indexOf(c)%9;
+  $('subs').innerHTML=c.subs.map(sb=>{const t=sb.gastos.filter(g=>g.data.startsWith(mesAtual)).reduce((a,g)=>a+g.valor,0);
+    const dica=sb.nome==='10%'&&salMes().v?(salMes().v*.1).toFixed(2):'0,00';
+    return `<form class="sublan k${k}" data-s="${sb.id}"><span class="nm">${esc(sb.nome||c.nome)}<small>No mês: ${brl(t)}</small></span><input name="valor" type="number" step="0.01" min="0" required inputmode="decimal" placeholder="${dica}" aria-label="Valor de ${esc(sb.nome||c.nome)}"><button class="pri">Lançar</button></form>`}).join('');
+  const g=c.subs.flatMap(sb=>sb.gastos.filter(x=>x.data.startsWith(mesAtual)).map(x=>({...x,sub:sb.nome}))).sort((a,b)=>b.data.localeCompare(a.data));
+  $('gastos').innerHTML=g.length?g.map(x=>`<div class="item"><div class="t">${brl(x.valor)}<small>${x.sub?esc(x.sub)+' · ':''}lançado em ${dataBR(x.data)}</small></div><button class="del" data-delg="${x.id}">Excluir</button></div>`).join(''):'<p class="empty">Nenhum valor lançado este mês.</p>';
 }
 
 // Navegação
@@ -229,16 +257,22 @@ addEventListener('hashchange',rota);
 $('cats').addEventListener('click',e=>{
   const b=e.target.closest('button');if(!b)return;
   if(b.id==='addCat'){$('fNew').reset();$('dNew').showModal();return}
-  aberta=b.dataset.c;$('fGasto').reset();renderCat();$('dCat').showModal();$('fGasto').valor.focus();
+  aberta=b.dataset.c;renderCat();$('dCat').showModal();const i=$('subs').querySelector('input');if(i)i.focus();
 });
-$('fNew').addEventListener('submit',e=>{e.preventDefault();const n=e.target.nome.value.trim();if(!n)return;st.cats.push({id:uid(),nome:n,gastos:[]});save();render();$('dNew').close()});
+$('fNew').addEventListener('submit',e=>{e.preventDefault();const n=e.target.nome.value.trim();if(!n)return;st.cats.push(novaCat(n,[]));save();render();$('dNew').close()});
 $('addTop').onclick=()=>{$('fNew').reset();$('dNew').showModal()};
 $('xNew').onclick=()=>$('dNew').close();
 $('xCat').onclick=()=>$('dCat').close();
 $('dCat').addEventListener('close',()=>{aberta=null});
-$('fGasto').addEventListener('submit',e=>{e.preventDefault();const f=e.target;const c=st.cats.find(x=>x.id===aberta);
-  c.gastos.push({id:uid(),valor:+f.valor.value,data:hoje(),desc:''});save();f.valor.value='';render();f.valor.focus()});
-$('gastos').addEventListener('click',e=>{const id=e.target.dataset.delg;if(!id)return;const c=st.cats.find(x=>x.id===aberta);c.gastos=c.gastos.filter(g=>g.id!==id);save();render()});
+const catAb=()=>st.cats.find(x=>x.id===aberta);
+$('subs').addEventListener('submit',e=>{e.preventDefault();const f=e.target,c=catAb(),sb=c.subs.find(x=>x.id===f.dataset.s);
+  sb.gastos.push({id:uid(),valor:+f.valor.value,data:hoje()});save();render();
+  const n=$('subs').querySelector(`[data-s="${sb.id}"] input`);if(n)n.focus()});
+$('fSub').addEventListener('submit',e=>{e.preventDefault();const n=e.target.nome.value.trim();if(!n)return;const c=catAb();
+  /* título sem subitens: o item sem nome vira o primeiro subitem com o nome do título */
+  const vazio=c.subs.find(x=>!x.nome);if(vazio)vazio.nome=c.nome;
+  c.subs.push({id:uid(),nome:n,gastos:[]});save();e.target.reset();render()});
+$('gastos').addEventListener('click',e=>{const id=e.target.dataset.delg;if(!id)return;for(const sb of catAb().subs)sb.gastos=sb.gastos.filter(g=>g.id!==id);save();render()});
 let confirmar=0;
 $('delCat').onclick=e=>{
   if(Date.now()-confirmar>3000){confirmar=Date.now();e.target.textContent='Clique de novo para excluir';setTimeout(()=>e.target.textContent='Excluir título',3000);return}
