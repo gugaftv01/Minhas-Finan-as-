@@ -5,89 +5,97 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Minhas finanças</title>
 <meta name="claude:search" content="Protótipo de controle de finanças pessoais em página branca e limpa. A pessoa registra gastos por categoria de despesa, adiciona novas categorias com um botão de mais, acompanha quem lhe deve dinheiro e calcula a média do salário recebido e do que ainda vai receber. Parece um app simples de orçamento doméstico.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff,#0a0d18);--ink:light-dark(#111,#eef0f6);--mut:light-dark(#6b7280,#9aa1b2);--line:light-dark(#e8e8ec,#232838);--soft:light-dark(#f6f7f9,#131828);--acc:light-dark(#1240e0,#7d9bff);--ok:light-dark(#0f7a3d,#5fd393);--bad:light-dark(#b42318,#ff8a80)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+/* mesmo modelo da página de liturgia: fundo branco, faixa azul-marinho, cabeçalho roxo, faixas coloridas, Roboto */
+:root{color-scheme:light;--t1:#1c1c4f;--t2:#3c3a9e;--ok:#137333;--bad:#b3261e}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:"Space Grotesk",Inter,sans-serif;line-height:1.1;margin:0}
-h1{font-size:clamp(28px,5vw,40px)}h2{font-size:24px}h3{font-size:17px;font-weight:600}
-.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
-header{border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5}
-.bar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding-block:14px}
-.logo{font:600 19px "Space Grotesk",sans-serif;margin-inline-end:auto}
-nav{display:flex;gap:4px;overflow-x:auto}
-nav a{flex:none;padding:10px 14px;border-radius:999px;color:var(--mut);text-decoration:none;font-weight:500;min-height:44px;display:flex;align-items:center}
-nav a[aria-current]{background:var(--ink);color:var(--bg)}
-nav a:hover:not([aria-current]){background:var(--soft);color:var(--ink)}
-main{padding-block:32px 64px}
-section[hidden]{display:none}
-.head{display:flex;align-items:end;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:24px}
-.head p{margin:6px 0 0;color:var(--mut)}
-.big{font:600 clamp(30px,5vw,44px)/1 "Space Grotesk",sans-serif}
-.lbl{font-size:13px;color:var(--mut)}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,250px),1fr));gap:14px}
-.card{border:1px solid var(--line);border-radius:14px;padding:18px;background:var(--bg);display:flex;flex-direction:column;gap:10px;cursor:pointer;text-align:start;font:inherit;color:inherit;min-height:132px;transition:border-color .15s}
-.card:hover,.card:focus-visible{border-color:var(--acc)}
-.card .v{font:600 24px "Space Grotesk",sans-serif;margin-top:auto}
-.card .n{font-size:13px;color:var(--mut)}
-.add{border:1.5px dashed var(--line);color:var(--mut);align-items:center;justify-content:center;font-size:15px}
-.add b{font-size:34px;line-height:1;font-weight:400;color:var(--acc)}
-button,.btn{font:500 15px Inter,sans-serif;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 16px;min-height:44px;cursor:pointer}
-.pri{background:var(--acc);border-color:var(--acc);color:#fff}
-.ghost{border-color:transparent;color:var(--mut)}
-.ghost:hover{color:var(--bad)}
-input,select{font:16px Inter,sans-serif;border:1px solid var(--line);border-radius:10px;padding:0 12px;min-height:44px;background:var(--bg);color:var(--ink);width:100%}
-:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-form.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:10px;align-items:end;padding:16px;border:1px solid var(--line);border-radius:14px;margin-bottom:18px}
-form.row label{display:grid;gap:4px;font-size:13px;color:var(--mut)}
-.list{border-top:1px solid var(--line)}
-.item{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line);flex-wrap:wrap}
-.item .t{flex:1 1 180px}
-.item .t small{display:block;color:var(--mut);font-size:13px}
-.item .m{font:600 17px "Space Grotesk",sans-serif;white-space:nowrap}
-.empty{color:var(--mut);padding:20px 0}
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:14px;margin-bottom:28px}
-.stat{padding:18px;border-radius:14px;background:var(--soft)}
-.stat .big{font-size:30px;margin-top:6px}
-.pill{font-size:13px;padding:3px 10px;border-radius:999px;background:var(--soft);color:var(--mut)}
-.paid .m{color:var(--ok);text-decoration:line-through}
-.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:32px}
-dialog{border:0;border-radius:18px;padding:0;width:min(560px,calc(100% - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.25)}
-dialog::backdrop{background:rgba(10,13,24,.35)}
-.dh{display:flex;align-items:center;gap:12px;padding:20px 20px 4px}
-.dh h2{margin-inline-end:auto}
-.db{padding:12px 20px 20px}
-.note{font-size:13px;color:var(--mut);margin-top:28px}
-@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+body{margin:0;background:#fff;color:#1f1f1f;font:15px/1.4 Roboto,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.15}
+.wrap{max-width:1180px;margin:0 auto;padding:16px 12px 40px}
+.tt{background:var(--t1);color:#fff;font-weight:700;font-size:20px;text-align:center;padding:14px 10px;border-radius:10px 10px 0 0;letter-spacing:.02em}
+.hd{background:var(--t2);color:#fff;font-weight:700;padding:9px 12px;border-radius:0 0 10px 10px;display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:12px}
+.hd b{font-size:17px}
+.progbar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:14px;padding:10px;border:1px solid #d0d7e2;border-radius:10px;background:#f7f8fb}
+.progbar .sp{flex:1}
+.btn,button{font:inherit;font-weight:500;font-size:14px;min-height:42px;padding:0 14px;border-radius:8px;border:1px solid #c7c7c7;background:#fff;color:#1f1f1f;cursor:pointer;white-space:nowrap}
+.btn:hover{background:#f1f3f4}
+.pri{background:var(--t2)!important;border-color:var(--t2)!important;color:#fff!important}
+.pri:hover{filter:brightness(.9)}
+.add{background:#1e8e3e!important;border-color:#137333!important;color:#fff!important;font-weight:700}
+.add:hover{background:#137333!important}
+.del{color:var(--bad);border-color:#f0b8b3}
+.del:hover{background:#fdecea}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+nav a{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border-radius:8px;border:1px solid #c7c7c7;background:#fff;color:#1f1f1f;text-decoration:none;font-weight:500}
+nav a:hover{background:#f1f3f4}
+nav a[aria-current]{background:var(--t2);border-color:var(--t2);color:#fff}
+:focus-visible{outline:3px solid var(--t2);outline-offset:2px}
+section[hidden],[hidden]{display:none!important}
+.lbl{font-size:13px;color:#555}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,240px),1fr));gap:10px}
+.card{display:flex;flex-direction:column;padding:0;border:1px solid rgba(0,0,0,.1);border-radius:10px;overflow:hidden;background:var(--bg);text-align:start;min-height:0;white-space:normal;font-weight:400}
+.card:hover{filter:brightness(.97);background:var(--bg)}
+.card .ct{background:var(--st);font-weight:700;font-size:15px;padding:9px 12px}
+.card .cb{padding:10px 12px 12px;display:flex;justify-content:space-between;align-items:end;gap:8px}
+.card .v{font-weight:700;font-size:20px}
+.card .n{font-size:12px;color:#555}
+.k0{--bg:#eef6fe;--st:#b9e0fb}.k1{--bg:#fef9e9;--st:#fce28a}.k2{--bg:#fff7ec;--st:#fdd3a8}
+.k3{--bg:#effafb;--st:#c6eef0}.k4{--bg:#f6f2fe;--st:#dcd3fb}.k5{--bg:#e8f7ed;--st:#9ee0b3}
+.k6{--bg:#fff0f2;--st:#fcccd4}.k7{--bg:#f5f9ea;--st:#d9ebab}.k8{--bg:#faf1eb;--st:#e8b896}
+.cardadd{border:2px dashed #b9c0d0;background:#fff;align-items:center;justify-content:center;color:#1e8e3e;font-weight:700;min-height:92px;font-size:15px}
+.cardadd b{font-size:30px;line-height:1}
+form.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,150px),1fr));gap:8px;align-items:end;padding:10px;border:1px solid #d0d7e2;border-radius:10px;background:#f7f8fb;margin-bottom:10px}
+form.row label{display:grid;gap:3px;font-size:13px;font-weight:700;color:#444}
+input{font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border:1px solid #c7c7c7;border-radius:8px;background:#fff;width:100%}
+input:focus{outline:none;border-color:var(--t2);box-shadow:0 0 0 2px var(--t2)}
+.list{display:grid;gap:6px}
+.item{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:8px 10px;border:1px solid #d0d7e2;border-radius:10px;background:#fff}
+.item .t{flex:1 1 160px;font-weight:700}
+.item .t small{display:block;font-weight:400;color:#666;font-size:12px}
+.item .m{font-weight:700;font-size:16px;white-space:nowrap}
+.item button{min-height:36px;font-size:13px}
+.paid{background:#e6f4ea;border-color:#b7dfc3}.paid .m{color:var(--ok);text-decoration:line-through}
+.empty{padding:14px;text-align:center;color:#666;border:1px dashed #c7c7c7;border-radius:10px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:10px;margin-bottom:16px}
+.stat{border:1px solid rgba(0,0,0,.1);border-radius:10px;overflow:hidden;background:var(--bg)}
+.stat .ct{background:var(--st);font-weight:700;font-size:13px;padding:7px 12px}
+.stat .big{font-weight:700;font-size:24px;padding:10px 12px}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:20px}
+.sec{background:var(--t2);color:#fff;font-weight:700;font-size:15px;padding:8px 12px;border-radius:10px 10px 0 0}
+.sec+p{margin:0 0 8px;padding:6px 12px;background:#f7f8fb;border:1px solid #d0d7e2;border-top:0;border-radius:0 0 10px 10px;font-size:13px;color:#555}
+dialog{border:0;border-radius:14px;padding:22px 20px 18px;width:min(560px,calc(100% - 24px));max-height:calc(100dvh - 28px);background:#fff;color:#1f1f1f;box-shadow:0 20px 50px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,20,50,.55)}
+.dh{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.dh h2{margin-inline-end:auto;font-size:20px;color:var(--t1)}
+.mx{width:40px;height:40px;min-height:40px;padding:0;border-radius:50%;border:0;background:#f1f3f4;font-size:22px}
+.mx:hover{background:#e3e5e8}
+.note{font-size:13px;color:#555;margin-top:14px}
+@media(max-width:600px){.tt{font-size:17px}.progbar .sp{display:none}.progbar nav,.progbar nav a{flex:1 1 auto;justify-content:center}}
 </style>
 </head>
 <body>
-<header><div class="wrap bar">
-  <div class="logo">Minhas finanças</div>
-  <nav aria-label="Seções">
-    <a href="#despesas" data-s="despesas">Despesas</a>
-    <a href="#devedores" data-s="devedores">Devedores</a>
-    <a href="#salario" data-s="salario">Média de salário</a>
-  </nav>
-</div></header>
+
 
 <main class="wrap">
+  <div class="tt">MINHAS FINANÇAS | CONTROLE DO MÊS</div>
+  <div class="hd"><span id="hdSec">Despesas</span><span id="hdTot"></span></div>
+  <div class="progbar">
+    <nav aria-label="Seções">
+      <a href="#despesas" data-s="despesas">💸 Despesas</a>
+      <a href="#devedores" data-s="devedores">🤝 Devedores</a>
+      <a href="#salario" data-s="salario">💰 Média de salário</a>
+    </nav>
+    <span class="sp"></span>
+    <button class="btn add" id="addTop" type="button">+ Novo título</button>
+  </div>
   <section id="s-despesas">
-    <div class="head">
-      <div><h1>Despesas do mês</h1><p id="mesTxt"></p></div>
-      <div style="text-align:end"><div class="lbl">Total gasto</div><div class="big" id="totDesp"></div></div>
-    </div>
+    <p class="lbl" id="mesTxt" style="margin:0 0 10px"></p>
     <div class="grid" id="cats"></div>
   </section>
 
   <section id="s-devedores" hidden>
-    <div class="head">
-      <div><h1>Devedores</h1><p>Pessoas que te devem dinheiro.</p></div>
-      <div style="text-align:end"><div class="lbl">A receber de devedores</div><div class="big" id="totDev"></div></div>
-    </div>
+    <p class="lbl" style="margin:0 0 10px">Pessoas que te devem dinheiro. Marque como pago quando acertarem.</p>
     <form class="row" id="fDev">
       <label>Nome<input name="nome" required placeholder="Ex.: João"></label>
       <label>Valor (R$)<input name="valor" type="number" step="0.01" min="0" required inputmode="decimal"></label>
@@ -98,17 +106,14 @@ dialog::backdrop{background:rgba(10,13,24,.35)}
   </section>
 
   <section id="s-salario" hidden>
-    <div class="head">
-      <div><h1>Média de salário</h1><p>O que você já recebeu e o que ainda vai receber.</p></div>
-    </div>
     <div class="stats">
-      <div class="stat"><div class="lbl">Média recebida por mês</div><div class="big" id="media"></div></div>
-      <div class="stat"><div class="lbl">Total recebido</div><div class="big" id="totRec"></div></div>
-      <div class="stat"><div class="lbl">Ainda vai receber</div><div class="big" id="totPrev"></div></div>
+      <div class="stat k0"><div class="ct">Média recebida por mês</div><div class="big" id="media"></div></div>
+      <div class="stat k5"><div class="ct">Total recebido</div><div class="big" id="totRec"></div></div>
+      <div class="stat k1"><div class="ct">Ainda vai receber</div><div class="big" id="totPrev"></div></div>
     </div>
     <div class="cols">
       <div>
-        <h2>Recebido</h2><p class="lbl">Quanto você recebeu em cada mês.</p>
+        <div class="sec">Recebido</div><p>Quanto você recebeu em cada mês.</p>
         <form class="row" id="fRec">
           <label>Mês<input name="mes" type="month" required></label>
           <label>Valor (R$)<input name="valor" type="number" step="0.01" min="0" required inputmode="decimal"></label>
@@ -117,7 +122,7 @@ dialog::backdrop{background:rgba(10,13,24,.35)}
         <div class="list" id="recs"></div>
       </div>
       <div>
-        <h2>A receber</h2><p class="lbl">Pagamentos que ainda vão cair.</p>
+        <div class="sec">A receber</div><p>Pagamentos que ainda vão cair.</p>
         <form class="row" id="fPrev">
           <label>Data prevista<input name="data" type="date" required></label>
           <label>Valor (R$)<input name="valor" type="number" step="0.01" min="0" required inputmode="decimal"></label>
@@ -133,8 +138,8 @@ dialog::backdrop{background:rgba(10,13,24,.35)}
 </main>
 
 <dialog id="dCat">
-  <div class="dh"><h2 id="dTitle"></h2><button class="ghost" id="delCat" type="button">Excluir título</button><button type="button" id="xCat" aria-label="Fechar">✕</button></div>
-  <div class="db">
+  <div class="dh"><h2 id="dTitle"></h2><button class="del" id="delCat" type="button">Excluir título</button><button type="button" class="mx" id="xCat" aria-label="Fechar">×</button></div>
+  <div>
     <form class="row" id="fGasto">
       <label>Valor (R$)<input name="valor" type="number" step="0.01" min="0" required inputmode="decimal"></label>
       <label>Data<input name="data" type="date" required></label>
@@ -148,7 +153,7 @@ dialog::backdrop{background:rgba(10,13,24,.35)}
 <dialog id="dNew">
   <form id="fNew">
     <div class="dh"><h2>Novo título</h2></div>
-    <div class="db" style="display:grid;gap:14px">
+    <div style="display:grid;gap:14px">
       <label class="lbl" style="display:grid;gap:4px">Nome da despesa<input name="nome" required placeholder="Ex.: Mercado"></label>
       <div style="display:flex;gap:10px;justify-content:end"><button type="button" id="xNew">Cancelar</button><button class="pri">Criar</button></div>
     </div>
@@ -173,32 +178,36 @@ const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(st))}catch(e){}};
 
 const $=id=>document.getElementById(id);
 const mesAtual=hoje().slice(0,7);
-let aberta=null;
+let aberta=null;const tot={};
+const NOMES={despesas:['Despesas do mês','Total gasto: '],devedores:['Devedores','A receber: '],salario:['Média de salário','Média: ']};
+let secAtual='despesas';
+function hd(){const n=NOMES[secAtual];$('hdSec').textContent=n[0];$('hdTot').textContent=n[1]+(tot[secAtual]||'');$('addTop').hidden=secAtual!=='despesas'}
 
 function render(){
   // Despesas: total do mês atual por título
   const doMes=c=>c.gastos.filter(g=>g.data.startsWith(mesAtual));
-  $('mesTxt').textContent='Lançamentos de '+mesNome(mesAtual)+'. Clique num título para lançar um gasto.';
-  $('totDesp').textContent=brl(st.cats.reduce((s,c)=>s+doMes(c).reduce((a,g)=>a+g.valor,0),0));
-  $('cats').innerHTML=st.cats.map(c=>{const g=doMes(c);const t=g.reduce((a,x)=>a+x.valor,0);
-    return `<button class="card" data-c="${c.id}"><h3>${esc(c.nome)}</h3><span class="n">${g.length?g.length+(g.length>1?' lançamentos':' lançamento'):'Nenhum gasto este mês'}</span><span class="v">${brl(t)}</span></button>`}).join('')
-    +`<button class="card add" id="addCat" aria-label="Adicionar título"><b>+</b>Novo título</button>`;
+  $('mesTxt').textContent='Lançamentos de '+mesNome(mesAtual)+'. Toque num título para lançar um gasto.';
+  tot.despesas=brl(st.cats.reduce((s,c)=>s+doMes(c).reduce((a,g)=>a+g.valor,0),0));
+  $('cats').innerHTML=st.cats.map((c,i)=>{const g=doMes(c);const t=g.reduce((a,x)=>a+x.valor,0);
+    return `<button class="card k${i%9}" data-c="${c.id}"><span class="ct">${esc(c.nome)}</span><span class="cb"><span class="n">${g.length?g.length+(g.length>1?' lançamentos':' lançamento'):'Nenhum gasto este mês'}</span><span class="v">${brl(t)}</span></span></button>`}).join('')
+    +`<button class="card cardadd" id="addCat" aria-label="Adicionar título"><b>+</b>Novo título</button>`;
 
   // Devedores
   const abertos=st.devs.filter(d=>!d.pago);
-  $('totDev').textContent=brl(abertos.reduce((s,d)=>s+d.valor,0));
-  $('devs').innerHTML=st.devs.length?st.devs.map(d=>`<div class="item ${d.pago?'paid':''}"><div class="t">${esc(d.nome)}<small>${esc(d.desc||'Sem motivo')} · desde ${dataBR(d.data)}</small></div><span class="m">${brl(d.valor)}</span><button data-pago="${d.id}">${d.pago?'Desfazer':'Marcar pago'}</button><button class="ghost" data-deldev="${d.id}" aria-label="Excluir">Excluir</button></div>`).join(''):'<p class="empty">Ninguém te deve nada por enquanto.</p>';
+  tot.devedores=brl(abertos.reduce((s,d)=>s+d.valor,0));
+  $('devs').innerHTML=st.devs.length?st.devs.map(d=>`<div class="item ${d.pago?'paid':''}"><div class="t">${esc(d.nome)}<small>${esc(d.desc||'Sem motivo')} · desde ${dataBR(d.data)}</small></div><span class="m">${brl(d.valor)}</span><button data-pago="${d.id}">${d.pago?'Desfazer':'Marcar pago'}</button><button class="del" data-deldev="${d.id}" aria-label="Excluir">Excluir</button></div>`).join(''):'<p class="empty">Ninguém te deve nada por enquanto.</p>';
 
   // Salário
   const recs=[...st.recs].sort((a,b)=>b.mes.localeCompare(a.mes));
   const totRec=recs.reduce((s,r)=>s+r.valor,0);
   $('totRec').textContent=brl(totRec);
   $('media').textContent=brl(recs.length?totRec/recs.length:0);
-  $('recs').innerHTML=recs.length?recs.map(r=>`<div class="item"><div class="t" style="text-transform:capitalize">${mesNome(r.mes)}</div><span class="m">${brl(r.valor)}</span><button class="ghost" data-delrec="${r.id}">Excluir</button></div>`).join(''):'<p class="empty">Nenhum salário lançado ainda.</p>';
+  $('recs').innerHTML=recs.length?recs.map(r=>`<div class="item"><div class="t" style="text-transform:capitalize">${mesNome(r.mes)}</div><span class="m">${brl(r.valor)}</span><button class="del" data-delrec="${r.id}">Excluir</button></div>`).join(''):'<p class="empty">Nenhum salário lançado ainda.</p>';
   const prevs=[...st.prevs].sort((a,b)=>a.data.localeCompare(b.data));
   $('totPrev').textContent=brl(prevs.reduce((s,p)=>s+p.valor,0));
-  $('prevs').innerHTML=prevs.length?prevs.map(p=>`<div class="item"><div class="t">${esc(p.desc||'Salário')}<small>Previsto para ${dataBR(p.data)}</small></div><span class="m">${brl(p.valor)}</span><button data-recebi="${p.id}">Recebi</button><button class="ghost" data-delprev="${p.id}">Excluir</button></div>`).join(''):'<p class="empty">Nada previsto.</p>';
+  $('prevs').innerHTML=prevs.length?prevs.map(p=>`<div class="item"><div class="t">${esc(p.desc||'Salário')}<small>Previsto para ${dataBR(p.data)}</small></div><span class="m">${brl(p.valor)}</span><button data-recebi="${p.id}">Recebi</button><button class="del" data-delprev="${p.id}">Excluir</button></div>`).join(''):'<p class="empty">Nada previsto.</p>';
 
+  tot.salario=brl(recs.length?totRec/recs.length:0);hd();
   if(aberta)renderCat();
 }
 
@@ -206,7 +215,7 @@ function renderCat(){
   const c=st.cats.find(x=>x.id===aberta);if(!c)return;
   $('dTitle').textContent=c.nome;
   const g=[...c.gastos].sort((a,b)=>b.data.localeCompare(a.data));
-  $('gastos').innerHTML=g.length?g.map(x=>`<div class="item"><div class="t">${dataBR(x.data)}<small>${esc(x.desc||'—')}</small></div><span class="m">${brl(x.valor)}</span><button class="ghost" data-delg="${x.id}">Excluir</button></div>`).join(''):'<p class="empty">Nenhum gasto lançado neste título.</p>';
+  $('gastos').innerHTML=g.length?g.map(x=>`<div class="item"><div class="t">${dataBR(x.data)}<small>${esc(x.desc||'—')}</small></div><span class="m">${brl(x.valor)}</span><button class="del" data-delg="${x.id}">Excluir</button></div>`).join(''):'<p class="empty">Nenhum gasto lançado neste título.</p>';
 }
 
 // Navegação
@@ -214,6 +223,7 @@ function rota(){
   const s=['despesas','devedores','salario'].includes(location.hash.slice(1))?location.hash.slice(1):'despesas';
   for(const a of document.querySelectorAll('nav a'))a.toggleAttribute('aria-current',a.dataset.s===s);
   for(const id of ['despesas','devedores','salario'])$('s-'+id).hidden=id!==s;
+  secAtual=s;if(tot.despesas)hd();
 }
 addEventListener('hashchange',rota);
 
@@ -224,6 +234,7 @@ $('cats').addEventListener('click',e=>{
   aberta=b.dataset.c;$('fGasto').reset();$('fGasto').data.value=hoje();renderCat();$('dCat').showModal();
 });
 $('fNew').addEventListener('submit',e=>{e.preventDefault();const n=e.target.nome.value.trim();if(!n)return;st.cats.push({id:uid(),nome:n,gastos:[]});save();render();$('dNew').close()});
+$('addTop').onclick=()=>{$('fNew').reset();$('dNew').showModal()};
 $('xNew').onclick=()=>$('dNew').close();
 $('xCat').onclick=()=>$('dCat').close();
 $('dCat').addEventListener('close',()=>{aberta=null});
