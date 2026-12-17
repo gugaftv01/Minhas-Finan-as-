@@ -435,6 +435,14 @@ body.escuro .cdadd,body.escuro .dmais{background:#1d221f;color:#e7ece8;border-co
 .chips.obq .obin{grid-column:1/-1;margin:0 0 4px;text-align:left}
 #dOnb .chips.obq .obin .cdadd{min-height:0;width:26px;height:26px;padding:0;border-radius:50%}#dOnb .chips.obq .obin .cdrm{min-height:0;padding:0 6px;border-radius:6px}#dOnb .obin .obh{justify-content:space-between}.obin{position:relative}#dOnb .chips.obq .obin .obfx{position:absolute;top:4px;right:4px;font-size:18px;padding:2px 8px}#dOnb .obin>label:first-of-type,#dOnb .obin>.obh{padding-right:30px}
 #dOnb .chips.obq button .chx{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:6px;border-radius:50%;background:rgba(0,0,0,.18);font-size:14px;line-height:1;flex:none}#dOnb .chips.obq button{gap:0}
+#nMulti .chips.obq{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}#nMulti .chips.obq button{justify-content:center;text-align:center;min-height:44px;padding:8px 10px}
+#nMulti .chips.obq button .chx{display:inline-grid;place-items:center;width:20px;height:20px;margin-left:6px;border-radius:50%;background:rgba(0,0,0,.18);font-size:14px;line-height:1}
+#nMulti .obin{grid-column:1/-1;position:relative;display:grid;gap:8px;text-align:left;padding:12px;border:1px solid #e2e2e2;border-radius:10px;font-weight:400}#nMulti .obin label{display:grid;gap:4px}#nMulti .obin input,#nMulti .obin select{font:inherit;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid #c7c7c7;border-radius:8px}
+#nMulti .obin .obfx{position:absolute;top:6px;right:6px;font-size:18px;padding:2px 8px;min-height:0}#nMulti .obin .cdadd{min-height:0;width:26px;height:26px;padding:0;border-radius:50%}#nMulti .obin .cdrm{min-height:0;padding:0 6px}#nMulti .obh{justify-content:space-between;padding-right:0}#nMulti .row2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+body.escuro #nMulti .obin{border-color:#3a423d}body.escuro #nMulti .obin input,body.escuro #nMulti .obin select{background:#1d221f;color:#e7ece8;border-color:#3a423d}
+#tut .tchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding-top:6px}#tut .tchips span{padding:6px 12px;border:1px solid #ccc;border-radius:999px;font-size:14px;background:#fff;color:#222}#tut .tchips span.on{background:#222;color:#fff;border-color:#222}#tut .tchips b{margin-left:4px}
+#tut .tsubs{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px;font-size:13px;color:#777}#tut .tsubs .tpl{display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid #ccc;border-radius:50%;color:#222;background:#fff;animation:tPulso 1.8s ease-in-out infinite}
+#tut.g7 .tchips span:nth-child(3){animation:tPulso 1.8s ease-in-out infinite}#tut.g7 .tdedo{top:48px;left:auto;right:30%}
 </style>
 </head>
 <body>
@@ -693,7 +701,9 @@ body.escuro .cdadd,body.escuro .dmais{background:#1d221f;color:#e7ece8;border-co
     <div class="dh" style="display:flex;justify-content:space-between;align-items:center"><h2>Nova despesa</h2><button type="button" class="xfecha" id="newX" aria-label="Fechar sem salvar">✕</button></div>
     <div style="display:grid;gap:14px">
       <label class="lbl soTodos" style="display:grid;gap:4px">Perfil<select name="perfil" id="selPerfil" style="font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border:1px solid #c7c7c7;border-radius:8px;background:#fff"></select></label>
-      <label class="lbl" style="display:grid;gap:4px">Nome da despesa<input name="nome" required placeholder="Ex.: Mercado"></label>
+      <div class="lbl" style="display:grid;gap:6px">Escolha várias de uma vez<span style="font-weight:400;font-size:13px;color:#777">Toque nas despesas e já coloque o valor de cada uma.</span><div id="nMulti"></div></div>
+      <div class="lbl" style="font-size:13px;color:#777">Ou crie uma com o nome que quiser:</div>
+      <label class="lbl" style="display:grid;gap:4px">Nome da despesa<input name="nome" placeholder="Ex.: Mercado"></label>
       <div class="lbl" style="display:grid;gap:6px">Subtítulos (opcional)<div id="newDs" class="dbox"></div><button type="button" class="dmais" id="newDa">+ Subtítulo</button></div>
       <div class="tipo" role="radiogroup" aria-label="Tipo de despesa"><label><input type="radio" name="tipo" value="comum" checked><span>Comum</span></label><label><input type="radio" name="tipo" value="parc"><span>Parcelado</span></label><label><input type="radio" name="tipo" value="cart"><span>Cartão de crédito</span></label></div>
       <div class="passo" data-t="parc" hidden>
@@ -1014,8 +1024,14 @@ const tipoNew=()=>$('fNew').querySelector('input[name="tipo"]:checked').value;
 function passoNew(){const t=tipoNew();$('fNew').querySelectorAll('.passo').forEach(d=>d.hidden=d.dataset.t!==t);const f=FN;
   f.pn.required=f.pv.required=t==='parc';if(t==='parc'&&!f.pi.value)f.pi.value=mesHoje}
 $('fNew').addEventListener('change',e=>{if(e.target.name==='tipo')passoNew()});
-$('fNew').addEventListener('submit',e=>{e.preventDefault();const f=FN,n=f.nome.value.trim();if(!n)return;
-  const p=todos()?st.perfis.find(x=>x.id===$('selPerfil').value):P();if(!p)return;const t=tipoNew(),dd=v=>Math.min(31,Math.max(1,parseInt(v)||1));
+$('fNew').addEventListener('submit',e=>{e.preventDefault();const f=FN,n=f.nome.value.trim();
+  const p=todos()?st.perfis.find(x=>x.id===$('selPerfil').value):P();if(!p)return;
+  const qs=nSel();if(!n&&!qs.length){toast('Escolha uma despesa ou escreva o nome.',false);return}
+  for(const[o,x]of qs){const v=num(x.valor),dia=Math.min(31,Math.max(1,parseInt(x.dia)||1)),ds=(x.ds||[]).map(d=>String(d).trim()).filter(Boolean),pn=N_OBP.includes(o)?parseInt(x.n)||0:0;
+    if(pn>0&&v>0){const k=novaCat(o,[]);k.parc={n:pn,valor:v,dia,inicio:mesHoje,pg:{}};if(ds.length)setDl(k,ds);p.cats.push(k);continue}
+    let k=p.cats.find(c=>!c.parc&&!c.cart&&c.nome.trim().toLowerCase()===o.toLowerCase());if(!k){k=novaCat(o,[]);p.cats.push(k)}
+    if(v>0){if(!k.fixa)k.fixaDe=mesAtual;k.fixa=v;k.venc=parseInt(x.dia)?dia:k.venc;k.diaTipo=x.tipo||'vence'}if(ds.length)setDl(k,[...dl(k),...ds])}
+  nq={};if(!n){save();render();$('dNew').close();toast(qs.length===1?'Despesa criada.':qs.length+' despesas criadas.',false);return}const t=tipoNew(),dd=v=>Math.min(31,Math.max(1,parseInt(v)||1));
   if(t==='parc'){const qn=parseInt(f.pn.value),qv=num(f.pv.value);if(!(qn>0)||!(qv>0))return;
     const pp=f.pp.value===''?null:Math.max(0,parseInt(f.pp.value)||0);const ini=pp!==null?addM(mesHoje,-pp):(f.pi.value||mesHoje);
     const c=novaCat(n,[]);c.parc={n:qn,valor:qv,dia:dd(f.pd.value),inicio:ini,pg:{}};p.cats.push(c)}
@@ -1034,7 +1050,7 @@ function tipoPorNome(){const v=FN.nome.value.toLowerCase(),t=/financ|empr[eé]st
 $('sugs').addEventListener('click',e=>{const b=e.target.closest('[data-sug]');if(!b||b.disabled)return;FN.nome.value=b.dataset.sug;sugs();tipoPorNome()});
 FN.nome.addEventListener('change',tipoPorNome);
 $('fNew').nome.addEventListener('input',sugs);$('selPerfil').addEventListener('change',sugs);
-function novoTitulo(){$('fNew').reset();
+function novoTitulo(){$('fNew').reset();nq={};nDraw();
   if(todos()&&!st.perfis.length){abrirPerfil(null);return}
   $('selPerfil').innerHTML=st.perfis.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('');sugs();passoNew();$('dNew').showModal()}
 
@@ -1446,6 +1462,8 @@ $('cTeste').onclick=()=>{$('dCfg').close();abrirOnb('teste')};
 const TD_CARD='<div class="tacts"><span class="nx">Mês que vem</span><span class="ap">Apagar</span></div><div class="tcard"><span class="tnm">Aluguel</span><span class="tv">R$ 1.200,00</span></div><div class="tdedo" aria-hidden="true">👆</div>';
 const TUT=[
  ['Crie sua primeira despesa','Toque no botão + e depois em Nova despesa, como Luz ou Água. Ali também fica o relatório geral.','g3','<div class="tmais">+</div><div class="tdedo" aria-hidden="true">👆</div>'],
+ ['Marque várias de uma vez','Em Nova despesa, toque em quantas quiser, como Apartamento, Água e Luz. Cada uma abre ali mesmo o valor, o dia e o subtítulo.','g7','<div class="tchips"><span class="on">Apartamento <b>×</b></span><span class="on">Água <b>×</b></span><span>Luz</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
+ ['Subtítulo e o ×','No + você coloca mais subtítulos, tipo Condomínio. Marcou errado? Toque no × que a conta sai.','g7','<div class="tchips"><span class="on">Apartamento <b>×</b></span></div><div class="tsubs"><span>Condomínio</span><span class="tpl">+</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Marque como pago','Toque em Pagar quando pagar a conta. O título fica verde e sai do que falta pagar.','g4','<div class="tcard"><span class="tnm">Aluguel</span><span class="tpg">Pagar</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Editar e excluir','Embaixo de cada título tem o lápis para mudar o nome e a lixeira para excluir. A lixeira pede um segundo toque.','g5','<div class="tcard tcol"><span class="tnm">Aluguel</span><span class="tbts"><span>✏️ Editar</span><span class="tx">🗑️ Excluir</span></span></div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Segure um título','Toque e segure em cima de um título para abrir as opções: inserir subtítulo, ajustes e excluir.','g1',TD_CARD],
@@ -1492,6 +1510,23 @@ document.addEventListener('focusin',e=>{const i=e.target;if(i.dataset&&i.dataset
 new MutationObserver(()=>scanBRL()).observe(document.body,{childList:true,subtree:true});scanBRL();
 const focaPrim=el=>setTimeout(()=>{const i=el.querySelector('input:not([type=hidden]):not([type=checkbox]),select');if(i)i.focus({preventScroll:true})},40);
 $('newDa').onclick=()=>dLin($('newDs')).focus();$('ajDa').onclick=()=>dLin($('ajDs')).focus();
+/* Nova despesa: escolher várias de uma vez */
+let nq={};const N_OBP=['Financiamento','Consórcio','Cartão de crédito'],N_O=()=>OB_O.contas.filter(o=>o!=='Nenhuma'&&o!=='Outra');
+const nSel=()=>Object.entries(nq).filter(([,x])=>x.sel);
+const nR=v=>v===''||v==null?'':'R$ '+num(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
+function nDraw(){const box=$('nMulti');if(!box)return;box.innerHTML=`<div class="chips obq">${N_O().map(o=>{const x=nq[o],on=!!(x&&x.sel),e=esc(o);let h=`<button type="button" class="${on?'on':''}" data-nc="${e}" aria-pressed="${on}"${on?` aria-label="${e}, toque para desmarcar"`:''}>${e}${on?'<span class="chx" aria-hidden="true">×</span>':''}</button>`;
+  if(on){const ds=x.ds&&x.ds.length?x.ds:[''];h+=`<div class="obx obin"><button type="button" class="cdrm obfx" data-nc="${e}" aria-label="Desmarcar ${e}">×</button><b>${e}</b>
+    <div class="obh"><span>Subtítulo (opcional)</span><button type="button" class="cdadd" data-nda="${e}" aria-label="Adicionar outro subtítulo em ${e}">+</button></div>${ds.map((d,i)=>`<div class="dlin"><input class="dsub" data-nd="${e}|${i}" maxlength="40" placeholder="Ex.: ${esc(OB_EX[o]||'o que é')}" value="${esc(d)}"><button type="button" class="cdrm" data-ndr="${e}|${i}" aria-label="Tirar subtítulo">×</button></div>`).join('')}
+    <label>Valor por mês (R$)<input data-nk="${e}|valor" type="text" inputmode="numeric" data-brl="1" autocomplete="off" placeholder="R$ 0,00" value="${esc(nR(x.valor))}"></label>
+    <div class="row2"><label>Dia<input data-nk="${e}|dia" type="number" min="1" max="31" inputmode="numeric" value="${esc(x.dia||'')}"></label><label>Esse dia é<select data-nk="${e}|tipo"><option value="vence">quando vence</option><option value="paga"${x.tipo==='paga'?' selected':''}>quando eu pago</option></select></label></div>
+    ${N_OBP.includes(o)?`<label>Parcelas que faltam (se tiver)<input data-nk="${e}|n" type="number" min="0" step="1" inputmode="numeric" value="${esc(x.n||'')}"></label>`:''}</div>`}
+  return h}).join('')}</div>`}
+$('nMulti').addEventListener('click',e=>{const c=e.target.closest('[data-nc]');if(c){const o=c.dataset.nc,x=nq[o]||(nq[o]={});x.sel=!x.sel;nDraw();if(x.sel){const i=$('nMulti').querySelector(`[data-nk="${o}|valor"]`);if(i)i.focus({preventScroll:true})}return}
+  const a=e.target.closest('[data-nda]');if(a){const x=nq[a.dataset.nda];x.ds=[...(x.ds&&x.ds.length?x.ds:['']),''];nDraw();const l=$('nMulti').querySelectorAll(`[data-nd^="${a.dataset.nda}|"]`);if(l.length)l[l.length-1].focus();return}
+  const d=e.target.closest('[data-ndr]');if(d){const[o,i]=d.dataset.ndr.split('|');const x=nq[o];x.ds=[...(x.ds||[])];x.ds.splice(+i,1);nDraw()}});
+const nIn=e=>{const t=e.target;if(t.dataset.nd){const[o,i]=t.dataset.nd.split('|');const x=nq[o];x.ds=[...(x.ds&&x.ds.length?x.ds:[''])];x.ds[+i]=t.value;return}if(t.dataset.nk){const[o,k]=t.dataset.nk.split('|');nq[o][k]=t.value}};
+$('nMulti').addEventListener('input',nIn);$('nMulti').addEventListener('change',nIn);
+nDraw();
 rota();render();
 }
 </script>
