@@ -23,7 +23,7 @@ else{
       if(d.exists()&&d.data().dados){window.mfCarregar(JSON.parse(d.data().dados))}
       else await F.setDoc(ref,{dados:window.mfDados(),atualizado:Date.now()});
       pronto=true;txt('Conectado como '+(u.email||u.displayName)+'. Seus dados ficam salvos na nuvem.');
-      $('gate').hidden=true;window.mfOnbAuto&&window.mfOnbAuto()}
+      $('gate').hidden=true;window.mfOnbAuto&&window.mfOnbAuto(u.displayName)}
     catch(e){gmsg('Não consegui abrir seus dados: '+e.message);$('gateEntrar').disabled=false}});
   }catch(e){gmsg('Não consegui carregar o login. Confira a internet e recarregue a página.')}
 }

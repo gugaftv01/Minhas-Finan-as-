@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=29">
+<link rel="stylesheet" href="style.css?v=30">
 </head>
 <body>
 
@@ -44,6 +44,7 @@
     <p id="tutD"></p>
     <div class="tdemo" id="tutDemo"></div>
     <button type="button" class="tok" id="tutOk">Próximo</button>
+    <button type="button" class="tpul" id="tutPular">Pular</button>
   </div>
 </div>
 <main class="wrap">
@@ -220,7 +221,7 @@
     <div><h3>Aparência</h3><label class="ckb"><input type="checkbox" id="cEsc"> Modo escuro</label></div>
     <div id="cNuvem"><h3>Conta Google</h3><p id="nvTxt">Entre com o Google para guardar seus dados na nuvem e abrir em qualquer aparelho.</p>
       <div class="row2"><button type="button" class="pri" id="nvEntrar">Entrar com Google</button><button type="button" id="nvSair" hidden>Sair</button></div></div>
-    <div><button type="button" id="cRefaz">Refazer as perguntas</button><button type="button" id="cTeste" hidden>Teste</button></div>
+    <div><button type="button" id="cRefaz">Ver o tutorial de novo</button><button type="button" id="cTeste" hidden>Teste</button></div>
     <div><h3>Backup</h3><p>Salva tudo num arquivo, para guardar ou passar para outro aparelho.</p>
       <div class="row2"><button type="button" id="cBk">💾 Baixar backup</button><label class="btn" style="display:inline-flex;align-items:center">📂 Restaurar backup<input type="file" id="cRs" accept="application/json,.json" hidden></label></div>
       <div id="cRsOk" class="row2" hidden style="margin-top:8px"><span id="cRsTxt"></span><button type="button" class="pri" id="cRsSim">Trocar meus dados</button><button type="button" id="cRsNao">Cancelar</button></div></div>
@@ -331,7 +332,7 @@
   </form>
 </dialog>
 
-<script src="app.js?v=29" defer></script>
+<script src="app.js?v=30" defer></script>
 <script type="module" src="nuvem.js"></script>
 </body>
 </html>

@@ -824,23 +824,22 @@ $('onbC').addEventListener('click',e=>{
     desenhaOnb();const f=[...$('onbC').querySelectorAll('.obx')].pop();if(f&&(typeof ob.r[sec]!=='object'||ob.r[sec][v]?.sel)){const i=f.querySelector('input');if(i)setTimeout(()=>i.focus(),30)}return}
   if(e.target.id==='obMaisD'){ob.r.devs.push({nome:'',valor:'',parc:false,n:''});desenhaOnb();return}
   const dd=e.target.dataset.obdeld;if(dd!=null){ob.r.devs.splice(+dd,1);desenhaOnb()}});
-$('cRefaz').onclick=()=>{$('dCfg').close();abrirOnb('refazer')};
+$('cRefaz').onclick=()=>{$('dCfg').close();abrirTut(true)};
 $('cTeste').onclick=()=>{$('dCfg').close();abrirOnb('teste')};
-const TD_CARD='<div class="tacts"><span class="nx">Mês que vem</span><span class="ap">Apagar</span></div><div class="tcard"><span class="tnm">Aluguel</span><span class="tv">R$ 1.200,00</span></div><div class="tdedo" aria-hidden="true">👆</div>';
+const TD_CARD='<div class="tacts"><span class="nx">Próximo mês</span><span class="ap">Excluir</span></div><div class="tcard"><span class="tnm">Aluguel</span><span class="tv">R$ 1.200,00</span></div><div class="tdedo" aria-hidden="true">👆</div>';
 const TUT=[
- ['Crie sua primeira despesa','Toque no botão + e depois em Nova despesa, como Luz ou Água. Ali também fica o relatório geral.','g3','<div class="tmais">+</div><div class="tdedo" aria-hidden="true">👆</div>'],
- ['Marque várias de uma vez','Em Nova despesa, toque em quantas quiser, como Apartamento, Água e Luz. Cada uma abre ali mesmo o valor, o dia e o subtítulo.','g7','<div class="tchips"><span class="on">Apartamento <b>×</b></span><span class="on">Água <b>×</b></span><span>Luz</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
- ['Subtítulo e o ×','No + você coloca mais subtítulos, tipo Condomínio. Marcou errado? Toque no × que a conta sai.','g7','<div class="tchips"><span class="on">Apartamento <b>×</b></span></div><div class="tsubs"><span>Condomínio</span><span class="tpl">+</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
- ['Marque como pago','Toque em Pagar quando pagar a conta. O título fica verde e sai do que falta pagar.','g4','<div class="tcard"><span class="tnm">Aluguel</span><span class="tpg">Pagar</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
- ['Editar e excluir','Embaixo de cada título tem o lápis para mudar o nome e a lixeira para excluir. A lixeira pede um segundo toque.','g5','<div class="tcard tcol"><span class="tnm">Aluguel</span><span class="tbts"><span>✏️ Editar</span><span class="tx">🗑️ Excluir</span></span></div><div class="tdedo" aria-hidden="true">👆</div>'],
- ['Parcelados no Painel','Toque em ✏️ Editar no título e, no subtítulo, responda Sim em É parcelado. Escolha o nome, as parcelas e o mês e ano em que começou. O término sai sozinho. No Painel, o card Parcelados mostra quanto falta, quando acaba e quanto pesa no salário.','g1','<div class="tsubs"><span>💳 Financiamento · faltam 12</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
- ['Arraste pra esquerda','Arraste um título ou subtítulo pra esquerda para mandar pro mês que vem ou apagar.','g2',TD_CARD],
- ['Navegue pelas abas','Em Despesas ficam suas contas, em Devedores quem te deve, em Salário o que você recebe e no Painel o resumo.','g6','<div class="tabs"><span>💸<i>Despesas</i></span><span>🤝<i>Devedores</i></span><span>💰<i>Salário</i></span><span>📈<i>Painel</i></span></div><div class="tdedo" aria-hidden="true">👆</div>']];
-function abrirTut(){const p=P0();if(!p||p.tutVisto){setTimeout(ofereceInst,600);return}let i=0;const el=$('tut');
+ ['Crie uma despesa','Toque em + Nova despesa, escolha a conta, como Luz ou Aluguel, e coloque o valor. Ela já aparece em todos os meses.','g3','<div class="tmais">+</div><div class="tdedo" aria-hidden="true">👆</div>'],
+ ['Marque como pago','Toque na bolinha do lado do nome quando pagar. Fica verde e sai do que falta pagar.','g4','<div class="tcard"><span class="tbol">✓</span><span class="tnm">Aluguel</span><span class="tv">R$ 1.200,00</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
+ ['Arraste pra esquerda','Arraste um título ou subtítulo pra esquerda. Aparece Próximo mês, para jogar o valor pro mês seguinte, e Excluir.','g2',TD_CARD],
+ ['Troque de mês','Toque no mês lá em cima para ver as contas dele. As setas mudam o ano.','g6','<div class="tchips"><span>Nov</span><span class="on">Dez</span><span>Jan</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
+ ['Editar e parcelados','Toque em ✏️ Editar no título para mudar nome, valor e subtítulos. Lá você também marca se é parcelado.','g5','<div class="tcard tcol"><span class="tnm">Aluguel</span><span class="tbts"><span>✏️ Editar</span><span class="tx">🗑️ Excluir</span></span></div><div class="tdedo" aria-hidden="true">👆</div>'],
+ ['Navegue pelas abas','Despesas são suas contas, Devedores quem te deve, Salário o que você recebe e Painel o resumo.','g6','<div class="tabs"><span>💸<i>Despesas</i></span><span>🤝<i>Devedores</i></span><span>💰<i>Salário</i></span><span>📈<i>Painel</i></span></div><div class="tdedo" aria-hidden="true">👆</div>']];
+function abrirTut(forca){const p=P0();if(!p||(p.tutVisto&&!forca)){setTimeout(ofereceInst,600);return}let i=0;const el=$('tut');
   const mostra=()=>{const t=TUT[i];el.className=t[2];$('tutDemo').innerHTML=t[3];$('tutN').textContent=(i+1)+' de '+TUT.length;$('tutT').textContent=t[0];$('tutD').textContent=t[1];$('tutOk').textContent=i<TUT.length-1?'Próximo':'Entendi'};
-  $('tutOk').onclick=()=>{if(i<TUT.length-1){i++;mostra();return}el.hidden=true;p.tutVisto=true;save();setTimeout(ofereceInst,500)};
+  const fim=()=>{el.hidden=true;p.tutVisto=true;save();setTimeout(ofereceInst,500)};$('tutOk').onclick=()=>{if(i<TUT.length-1){i++;mostra();return}fim()};$('tutPular').onclick=fim;
   mostra();el.hidden=false;$('tutOk').focus()}
-window.mfOnbAuto=()=>{if(!cfg.onb&&vazioP(P0()))setTimeout(()=>abrirOnb('novo'),$('intro')?2900:200)};
+window.mfOnbAuto=nm=>{const p=P0();if(p&&nm&&(!p.nome||p.nome==='Eu')){p.nome=String(nm).trim().split(/\s+/).slice(0,2).join(' ');save();render()}
+  if(!cfg.onb){cfg.onb=true;saveCfg();setTimeout(abrirTut,$('intro')?2900:300)}};
 window.mfLimpar=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem('minhas-financas-cfg');localStorage.removeItem('minhas-financas-perfis-guardados')}catch(e){}};
 
 $('newX').onclick=()=>{$('fNew').reset();$('dNew').close()};
@@ -962,4 +961,13 @@ $('icAb').onclick=()=>{if(!P.hidden){P.hidden=true;return}P.hidden=false;P.inner
     P.querySelector('.icb').oninput=mostra;mostra()}).catch(()=>{P.innerHTML='<p class="icn">Não deu pra carregar os ícones. Confira a internet.</p>'})};
 P.addEventListener('click',e=>{const t=e.target.closest('[data-ict]');if(t){ab=+t.dataset.ict;P.querySelector('.icb').value='';mostra();return}
   const b=e.target.closest('[data-ice]');if(b){fv($('fAj'),'ic').value=b.dataset.ice;P.hidden=true}})}
+
+// Campos: só letras ou só números
+const SO_L='#qT,input[name=nome],input[name=nm],input[name=desc],input[name=nomes],input.dsub,input.dnew:not(.dnv)',SO_N='input[data-brl],input[inputmode=decimal],#rapV,input[type=number]';
+let vTipT;const vMal=(t,msg)=>{t.classList.remove('shk');void t.offsetWidth;t.classList.add('shk');setTimeout(()=>t.classList.remove('shk'),450);
+  let d=document.getElementById('vtip');if(!d){d=document.createElement('div');d.id='vtip';d.setAttribute('role','status');document.body.appendChild(d)}
+  const r=t.getBoundingClientRect();d.textContent=msg;d.style.left=Math.max(8,Math.min(innerWidth-170,r.left))+'px';d.style.top=(r.bottom+6)+'px';d.hidden=false;clearTimeout(vTipT);vTipT=setTimeout(()=>{d.hidden=true},1600)};
+const vErr=(t,d)=>t.matches(SO_N)?(/[A-Za-zÀ-ÿ]/.test(String(d).replace(/R\$/g,''))?'Somente números':''):t.matches(SO_L)?(/\d/.test(d)?'Somente letras':''):'';
+document.addEventListener('beforeinput',e=>{const t=e.target;if(!(t instanceof HTMLInputElement))return;const d=e.data??(e.dataTransfer?e.dataTransfer.getData('text'):'');if(!d)return;const m=vErr(t,d);if(m&&e.cancelable){e.preventDefault();vMal(t,m)}},true);
+document.addEventListener('input',e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type==='number'||!t.matches(SO_L))return;if(/\d/.test(t.value)){const p=t.selectionStart;t.value=t.value.replace(/\d/g,'');try{t.setSelectionRange(p-1,p-1)}catch(_){}vMal(t,'Somente letras')}},true);
 }
