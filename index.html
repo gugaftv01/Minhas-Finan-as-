@@ -414,10 +414,8 @@ body.escuro .card.pago{background:#173a24;border-color:#34a853}
   <section id="s-despesas">
     <div class="hero h-desp"><span class="ic" aria-hidden="true">💸</span><small id="hDT"></small><b id="hDV"></b><div class="bar"><i id="hDB"></i></div><small class="bt" id="hDX"></small></div>
     <div class="avisos" id="avisos" aria-live="polite"></div>
-    <p class="lbl" id="mesTxt" style="margin:0 0 10px"></p>
     <div class="grid" id="cats"></div>
     <div class="resumo" id="resumo"></div>
-    <div class="grade soPerfil" id="grade" aria-live="polite"></div>
   </section>
 
   <section id="s-devedores" hidden>
@@ -752,7 +750,7 @@ function render(){
   // Despesas
   const geral=L.reduce((a,p)=>a+p.cats.reduce((b,c)=>b+tCat(c),0),0);tot.despesas=brl(geral);
   if(todos()){
-    $('mesTxt').textContent='Soma de todos os perfis em '+mesNome(mesAtual)+'. Escolha um perfil acima para editar.';
+    if($('mesTxt'))$('mesTxt').textContent='Soma de todos os perfis em '+mesNome(mesAtual)+'. Escolha um perfil acima para editar.';
     const g=new Map();
     for(const p of st.perfis)for(const c of p.cats){const k=c.nome.trim().toLowerCase();
       if(!g.has(k))g.set(k,{nome:c.nome,linhas:[]});g.get(k).linhas.push({n:p.nome,v:tCat(c)})}
@@ -760,7 +758,7 @@ function render(){
     $('cats').innerHTML=arr.length?arr.map((x,i)=>`<div class="card k${i%9}"><span class="ct">${esc(x.nome)}</span>${x.linhas.map(l=>`<span class="sub"><span>${esc(l.n)}</span><span>${brl(l.v)}</span></span>`).join('')}<span class="ctot"><span class="n">Total</span><span class="v">${brl(x.linhas.reduce((a,l)=>a+l.v,0))}</span></span></div>`).join(''):'<p class="empty" style="grid-column:1/-1">Nenhum título ainda. Escolha um perfil para começar.</p>';
   }else{
     const p=P();
-    $('mesTxt').textContent='Valores de '+mesNome(mesAtual)+' de '+p.nome+'. Toque num nome ou valor para digitar. Segure um título para mais opções.';
+    if($('mesTxt'))$('mesTxt').textContent='Valores de '+mesNome(mesAtual)+' de '+p.nome+'. Toque num nome ou valor para digitar. Segure um título para mais opções.';
     $('cats').innerHTML=ordemV(p.cats).map((c,i)=>{const nom=c.subs.filter(sb=>sb.nome);
       if(c.parc){const q=c.parc,k=parcIdx(c),ok=k>=1&&k<=q.n,pg=ok&&parcPaga(c,mesAtual),fim=addM(q.inicio,q.n-1);
         const lp=`<div class="parc">${ok?`<span class="n">Parcela ${k} de ${q.n} · vence dia ${q.dia}</span><button type="button" class="pgb${pg?' on':''}" data-pg="${c.id}" aria-pressed="${pg}">${pg?'✓ Paga':'A pagar'}</button>`:`<span class="n">${k<1?'Começa em '+mesNome(q.inicio):'🎉 Quitado em '+mesNome(fim)}</span>`}</div><div class="info">${q.n}× de ${brl(q.valor)}, de ${mesNome(q.inicio)} a ${mesNome(fim)}</div>`;
