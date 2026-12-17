@@ -543,3 +543,11 @@ body.escuro .dmais{background:#16264a;color:#9cc0ff;border-color:#5b8cff}
 .icg{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));max-height:240px;overflow-y:auto}.icg button{height:42px;border:0;background:transparent;font-size:24px;border-radius:8px;cursor:pointer}.icg button:active{background:#eef1ef}
 .icn{margin:6px;color:#667;font-size:14px}
 body.escuro .icab,body.escuro .icp,body.escuro .icb{background:#1d221f;color:#e7ece8;border-color:#3a423d}body.escuro .ict button.on{background:#24324d}
+
+/* É parcelado? surge depois do valor: pergunta à esquerda, Não/Sim à direita */
+.dlq{flex-wrap:nowrap;padding:8px 10px;border-radius:10px;background:#f4f7f5;font-size:14px;color:#333;animation:dlqIn .22s ease-out}
+.dlq[hidden]{display:none}.dlq>span:first-child{font-weight:600}.dlq .qch{display:flex;gap:6px;margin-left:auto}
+.dlq .qch button{min-width:56px;min-height:36px;padding:6px 14px;font-size:14px}
+@keyframes dlqIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
+body.escuro .dlq{background:#1d221f;color:#e7ece8}
+@media(prefers-reduced-motion:reduce){.dlq{animation:none}}
