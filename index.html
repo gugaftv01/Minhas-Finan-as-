@@ -369,6 +369,9 @@ body.escuro .card.pago{background:#173a24;border-color:#34a853}
 .card .tfb.del{color:#b3261e;border-color:#f1c9c5}
 .card .tfb.del.conf{background:#d93025;color:#fff;border-color:#d93025}
 body.escuro .card .tfb{background:#1f2622;color:#e7ece8;border-color:#3a4a40}
+
+.xfecha{width:40px;height:40px;min-height:40px;border-radius:50%;border:1px solid #d6e9dc;background:#fff;font-size:18px;line-height:1;display:grid;place-items:center;padding:0;color:#3c4a41;flex:none}
+body.escuro .xfecha{background:#1f2622;color:#e7ece8;border-color:#3a4a40}
 </style>
 </head>
 <body>
@@ -621,7 +624,7 @@ body.escuro .card .tfb{background:#1f2622;color:#e7ece8;border-color:#3a4a40}
 
 <dialog id="dNew">
   <form id="fNew">
-    <div class="dh"><h2>Novo título</h2></div>
+    <div class="dh" style="display:flex;justify-content:space-between;align-items:center"><h2>Novo título</h2><button type="button" class="xfecha" id="newX" aria-label="Fechar sem salvar">✕</button></div>
     <div style="display:grid;gap:14px">
       <label class="lbl soTodos" style="display:grid;gap:4px">Perfil<select name="perfil" id="selPerfil" style="font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border:1px solid #c7c7c7;border-radius:8px;background:#fff"></select></label>
       <label class="lbl" style="display:grid;gap:4px">Nome da despesa<input name="nome" required placeholder="Ex.: Mercado"></label>
@@ -1356,6 +1359,7 @@ function abrirTut(){const p=P0();if(!p||p.tutVisto)return;let i=0;const el=$('tu
 window.mfOnbAuto=()=>{if(!cfg.onb&&vazioP(P0()))setTimeout(()=>abrirOnb('novo'),$('intro')?2900:200)};
 window.mfLimpar=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem('minhas-financas-cfg');localStorage.removeItem('minhas-financas-perfis-guardados')}catch(e){}};
 
+$('newX').onclick=()=>{$('fNew').reset();$('dNew').close()};
 rota();render();
 }
 </script>
