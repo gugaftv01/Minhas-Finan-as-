@@ -91,7 +91,7 @@ function render(){
   // Perfis
   $('perfis').innerHTML='<span class="pl">Perfil:</span>'+
     st.perfis.map(p=>`<button type="button" class="btn chip" data-p="${p.id}" aria-pressed="${p.id===st.sel}">${esc(p.nome)}${p.id===st.sel?' ✎':''}</button>`).join('')+
-''; 
+(todos()?'':'<button type="button" class="btn chip org" id="orgBtn">↕️ Organizar</button>'); 
 
   // Meses de janeiro a dezembro
   $('meses').innerHTML=`<span class="ano"><button type="button" class="btn" data-ano="-1" aria-label="Ano anterior">‹</button><span class="an${ano===+mesHoje.slice(0,4)?'':' outro'}">${ano}</span><button type="button" class="btn" data-ano="1" aria-label="Próximo ano">›</button></span>`+
@@ -164,7 +164,7 @@ $('meses').addEventListener('click',e=>{const b=e.target.closest('button');if(!b
 
 // Perfis
 let perfilEd=null;
-$('perfis').addEventListener('click',e=>{const b=e.target.closest('[data-p]');if(!b)return;const id=b.dataset.p;
+$('perfis').addEventListener('click',e=>{if(e.target.closest('#orgBtn')){abrirOrg();return}const b=e.target.closest('[data-p]');if(!b)return;const id=b.dataset.p;
   if(id==='novo'){abrirPerfil(null);return}
   if(id===st.sel&&id!=='todos'){abrirPerfil(id);return}
   st.sel=id;render()});
@@ -475,7 +475,7 @@ let simSt={};
 const contaMes=c=>{const v=tCat(c);return{v,pg:v>0&&pagaC(c,mesAtual)}};
 const diasAtr=c=>{const d=venceDia(c)||1,[y,m]=mesAtual.split('-').map(Number),dt=new Date(y,m-1,Math.min(d,new Date(y,m,0).getDate())),h=new Date();h.setHours(0,0,0,0);return Math.round((h-dt)/864e5)};
 const atrasada=c=>{const d=venceDia(c);if(!d||c.cart||(c.desde&&mesAtual<c.desde))return false;const{v,pg}=contaMes(c);if(!(v>0)||pg)return false;if(mesAtual<mesHoje)return true;return mesAtual===mesHoje&&d<new Date().getDate()};
-function ordemV(cs){const k=c=>{const{v,pg}=contaMes(c),d=venceDia(c);return pg?3e3+(d||99):(d?(atrasada(c)?0:1e3)+d:2e3)};return cs.map((c,i)=>[c,i]).sort((a,b)=>k(a[0])-k(b[0])||a[1]-b[1]).map(x=>x[0])}
+function ordemV(cs){if(!todos()&&P()&&P().ordem==='manual')return cs;const k=c=>{const{v,pg}=contaMes(c),d=venceDia(c);return pg?3e3+(d||99):(d?(atrasada(c)?0:1e3)+d:2e3)};return cs.map((c,i)=>[c,i]).sort((a,b)=>k(a[0])-k(b[0])||a[1]-b[1]).map(x=>x[0])}
 function renderGrade(p){const el=$('grade')||document.createElement('div');if(todos()){el.innerHTML='';return}
   let t=0,pg=0,na=0,qa=0;for(const c of p.cats){const x=contaMes(c);t+=x.v;if(x.pg)pg+=x.v;if(atrasada(c)){na++;qa+=x.v}}
   el.innerHTML=`<table class="xl"><thead><tr><th></th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><th>1</th><td>Total do mês</td><td>Pago</td><td>Falta pagar</td></tr><tr><th>2</th><td>${brl(t)}</td><td class="ok">${brl(pg)}</td><td class="fp">${brl(t-pg)}</td></tr>${na?`<tr><th>3</th><td class="atr" colspan="2">Atrasadas (${na})</td><td class="atr">${brl(qa)}</td></tr>`:''}</tbody></table>`;
@@ -972,4 +972,12 @@ let vTipT;const vMal=(t,msg)=>{t.classList.remove('shk');void t.offsetWidth;t.cl
 const vErr=(t,d)=>t.matches(SO_N)?(/[A-Za-zÀ-ÿ]/.test(String(d).replace(/R\$/g,''))?'Somente números':''):t.matches(SO_L)?(/\d/.test(d)?'Somente letras':''):'';
 document.addEventListener('beforeinput',e=>{const t=e.target;if(!(t instanceof HTMLInputElement))return;const d=e.data??(e.dataTransfer?e.dataTransfer.getData('text'):'');if(!d)return;const m=vErr(t,d);if(m&&e.cancelable){e.preventDefault();vMal(t,m)}},true);
 document.addEventListener('input',e=>{const t=e.target;if(!(t instanceof HTMLInputElement)||t.type==='number'||!t.matches(SO_L))return;if(/\d/.test(t.value)){const p=t.selectionStart;t.value=t.value.replace(/\d/g,'');try{t.setSelectionRange(p-1,p-1)}catch(_){}vMal(t,'Somente letras')}},true);
+
+// Organizar a ordem das contas
+let orgL=[];const orgDes=()=>{const L=$('orgL');L.innerHTML=orgL.map((c,i)=>`<li class="orgi"><span class="orgn">${i+1}º</span><span class="orgt">${c.ic?esc(c.ic)+' ':''}${esc(c.nome)}</span><button type="button" class="orgb" data-ou="${i}" aria-label="Subir ${esc(c.nome)}"${i===0?' disabled':''}>▲</button><button type="button" class="orgb" data-od="${i}" aria-label="Descer ${esc(c.nome)}"${i===orgL.length-1?' disabled':''}>▼</button></li>`).join('')};
+function abrirOrg(){const p=P();if(!p)return;orgL=p.ordem==='manual'?[...p.cats]:ordemV(p.cats);orgDes();$('dOrg').showModal()}
+$('orgL').addEventListener('click',e=>{const u=e.target.closest('[data-ou]'),d=e.target.closest('[data-od]');const i=u?+u.dataset.ou:d?+d.dataset.od:-1;if(i<0)return;const j=u?i-1:i+1;if(j<0||j>=orgL.length)return;[orgL[i],orgL[j]]=[orgL[j],orgL[i]];orgDes();const b=$('orgL').querySelector(`[data-${u?'ou':'od'}="${j}"]`);if(b&&!b.disabled)b.focus()});
+$('orgOk').onclick=()=>{const p=P();if(!p)return;p.cats=orgL.filter(c=>p.cats.includes(c)).concat(p.cats.filter(c=>!orgL.includes(c)));p.ordem='manual';save();render();$('dOrg').close();toast('Ordem salva.',false,1800)};
+$('orgAuto').onclick=()=>{const p=P();if(!p)return;delete p.ordem;save();render();$('dOrg').close();toast('Voltou para a ordem automática.',false,2000)};
+$('orgX').onclick=()=>$('dOrg').close();
 }
