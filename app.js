@@ -187,9 +187,9 @@ const dl=c=>dvl(c).map(x=>x.n);
 const dvR=v=>v>0?'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
 const dsObj=(ns,vs)=>(ns||[]).map((n,i)=>({n:String(n||'').trim(),v:num((vs||[])[i]||'')})).filter(x=>x.n);
 const dsSoma=a=>a.reduce((t,x)=>t+(+x.v||0),0);
-const setDl=(c,a)=>{a=a.map(x=>typeof x==='string'||x==null?{n:String(x||'').trim(),v:0}:Object.assign({n:String(x.n||'').trim(),v:+x.v||0},x.p?{p:x.p}:{})).filter(x=>x.n);delete c.desc;
+const setDl=(c,a)=>{const t0=dsSoma(dvl(c))+(+c.vp||0);a=a.map(x=>typeof x==='string'||x==null?{n:String(x||'').trim(),v:0}:Object.assign({n:String(x.n||'').trim(),v:+x.v||0},x.p?{p:x.p}:{})).filter(x=>x.n);delete c.desc;
   if(a.length)c.descs=a.map(x=>x.v>0||x.p?x:x.n);else delete c.descs;
-  const t=dsSoma(a)+(+c.vp||0);if(t>0&&!c.parc&&!c.cart){if(!c.fixa)fxIni(c);c.fixa=Math.round(t*100)/100}};
+  const t=dsSoma(a)+(+c.vp||0);if(!c.parc&&!c.cart&&(t>0||t0>0)){if(!c.fixa&&t>0)fxIni(c);c.fixa=Math.round(t*100)/100}};
 const fPag=c=>{const t=tCat(c);if(!(t>0)||tPg(c))return 0;if(c.parc)return t;const a=dvlM(c);if(!a.length)return pagaC(c,mesAtual)?0:t;let pg=a.filter(x=>dPg(c,x.n)).reduce((s,x)=>s+(+x.v||0),0);if(c.vp>0&&pagaC(c,mesAtual))pg+=+c.vp;return Math.max(0,t-pg)};
 const tPg=c=>c.parc?pagaC(c,mesAtual):dvlM(c).length?tOk(c):pagaC(c,mesAtual);
 const tck=c=>{if(c.parc){if(todos())return'';const k=parcIdx(c);if(!(k>=1&&k<=c.parc.n))return'';const pg=parcPaga(c,mesAtual);return`<button type="button" class="dck tck" data-pg="${c.id}" aria-pressed="${pg}" aria-label="${pg?'Desmarcar':'Marcar'} parcela ${k} de ${c.parc.n} de ${esc(c.nome)} como paga">${pg?'✓':''}</button>`}
@@ -427,7 +427,7 @@ const COR=['#3d8fd6','#d4a514','#e5862e','#2fa8af','#7f69d6','#1e8e3e','#d95571'
 const COR_CL=['#b9e0fb','#fce28a','#fdd3a8','#c6eef0','#dcd3fb','#9ee0b3','#fcccd4','#d9ebab','#e8b896'];
 const kc=(c,i)=>c.cor!=null&&c.cor!==''?c.cor:i%9;
 const comMes=(m,fn)=>{const g=mesAtual;mesAtual=m;try{return fn()}finally{mesAtual=g}};
-const fixaVal=c=>{if(!(c.fixa&&!c.parc&&mesAtual>=(c.fixaDe||'0000-00')&&!doMes(c.subs[0]).length))return 0;const fora=dvl(c).filter(x=>x.p&&x.p.inicio&&!pAtivo(x.p,mesAtual)).reduce((a,x)=>a+x.v,0);return Math.max(0,Math.round((c.fixa-fora)*100)/100)};
+const fixaVal=c=>{if(!(c.fixa&&!c.parc&&mesAtual>=(c.fixaDe||'0000-00')&&!doMes(c.subs[0]).length))return 0;const ds=dvl(c);if((+c.vp||0)>0||ds.some(x=>x.v>0))return Math.round(((+c.vp||0)+ds.filter(x=>!x.p||!x.p.inicio||pAtivo(x.p,mesAtual)).reduce((a,x)=>a+x.v,0))*100)/100;return Math.max(0,Math.round(c.fixa*100)/100)};
 const tSubC=(c,sb)=>tSub(sb)+(sb===c.subs[0]?fixaVal(c):0);
 const gastoMes=p=>p.cats.reduce((a,c)=>a+tCat(c),0);
 const venceDia=c=>c.parc?c.parc.dia:c.cart?c.cart.vence:(c.venc||0);
