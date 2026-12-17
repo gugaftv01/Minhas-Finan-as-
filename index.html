@@ -370,6 +370,11 @@ body.escuro .card.pago{background:#173a24;border-color:#34a853}
 .card .tfb.del.conf{background:#d93025;color:#fff;border-color:#d93025}
 body.escuro .card .tfb{background:#1f2622;color:#e7ece8;border-color:#3a4a40}
 
+.qadd{margin:4px 0 12px}.qbtn{width:100%;padding:12px;border-radius:14px;border:1px dashed #9cc9ad;background:#f3faf5;color:#1f6b3d;font-weight:700;font-size:15px}
+.qform{display:grid;gap:10px;padding:14px;border:1px solid #d6e9dc;border-radius:16px;background:#fff}.qform label{display:grid;gap:4px;font-size:13px;color:#3c4a41}
+.qform input{width:100%;box-sizing:border-box}.qhead{display:flex;justify-content:space-between;align-items:center}.qrow{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.qok{padding:12px;border-radius:12px;border:0;background:#1f8a4c;color:#fff;font-weight:700;font-size:15px}.qdica{margin:0;font-size:12px;color:#6b7a70}
+body.escuro .qbtn{background:#1a2a20;color:#9fe0b6;border-color:#3a5a46}body.escuro .qform{background:#1f2622;border-color:#3a4a40}body.escuro .qform label{color:#cfd8d2}
 .xfecha{width:40px;height:40px;min-height:40px;border-radius:50%;border:1px solid #d6e9dc;background:#fff;font-size:18px;line-height:1;display:grid;place-items:center;padding:0;color:#3c4a41;flex:none}
 body.escuro .xfecha{background:#1f2622;color:#e7ece8;border-color:#3a4a40}
 
@@ -488,6 +493,15 @@ body.escuro #nMulti .obin{border-color:#3a423d}body.escuro #nMulti .obin input,b
   <div class="meses" id="meses" role="group" aria-label="Mês"></div>
 
   <section id="s-despesas">
+    <div class="qadd" id="qAdd"><button type="button" class="qbtn" id="qBtn">+ Nova despesa</button>
+      <div class="qform" id="qForm" hidden>
+        <div class="qhead"><b>Nova despesa</b><button type="button" class="xfecha" id="qX" aria-label="Fechar">✕</button></div>
+        <label>Título<input id="qT" maxlength="60" placeholder="Ex.: Apartamento"></label>
+        <label>Subtítulo (opcional)<input id="qS" maxlength="60" placeholder="Ex.: Condomínio"></label>
+        <div class="qrow"><label>Valor por mês<input id="qV" type="number" step="0.01" placeholder="R$ 0,00"></label><label>Dia<input id="qD" type="number" step="1" min="1" max="31" inputmode="numeric" placeholder="10"></label></div>
+        <button type="button" class="qok" id="qOk">Adicionar</button>
+        <p class="qdica">Vai colocando uma por uma. Cada uma entra na lista na hora.</p>
+      </div></div>
     <div class="avisos" id="avisos" aria-live="polite"></div>
     <div class="grid" id="cats"></div>
     <div class="resumo" id="resumo"></div>
@@ -1478,6 +1492,14 @@ window.mfLimpar=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem('m
 
 $('newX').onclick=()=>{$('fNew').reset();$('dNew').close()};
 $('ajX').onclick=()=>$('dAj').close();
+$('qBtn').onclick=()=>{$('qForm').hidden=false;$('qBtn').hidden=true;$('qT').focus()};
+$('qX').onclick=()=>{$('qForm').hidden=true;$('qBtn').hidden=false;['qT','qS','qV','qD'].forEach(i=>$(i).value='')};
+$('qOk').onclick=()=>{const n=$('qT').value.trim();if(!n){toast('Escreva o título.',false);$('qT').focus();return}
+  if(todos()){toast('Escolha um perfil primeiro.',false);return}const p=P();if(!p)return;
+  const v=num($('qV').value),dr=parseInt($('qD').value),sb=$('qS').value.trim();
+  let k=p.cats.find(c=>!c.parc&&!c.cart&&c.nome.trim().toLowerCase()===n.toLowerCase());if(!k){k=novaCat(n,[]);p.cats.push(k)}
+  if(v>0){if(!k.fixa)k.fixaDe=mesAtual;k.fixa=v;if(dr)k.venc=Math.min(31,Math.max(1,dr));k.diaTipo=k.diaTipo||'vence'}
+  if(sb)setDl(k,[...dl(k),sb]);save();render();['qT','qS','qV','qD'].forEach(i=>$(i).value='');$('qT').focus();toast('Despesa adicionada.',false)};
 /* perguntas do salário, toda vez que abre a aba */
 const SX=['Comissão','Hora extra','Vendas','Bico'];let sq=null;
 const PS=()=>P()||P0();const achaR=n=>PS().rendas.find(z=>(z.nome||'').trim().toLowerCase()===n.toLowerCase());
