@@ -534,3 +534,12 @@ body.escuro .dlt{background:#1d2226;border-color:#333b40;color:#e6ece8}body.escu
 .dmais:active{transform:scale(.97)}
 body.escuro .dmais{background:#16264a;color:#9cc0ff;border-color:#5b8cff}
 @media(prefers-reduced-motion:reduce){.dmais .dmi{animation:none}}
+
+/* seletor de ícones */
+.icw{display:grid;gap:6px}.icab{justify-self:start;padding:8px 14px;border-radius:999px;border:1px solid #cfd6d2;background:#fff;font:inherit;font-size:14px;cursor:pointer}
+.icp{border:1px solid #dfe5e1;border-radius:12px;padding:8px;background:#fff;display:grid;gap:6px}
+.icb{width:100%;padding:8px 10px;border:1px solid #cfd6d2;border-radius:8px;font:inherit}
+.ict{display:flex;gap:4px;overflow-x:auto}.ict button{flex:0 0 auto;width:38px;height:34px;border:0;border-radius:8px;background:transparent;font-size:20px;cursor:pointer}.ict button.on{background:#e3ecff}
+.icg{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));max-height:240px;overflow-y:auto}.icg button{height:42px;border:0;background:transparent;font-size:24px;border-radius:8px;cursor:pointer}.icg button:active{background:#eef1ef}
+.icn{margin:6px;color:#667;font-size:14px}
+body.escuro .icab,body.escuro .icp,body.escuro .icb{background:#1d221f;color:#e7ece8;border-color:#3a423d}body.escuro .ict button.on{background:#24324d}

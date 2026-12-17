@@ -580,7 +580,7 @@ const reduzir=fl=>new Promise((ok,er)=>{const u=URL.createObjectURL(fl),im=new I
   im.onerror=()=>{URL.revokeObjectURL(u);er()};im.src=u});
 function mostraComp(){$('ajComp').innerHTML=ajComp?`<img src="${esc(ajComp)}" alt="Comprovante" style="max-width:120px;border-radius:6px;display:block;margin-bottom:6px"><button type="button" class="del" id="ajTira">Tirar comprovante</button>`:'<small>Nenhum comprovante neste mês.</small>'}
 function abrirAj(id){const p=P0(),c=p.cats.find(x=>x.id===id);if(!c)return;ajId=id;const f=$('fAj');f.reset();$('ajT').textContent='Ajustes de '+c.nome;
-  fv(f,'nm').value=c.nome||'';dEd($('ajDs'),dvl(c));fv(f,'ic').value=c.ic||'';const r=f.querySelector(`input[name="cor"][value="${kc(c,p.cats.indexOf(c))}"]`);if(r)r.checked=true;
+  fv(f,'nm').value=c.nome||'';dEd($('ajDs'),dvl(c));fv(f,'ic').value=c.ic||'';$('icP').hidden=true;const r=f.querySelector(`input[name="cor"][value="${kc(c,p.cats.indexOf(c))}"]`);if(r)r.checked=true;
   $('ajNmT').textContent=c.nome||'Sem nome';$('ajNmL').hidden=true;$('ajNmB').setAttribute('aria-expanded','false');
   ajComp=c.comp?.[mesAtual]??null;$('ajMes').textContent=mesNome(mesAtual);mostraComp();$('dAj').showModal()}
 $('ajComp').addEventListener('click',e=>{if(e.target.id==='ajTira'){ajComp=null;mostraComp()}});
@@ -908,4 +908,19 @@ const nIn=e=>{const t=e.target;if(t.dataset.nd){const[o,i]=t.dataset.nd.split('|
 $('nMulti').addEventListener('input',nIn);$('nMulti').addEventListener('change',nIn);
 nDraw();
 rota();render();
+/* seletor de ícones: todos os emojis do sistema, carregados só quando abre */
+{const TOP=['🏠','🏢','🚗','⛽','💡','💧','🔥','📶','📱','🛒','🍔','🍕','☕','💊','🏥','🎓','📚','👕','💇','🐶','🐱','🎮','🎬','✈️','🚌','🏋️','⚽','🎁','💳','💰','💵','🏦','📈','🧾','🔧','🧹','👶','❤️','⛪','🎉'];
+let pr=null,ab=0;const P=$('icP');
+const carrega=()=>pr||(pr=new Promise((ok,er)=>{const sc=document.createElement('script');sc.src='emojis.js?v=1';sc.onload=()=>ok(window.EMOJIS);sc.onerror=()=>{pr=null;er()};document.head.appendChild(sc)}));
+const grade=l=>l.map(e=>`<button type="button" data-ice="${e}">${e}</button>`).join('');
+const mostra=()=>{const t=P.querySelector('.icb').value.trim().toLowerCase(),g=P.querySelector('.icg');
+  if(t){const r=[];for(const [,l] of window.EMOJIS)for(const [e,n] of l){if(!n.includes(t))continue;const w=n.split(' ');r.push([w.includes(t)?0:w.some(x=>x.startsWith(t))?1:2,r.length,e])}r.sort((a,b)=>a[0]-b[0]||a[1]-b[1]);r.forEach((x,i)=>r[i]=x[2]);g.innerHTML=r.length?grade(r.slice(0,400)):'<p class="icn">Nada encontrado</p>'}
+  else g.innerHTML=ab<0?grade(TOP):grade(window.EMOJIS[ab][1].map(x=>x[0]));
+  P.querySelectorAll('[data-ict]').forEach(b=>b.classList.toggle('on',+b.dataset.ict===ab))};
+$('icAb').onclick=()=>{if(!P.hidden){P.hidden=true;return}P.hidden=false;P.innerHTML='<p class="icn">Carregando ícones...</p>';ab=-1;
+  carrega().then(E=>{const ic=['⭐','😀','🧑','🐶','🍔','🚗','⚽','💡','❤️','🏳️'];
+    P.innerHTML=`<input class="icb" type="search" placeholder="Buscar ícone (ex.: carro, casa, dinheiro)"><div class="ict"><button type="button" data-ict="-1" title="Mais usados">⭐</button>${E.map((g,i)=>`<button type="button" data-ict="${i}" title="${g[0]}">${ic[i+1]||'•'}</button>`).join('')}</div><div class="icg"></div>`;
+    P.querySelector('.icb').oninput=mostra;mostra()}).catch(()=>{P.innerHTML='<p class="icn">Não deu pra carregar os ícones. Confira a internet.</p>'})};
+P.addEventListener('click',e=>{const t=e.target.closest('[data-ict]');if(t){ab=+t.dataset.ict;P.querySelector('.icb').value='';mostra();return}
+  const b=e.target.closest('[data-ice]');if(b){fv($('fAj'),'ic').value=b.dataset.ice;P.hidden=true}})}
 }
