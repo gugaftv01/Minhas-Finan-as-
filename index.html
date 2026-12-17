@@ -370,7 +370,7 @@ body.escuro .card.pago{background:#173a24;border-color:#34a853}
 .card .tfb.del.conf{background:#d93025;color:#fff;border-color:#d93025}
 body.escuro .card .tfb{background:#1f2622;color:#e7ece8;border-color:#3a4a40}
 
-.qadd{margin:4px 0 12px}.qpq{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}.qch{display:flex;gap:6px}.qch button{padding:8px 14px;border-radius:999px;border:1px solid #c7d9cd;background:#fff;font-weight:600}.qch button.on{background:#1f8a4c;color:#fff;border-color:#1f8a4c}.qparc{display:grid;gap:10px}.qform select{width:100%;min-height:40px;font:inherit;font-size:16px}body.escuro .qch button{background:#1d221f;color:#e7ece8;border-color:#3a423d}body.escuro .qch button.on{background:#1f8a4c;color:#fff}.qbtn{width:100%;padding:12px;border-radius:14px;border:0;background:#2563eb;color:#fff;font-weight:700;font-size:15px;box-shadow:0 4px 12px rgba(37,99,235,.25)}
+.qadd{margin:4px 0 12px}.myl{display:grid;gap:4px;font-size:13px}.myp{display:flex;gap:6px}.myp select{flex:1;min-width:0;font:inherit;font-size:16px;min-height:42px;padding:6px 8px;border:1px solid #c7c7c7;border-radius:8px;background:#fff}.semv .dval{display:none}body.dark .myp select{background:#1e2228;color:#eee;border-color:#3a3f47}.qpq{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}.qch{display:flex;gap:6px}.qch button{padding:8px 14px;border-radius:999px;border:1px solid #c7d9cd;background:#fff;font-weight:600}.qch button.on{background:#1f8a4c;color:#fff;border-color:#1f8a4c}.qparc{display:grid;gap:10px}.qform select{width:100%;min-height:40px;font:inherit;font-size:16px}body.escuro .qch button{background:#1d221f;color:#e7ece8;border-color:#3a423d}body.escuro .qch button.on{background:#1f8a4c;color:#fff}.qbtn{width:100%;padding:12px;border-radius:14px;border:0;background:#2563eb;color:#fff;font-weight:700;font-size:15px;box-shadow:0 4px 12px rgba(37,99,235,.25)}
 .qform{display:grid;gap:10px;padding:14px;border:1px solid #d6e9dc;border-radius:16px;background:#fff}.qform label{display:grid;gap:4px;font-size:13px;color:#3c4a41}
 .qform input{width:100%;box-sizing:border-box}.qhead{display:flex;justify-content:space-between;align-items:center}.qrow{display:grid;grid-template-columns:2fr 1fr;gap:8px}
 .qok{padding:12px;border-radius:12px;border:0;background:#1f8a4c;color:#fff;font-weight:700;font-size:15px}.qdica{margin:0;font-size:12px;color:#6b7a70}
@@ -501,7 +501,9 @@ body.escuro #nMulti .obin{border-color:#3a423d}body.escuro #nMulti .obin input,b
         <div class="qpq"><span>É parcelado?</span><div class="qch"><button type="button" class="on" data-qp="0">Não</button><button type="button" data-qp="1">Sim</button></div></div>
         <div class="qparc" id="qParc" hidden>
           <label>Tipo<select id="qTp"><option>Financiamento</option><option>Consórcio</option><option>Empréstimo</option><option>Cartão</option><option>Outro</option></select></label>
-          <div class="qrow"><label>Total de parcelas<input id="qN" type="number" step="1" min="1" inputmode="numeric" placeholder="48"></label><label>Já pagas<input id="qPg" type="number" step="1" min="0" inputmode="numeric" placeholder="0"></label></div>
+          <div class="qrow"><label>Total de parcelas<input id="qN" type="number" step="1" min="1" inputmode="numeric" placeholder="48"></label></div>
+          <div class="qrow"><div class="myl">Começou em<span class="myp" data-my="qIni"></span></div><div class="myl">Termina em<span class="myp" data-my="qFim"></span></div></div>
+          <p class="qdica" id="qPInfo"></p>
         </div>
         <div class="qrow"><label id="qVl">Valor por mês<input id="qV" type="number" step="0.01" placeholder="R$ 0,00"></label><label>Dia<input id="qD" type="number" step="1" min="1" max="31" inputmode="numeric" placeholder="10"></label></div>
         <button type="button" class="qok" id="qOk">Adicionar</button>
@@ -729,11 +731,11 @@ body.escuro #nMulti .obin{border-color:#3a423d}body.escuro #nMulti .obin input,b
       <div class="passo" data-t="parc" hidden>
         <p>Financiamento, empréstimo, consórcio ou compra parcelada. Eu lanço todas as parcelas, nos meses que já passaram e nos que vêm.</p>
         <label>Quantas parcelas<input name="pn" type="number" min="1" max="600" inputmode="numeric" placeholder="Ex.: 40"></label>
-        <label>Valor de cada parcela (R$)<input name="pv" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Ex.: 500"></label>
+        <label>Valor da parcela (R$)<input name="pv" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Ex.: 500"></label>
         <label>Dia do vencimento<input name="pd" type="number" min="1" max="31" value="10" inputmode="numeric"></label>
-        <label>Mês da 1ª parcela<input name="pi" type="month"></label>
-        <label>Ou, quantas já paguei<input name="pp" type="number" min="0" inputmode="numeric" placeholder="Opcional"></label>
-        <small>Se você disser quantas já pagou, eu calculo o mês da 1ª parcela. Parcelas de meses passados ficam como pagas, e você pode trocar.</small>
+        <div class="myl">Começou em<span class="myp" data-my="nIni"></span></div>
+        <div class="myl">Termina em<span class="myp" data-my="nFim"></span></div>
+        <small id="nPInfo">Coloque o mês e o ano em que começou. O término sai sozinho pelas parcelas, e você pode trocar.</small>
       </div>
       <div class="passo" data-t="cart" hidden>
         <p>Eu deixo a fatura do cartão em cada mês, no dia do vencimento. Toque no valor para digitar a fatura do mês.</p>
@@ -1050,7 +1052,7 @@ $('xSub').onclick=()=>$('dSub').close();
 const FN=new Proxy({},{get:(_,k)=>$('fNew').querySelector(`[name="${k}"]`)});
 const tipoNew=()=>$('fNew').querySelector('input[name="tipo"]:checked').value;
 function passoNew(){const t=tipoNew();$('fNew').querySelectorAll('.passo').forEach(d=>d.hidden=d.dataset.t!==t);const f=FN;
-  f.pn.required=f.pv.required=t==='parc';if(t==='parc'&&!f.pi.value)f.pi.value=mesHoje}
+  f.pn.required=f.pv.required=t==='parc';$('newDs').classList.toggle('semv',t==='parc');if(t==='parc'&&!myG('nIni'))myS('nIni',mesHoje)}
 $('fNew').addEventListener('change',e=>{if(e.target.name==='tipo')passoNew()});
 $('fNew').addEventListener('submit',e=>{e.preventDefault();const f=FN,n=f.nome.value.trim();
   const p=todos()?st.perfis.find(x=>x.id===$('selPerfil').value):P();if(!p)return;
@@ -1060,12 +1062,11 @@ $('fNew').addEventListener('submit',e=>{e.preventDefault();const f=FN,n=f.nome.v
     let k=p.cats.find(c=>!c.parc&&!c.cart&&c.nome.trim().toLowerCase()===o.toLowerCase());if(!k){k=novaCat(o,[]);p.cats.push(k)}
     if(v>0){if(!k.fixa)k.fixaDe=mesAtual;k.fixa=v;k.venc=parseInt(x.dia)?dia:k.venc;k.diaTipo=x.tipo||'vence'}if(ds.length)setDl(k,[...dvl(k),...ds])}
   nq={};if(!n){save();render();$('dNew').close();toast(qs.length===1?'Despesa criada.':qs.length+' despesas criadas.',false);return}const t=tipoNew(),dd=v=>Math.min(31,Math.max(1,parseInt(v)||1));
-  if(t==='parc'){const qn=parseInt(f.pn.value),qv=num(f.pv.value);if(!(qn>0)||!(qv>0))return;
-    const pp=f.pp.value===''?null:Math.max(0,parseInt(f.pp.value)||0);const ini=pp!==null?addM(mesHoje,-pp):(f.pi.value||mesHoje);
+  if(t==='parc'){const ini=myG('nIni')||mesHoje,fim=myG('nFim');let qn=parseInt(f.pn.value);if(!(qn>0)&&fim&&difM(ini,fim)>=0)qn=difM(ini,fim)+1;const qv=num(f.pv.value);if(!(qn>0)||!(qv>0))return;
     const c=novaCat(n,[]);c.parc={n:qn,valor:qv,dia:dd(f.pd.value),inicio:ini,pg:{}};p.cats.push(c)}
   else if(t==='cart'){const c=novaCat(n,['Fatura']);c.cart={fecha:dd(f.cf.value),vence:dd(f.cv.value)};p.cats.push(c)}
   else p.cats.push(novaCat(n,[]));
-  setDl(p.cats[p.cats.length-1],dLe($('newDs')));$('newDs').innerHTML='';
+  setDl(p.cats[p.cats.length-1],dLe($('newDs')).map(x=>t==='parc'?{n:x.n,v:0}:x));$('newDs').innerHTML='';
   save();render();$('dNew').close()});
 /* títulos prontos para escolher ao criar */
 const SUGS=[['Casa',['Aluguel','Apartamento','Água','Luz','Gás','Internet']],['Transporte',['Gasolina','Financiamento','Consórcio']],
@@ -1078,7 +1079,7 @@ function tipoPorNome(){const v=FN.nome.value.toLowerCase(),t=/financ|empr[eé]st
 $('sugs').addEventListener('click',e=>{const b=e.target.closest('[data-sug]');if(!b||b.disabled)return;FN.nome.value=b.dataset.sug;sugs();tipoPorNome()});
 FN.nome.addEventListener('change',tipoPorNome);
 $('fNew').nome.addEventListener('input',sugs);$('selPerfil').addEventListener('change',sugs);
-function novoTitulo(){$('fNew').reset();nq={};nDraw();
+function novoTitulo(){$('fNew').reset();$('newDs').classList.remove('semv');nq={};nDraw();
   if(todos()&&!st.perfis.length){abrirPerfil(null);return}
   $('selPerfil').innerHTML=st.perfis.map(p=>`<option value="${p.id}">${esc(p.nome)}</option>`).join('');sugs();passoNew();$('dNew').showModal()}
 
@@ -1509,7 +1510,7 @@ const TUT=[
  ['Subtítulo e o ×','No + você coloca mais subtítulos, tipo Condomínio. Marcou errado? Toque no × que a conta sai.','g7','<div class="tchips"><span class="on">Apartamento <b>×</b></span></div><div class="tsubs"><span>Condomínio</span><span class="tpl">+</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Marque como pago','Toque em Pagar quando pagar a conta. O título fica verde e sai do que falta pagar.','g4','<div class="tcard"><span class="tnm">Aluguel</span><span class="tpg">Pagar</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Editar e excluir','Embaixo de cada título tem o lápis para mudar o nome e a lixeira para excluir. A lixeira pede um segundo toque.','g5','<div class="tcard tcol"><span class="tnm">Aluguel</span><span class="tbts"><span>✏️ Editar</span><span class="tx">🗑️ Excluir</span></span></div><div class="tdedo" aria-hidden="true">👆</div>'],
- ['Parcelados no Painel','No + Nova despesa, responda Sim em É parcelado, escolha o tipo e as parcelas. No Painel, o card Parcelados mostra quanto falta, quando acaba e quanto pesa no salário.','g1','<div class="tsubs"><span>💳 Financiamento · faltam 12</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
+ ['Parcelados no Painel','No + Nova despesa, responda Sim em É parcelado, escolha o tipo, as parcelas e o mês e ano em que começou. O término sai sozinho. No Painel, o card Parcelados mostra quanto falta, quando acaba e quanto pesa no salário.','g1','<div class="tsubs"><span>💳 Financiamento · faltam 12</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Segure um título','Toque e segure em cima de um título para abrir as opções: inserir subtítulo, ajustes e excluir.','g1',TD_CARD],
  ['Arraste pra esquerda','Arraste um título ou subtítulo pra esquerda para mandar pro mês que vem ou apagar.','g2',TD_CARD],
  ['Navegue pelas abas','Em Despesas ficam suas contas, em Devedores quem te deve, em Salário o que você recebe e no Painel o resumo.','g6','<div class="tabs"><span>💸<i>Despesas</i></span><span>🤝<i>Devedores</i></span><span>💰<i>Salário</i></span><span>📈<i>Painel</i></span></div><div class="tdedo" aria-hidden="true">👆</div>']];
@@ -1522,15 +1523,24 @@ window.mfLimpar=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem('m
 
 $('newX').onclick=()=>{$('fNew').reset();$('dNew').close()};
 $('ajX').onclick=()=>$('dAj').close();
-let qPar=false;const qSetP=v=>{qPar=v;$('qParc').hidden=!v;document.querySelectorAll('[data-qp]').forEach(b=>b.classList.toggle('on',b.dataset.qp===(v?'1':'0')));$('qVl').firstChild.textContent=v?'Valor da parcela':'Valor por mês'};
+document.querySelectorAll('[data-my]').forEach(sp=>{const id=sp.dataset.my,y0=+mesHoje.slice(0,4);let ys='<option value="">Ano</option>';for(let y=y0-30;y<=y0+40;y++)ys+=`<option>${y}</option>`;
+  sp.innerHTML=`<select id="${id}M" aria-label="Mês"><option value="">Mês</option>${MESES.map((m,i)=>`<option value="${String(i+1).padStart(2,'0')}">${m}</option>`).join('')}</select><select id="${id}Y" aria-label="Ano">${ys}</select>`});
+const myG=id=>{const m=$(id+'M').value,y=$(id+'Y').value;return m&&y?y+'-'+m:''},myS=(id,v)=>{$(id+'M').value=v?v.slice(5,7):'';$(id+'Y').value=v?v.slice(0,4):''};
+const pInfo=(ini,n)=>{if(!ini||!(n>0))return'';const pg=Math.min(n,Math.max(0,difM(ini,mesHoje)));return`Já pagas: ${pg} de ${n} · faltam ${n-pg}`};
+function mySync(a,b,nEl,info,quem){const ini=myG(a),fim=myG(b),n=parseInt(nEl.value);
+  if(quem==='fim'){if(ini&&fim&&difM(ini,fim)>=0)nEl.value=difM(ini,fim)+1}else if(ini&&n>0)myS(b,addM(ini,n-1));else if(quem==='ini'&&ini&&fim&&difM(ini,fim)>=0)nEl.value=difM(ini,fim)+1;
+  if(info)info.textContent=pInfo(myG(a),parseInt(nEl.value))}
+const myLiga=(a,b,nEl,info)=>{[a+'M',a+'Y'].forEach(i=>$(i).addEventListener('change',()=>mySync(a,b,nEl,info,'ini')));[b+'M',b+'Y'].forEach(i=>$(i).addEventListener('change',()=>mySync(a,b,nEl,info,'fim')));nEl.addEventListener('input',()=>mySync(a,b,nEl,info,'n'))};
+myLiga('qIni','qFim',$('qN'),$('qPInfo'));myLiga('nIni','nFim',$('fNew').querySelector('[name="pn"]'),null);
+let qPar=false;const qSetP=v=>{qPar=v;$('qParc').hidden=!v;$('qDs').classList.toggle('semv',v);if(v&&!myG('qIni'))myS('qIni',mesHoje);document.querySelectorAll('[data-qp]').forEach(b=>b.classList.toggle('on',b.dataset.qp===(v?'1':'0')));$('qVl').firstChild.textContent=v?'Valor da parcela':'Valor por mês'};
 document.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>{qSetP(b.dataset.qp==='1');if(qPar)$('qTp').focus()});
-const qLimpa=()=>{['qT','qV','qD','qN','qPg'].forEach(i=>$(i).value='');dEd($('qDs'),['']);qSetP(false)};$('qDa').onclick=()=>dLin($('qDs')).focus();
+const qLimpa=()=>{['qT','qV','qD','qN'].forEach(i=>$(i).value='');myS('qIni','');myS('qFim','');$('qPInfo').textContent='';dEd($('qDs'),['']);qSetP(false)};$('qDa').onclick=()=>dLin($('qDs')).focus();
 $('qBtn').onclick=()=>{qLimpa();$('qForm').hidden=false;$('qBtn').hidden=true;$('qT').focus()};
 $('qX').onclick=()=>{$('qForm').hidden=true;$('qBtn').hidden=false;qLimpa()};
 $('qOk').onclick=()=>{let n=$('qT').value.trim();if(!n&&qPar&&$('qTp').value!=='Outro')n=$('qTp').value;if(!n){toast('Escreva o título.',false);$('qT').focus();return}
-  if(qPar){if(todos()){toast('Escolha um perfil primeiro.',false);return}const p=P();if(!p)return;const qn=parseInt($('qN').value),qv=num($('qV').value),pg=Math.max(0,parseInt($('qPg').value)||0),dr=parseInt($('qD').value);
-    if(!(qn>0)){toast('Coloque o total de parcelas.',false);$('qN').focus();return}if(!(qv>0)){toast('Coloque o valor da parcela.',false);$('qV').focus();return}
-    const k=novaCat(n,[]);k.parc={n:qn,valor:qv,dia:dr?Math.min(31,Math.max(1,dr)):1,inicio:addM(mesHoje,-Math.min(pg,qn)),pg:{},tipo:$('qTp').value};const sb=dLe($('qDs')).map(x=>({n:x.n.trim(),v:x.v})).filter(x=>x.n);if(sb.length)setDl(k,sb);
+  if(qPar){if(todos()){toast('Escolha um perfil primeiro.',false);return}const p=P();if(!p)return;const ini=myG('qIni')||mesHoje,fim=myG('qFim');let qn=parseInt($('qN').value);if(!(qn>0)&&fim&&difM(ini,fim)>=0)qn=difM(ini,fim)+1;const qv=num($('qV').value),dr=parseInt($('qD').value);
+    if(!(qn>0)){toast('Coloque o total de parcelas ou o mês e ano em que termina.',false);$('qN').focus();return}if(!(qv>0)){toast('Coloque o valor da parcela.',false);$('qV').focus();return}
+    const k=novaCat(n,[]);k.parc={n:qn,valor:qv,dia:dr?Math.min(31,Math.max(1,dr)):1,inicio:ini,pg:{},tipo:$('qTp').value};const sb=dLe($('qDs')).map(x=>({n:x.n.trim(),v:0})).filter(x=>x.n);if(sb.length)setDl(k,sb);
     p.cats.push(k);save();render();qLimpa();$('qT').focus();toast('Parcelado adicionado. Veja no Painel.',false);return}
   if(todos()){toast('Escolha um perfil primeiro.',false);return}const p=P();if(!p)return;
   const dr=parseInt($('qD').value),sb=dLe($('qDs')).map(x=>({n:x.n.trim(),v:x.v})).filter(x=>x.n),v=num($('qV').value)||dsSoma(sb);
