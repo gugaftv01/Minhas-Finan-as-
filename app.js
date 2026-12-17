@@ -98,14 +98,14 @@ function render(){
   if(todos()){
     if($('mesTxt'))$('mesTxt').textContent='Soma de todos os perfis em '+mesNome(mesAtual)+'. Escolha um perfil acima para editar.';
     const g=new Map();
-    for(const p of st.perfis)for(const c of p.cats){const k=c.nome.trim().toLowerCase();
+    for(const p of st.perfis)for(const c of p.cats.filter(parcVis)){const k=c.nome.trim().toLowerCase();
       if(!g.has(k))g.set(k,{nome:c.nome,linhas:[]});g.get(k).linhas.push({n:p.nome,v:tCat(c)})}
     const arr=[...g.values()];
     $('cats').innerHTML=arr.length?arr.map((x,i)=>`<div class="card k${i%9}"><span class="ct">${esc(x.nome)}</span>${x.linhas.map(l=>`<span class="sub"><span>${esc(l.n)}</span><span>${brl(l.v)}</span></span>`).join('')}<span class="ctot"><span class="n">Total</span><span class="v">${brl(x.linhas.reduce((a,l)=>a+l.v,0))}</span></span></div>`).join(''):'<p class="empty" style="grid-column:1/-1">Nenhum título ainda. Escolha um perfil para começar.</p>';
   }else{
     const p=P();
     if($('mesTxt'))$('mesTxt').textContent='Valores de '+mesNome(mesAtual)+' de '+p.nome+'. Toque num nome ou valor para digitar. Use ✏️ Editar para subtítulos e ajustes.';
-    $('cats').innerHTML=ordemV(p.cats).map((c,i)=>{const nom=c.subs.filter(sb=>sb.nome);
+    $('cats').innerHTML=ordemV(p.cats).filter(parcVis).map((c,i)=>{const nom=c.subs.filter(sb=>sb.nome);
       if(c.parc){const q=c.parc,k=parcIdx(c),ok=k>=1&&k<=q.n,pg=ok&&parcPaga(c,mesAtual),fim=addM(q.inicio,q.n-1);
         const lp=`<div class="parc">${ok?`<span class="n">Parcela ${k} de ${q.n} · vence dia ${q.dia}</span><button type="button" class="pgb${pg?' on':''}" data-pg="${c.id}" aria-pressed="${pg}">${pg?'✓ Paga':'A pagar'}</button>`:`<span class="n">${k<1?'Começa em '+mesNome(q.inicio):'🎉 Quitado em '+mesNome(fim)}</span>`}</div><div class="info">${q.n}× de ${brl(q.valor)}, de ${mesNome(q.inicio)} a ${mesNome(fim)}</div>`;
         const mt=ok?`Parcela ${k} de ${q.n} · vence dia ${q.dia}`:(k<1?'Começa em '+mesNome(q.inicio):'🎉 Quitado em '+mesNome(fim));
@@ -186,12 +186,14 @@ const dsSoma=a=>a.reduce((t,x)=>t+(+x.v||0),0);
 const setDl=(c,a)=>{a=a.map(x=>typeof x==='string'||x==null?{n:String(x||'').trim(),v:0}:Object.assign({n:String(x.n||'').trim(),v:+x.v||0},x.p?{p:x.p}:{})).filter(x=>x.n);delete c.desc;
   if(a.length)c.descs=a.map(x=>x.v>0||x.p?x:x.n);else delete c.descs;
   const t=dsSoma(a);if(t>0&&!c.parc&&!c.cart){if(!c.fixa)fxIni(c);c.fixa=Math.round(t*100)/100}};
-const tOk=c=>{const a=dvl(c);if(a.length)return a.every(x=>dPg(c,x.n));return !c.cart&&tCat(c)>0&&pagaC(c,mesAtual)};
+const tOk=c=>{const a=dvlM(c);if(a.length)return a.every(x=>dPg(c,x.n));return !c.cart&&tCat(c)>0&&pagaC(c,mesAtual)};
 const mCurto=m=>m?MESES[+m.slice(5,7)-1].slice(0,3).toLowerCase()+'/'+m.slice(2,4):'',pLinha=(ini,n,k,pg)=>`<small class="pln">${mCurto(ini)} → ${mCurto(addM(ini,n-1))} · ${k>n?'quitado':'faltam '+Math.max(0,n-Math.max(k,1)+(pg&&k>=1?0:1))}</small>`;
 const pBadge=(k,n)=>k<1?'<span class="pbadge fut">começa depois</span>':k>n?'<span class="pbadge ok">quitado</span>':`<span class="pbadge" aria-label="Parcela ${k} de ${n}">${k}/${n}</span>`;
 const nmC=c=>`<span class="cnw"><span class="cnl"><span class="ed" data-e="cn" tabindex="0">${esc(c.nome)}</span>${c.parc?pBadge(difM(c.parc.inicio,mesAtual)+1,c.parc.n):''}${tOk(c)?'<span class="tok" aria-label="Tudo pago"> ✅</span>':''}</span></span>`;
+const pAtivo=(q,m)=>{const k=difM(q.inicio,m)+1;return k>=1&&k<=q.n};const dvlM=c=>dvl(c).filter(x=>!x.p||!x.p.inicio||pAtivo(x.p,mesAtual));
+const parcVis=c=>!c.parc||pAtivo(c.parc,mesAtual);
 const dPg=(c,n)=>!!(c.dpg&&(c.dpg[mesAtual]||[]).includes(n));
-const dsH=c=>{const a=dvl(c);if(!a.length)return'';const ro=todos();return`<div class="dsw">${a.map((x,i)=>{const pg=dPg(c,x.n);return`<div class="dsr${pg?' pg':''}">${ro?'':`<button type="button" class="dck" data-dspg="${i}" aria-pressed="${pg}" aria-label="${pg?'Desmarcar':'Marcar'} ${esc(x.n)} como pago">${pg?'✓':''}</button>`}<span class="dsn"${ro?'':` data-dsop="1"`}>${esc(x.n)}${x.p?pBadge(difM(x.p.inicio,mesAtual)+1,x.p.n)+pLinha(x.p.inicio,x.p.n,difM(x.p.inicio,mesAtual)+1,pg):''}</span><span class="dsv"${ro?'':` data-dsv="${i}" tabindex="0" role="button" aria-label="Mudar valor de ${esc(x.n)}"`}>${x.v>0?brl(x.v):(ro?'':'<span class="dsv0">+ valor</span>')}</span>${ro?'':`<button type="button" class="lx lxi" data-dsdel="${i}" aria-label="Excluir subtítulo ${esc(x.n)}">🗑️</button>`}</div>`}).join('')}</div>`};
+const dsH=c=>{const a=dvl(c);if(!dvlM(c).length)return'';const ro=todos();return`<div class="dsw">${a.map((x,i)=>{if(x.p&&x.p.inicio&&!pAtivo(x.p,mesAtual))return'';const pg=dPg(c,x.n);return`<div class="dsr${pg?' pg':''}">${ro?'':`<button type="button" class="dck" data-dspg="${i}" aria-pressed="${pg}" aria-label="${pg?'Desmarcar':'Marcar'} ${esc(x.n)} como pago">${pg?'✓':''}</button>`}<span class="dsn"${ro?'':` data-dsop="1"`}>${esc(x.n)}${x.p?pBadge(difM(x.p.inicio,mesAtual)+1,x.p.n)+pLinha(x.p.inicio,x.p.n,difM(x.p.inicio,mesAtual)+1,pg):''}</span><span class="dsv"${ro?'':` data-dsv="${i}" tabindex="0" role="button" aria-label="Mudar valor de ${esc(x.n)}"`}>${x.v>0?brl(x.v):(ro?'':'<span class="dsv0">+ valor</span>')}</span>${ro?'':`<button type="button" class="lx lxi" data-dsdel="${i}" aria-label="Excluir subtítulo ${esc(x.n)}">🗑️</button>`}</div>`}).join('')}</div>`};
 const PTIPOS=['Financiamento','Consórcio','Empréstimo','Cartão'],pTipo=n=>PTIPOS.find(t=>(n||'').toLowerCase().includes(t.toLowerCase().slice(0,5)))||'Outro';
 const dLin=(box,v='',val=0)=>{let pp=null;if(typeof v==='object'&&v){val=v.v;pp=v.p||null;v=v.n}const d=document.createElement('div');d.className='dlin';d.innerHTML=`<input class="dsub" maxlength="40" placeholder="Ex.: Condomínio" value="${esc(v)}"><input class="dval" type="text" inputmode="numeric" data-brl="1" autocomplete="off" placeholder="R$ 0,00" value="${esc(dvR(+val||0))}"><button type="button" class="cdrm" aria-label="Tirar subtítulo">×</button><div class="dlq"><span>É parcelado?</span><span class="qch"><button type="button" data-lp="0">Não</button><button type="button" data-lp="1">Sim</button></span></div><div class="dlpf" hidden><label>Parcelas<input class="dlpn" type="number" min="1" step="1" inputmode="numeric" placeholder="36" value="${pp?pp.n:''}"></label><label>Começou em<input class="dlpi" type="month" value="${pp?pp.inicio:mesHoje}"></label><label>Termina em<input class="dlpf2" type="month" value="${pp?addM(pp.inicio,pp.n-1):''}"></label></div>`;
   const setP=on=>{d.dataset.p=on?'1':'';d.querySelector('.dlpf').hidden=!on;d.querySelectorAll('[data-lp]').forEach(b=>b.classList.toggle('on',b.dataset.lp===(on?'1':'0')));d.querySelector('.dval').placeholder=on?'Parcela R$ 0,00':'R$ 0,00'};
@@ -397,7 +399,7 @@ const COR=['#3d8fd6','#d4a514','#e5862e','#2fa8af','#7f69d6','#1e8e3e','#d95571'
 const COR_CL=['#b9e0fb','#fce28a','#fdd3a8','#c6eef0','#dcd3fb','#9ee0b3','#fcccd4','#d9ebab','#e8b896'];
 const kc=(c,i)=>c.cor!=null&&c.cor!==''?c.cor:i%9;
 const comMes=(m,fn)=>{const g=mesAtual;mesAtual=m;try{return fn()}finally{mesAtual=g}};
-const fixaVal=c=>c.fixa&&!c.parc&&mesAtual>=(c.fixaDe||'0000-00')&&!doMes(c.subs[0]).length?c.fixa:0;
+const fixaVal=c=>{if(!(c.fixa&&!c.parc&&mesAtual>=(c.fixaDe||'0000-00')&&!doMes(c.subs[0]).length))return 0;const fora=dvl(c).filter(x=>x.p&&x.p.inicio&&!pAtivo(x.p,mesAtual)).reduce((a,x)=>a+x.v,0);return Math.max(0,Math.round((c.fixa-fora)*100)/100)};
 const tSubC=(c,sb)=>tSub(sb)+(sb===c.subs[0]?fixaVal(c):0);
 const gastoMes=p=>p.cats.reduce((a,c)=>a+tCat(c),0);
 const venceDia=c=>c.parc?c.parc.dia:c.cart?c.cart.vence:(c.venc||0);
