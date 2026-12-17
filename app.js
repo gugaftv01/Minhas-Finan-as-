@@ -663,13 +663,14 @@ async function baixar(nome,txt,tipo,ok){
   if(dlNs){try{await dlNs.save({filename:nome,data:txt});toast(ok,false)}catch(e){toast(e&&e.code==='declined'?'Download cancelado':'Não deu para baixar aqui. Abra a página no navegador.',false)}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nome;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast(ok,false)}
 function csv(){const p=P0(),q=v=>`"${String(v??'').replace(/"/g,'""')}"`,n=v=>(+v||0).toFixed(2).replace('.',',');
-  const L=[['Tipo','Título','Subtítulo','Valor (R$)','Vencimento','Situação']];
-  for(const c of p.cats){if(c.parc){const v=parcMes(c);if(v)L.push(['Despesa',c.nome,`Parcela ${parcIdx(c)} de ${c.parc.n}`,n(v),c.parc.dia,parcPaga(c,mesAtual)?'Paga':'A pagar'])}
-    else for(const sb of c.subs){const v=tSubC(c,sb);if(v)L.push(['Despesa',c.nome,sb.nome,n(v),venceDia(c)||'',venceDia(c)?(pagaC(c,mesAtual)?'Paga':'A pagar'):''])}}
-  for(const r of p.rendas){const v=rMes(r);if(v)L.push(['Salário',r.nome,quando(r),n(v),'',''])}
-  for(const x of avMes(p))L.push(['Renda extra',x.desc||'Salário',x.tipo||'',n(x.valor),'','']);
-  for(const d of p.devs)if(faltaD(d)>0)L.push(['Devedor',d.nome,d.desc||'',n(faltaD(d)),'','Em aberto']);
-  const g=gastoMes(p),s=salMes(p);L.push([],['Total de despesas','','',n(g)],['Total de salário','','',n(s)],['Diferença','','',n(s-g)]);
+  const M=mesNome(mesAtual).replace(/^./,x=>x.toUpperCase()),L=[['Mês','Tipo','Título','Subtítulo','Valor (R$)','Vencimento','Situação']];
+  for(const c of p.cats){if(c.parc){const v=parcMes(c);if(v)L.push([M,'Despesa',c.nome,`Parcela ${parcIdx(c)} de ${c.parc.n}`,n(v),c.parc.dia,parcPaga(c,mesAtual)?'Paga':'A pagar'])}
+    else if(dvlM(c).length&&!c.subs.some(sb=>sb.nome)&&!doMes(c.subs[0]).length){const vd=venceDia(c)||'';if(+c.vp>0&&!adFora(c,'*'))L.push([M,'Despesa',c.nome,'',n(c.vp),vd,pagaC(c,mesAtual)?'Paga':'A pagar']);if(!adFora(c,'*'))for(const x of dvlM(c))if(x.v>0)L.push([M,'Despesa',c.nome,x.n,n(x.v),vd,dPg(c,x.n)?'Paga':'A pagar']);for(const x of adEntra(c,mesAtual))L.push([M,'Despesa',c.nome,(x.n==='*'?'':x.n+' ')+'(veio do mês anterior)',n(x.v),vd,'A pagar'])}
+    else for(const sb of c.subs){const v=tSubC(c,sb);if(v)L.push([M,'Despesa',c.nome,sb.nome,n(v),venceDia(c)||'',pagaC(c,mesAtual)?'Paga':'A pagar'])}}
+  for(const r of p.rendas){const v=rMes(r);if(v)L.push([M,'Salário',r.nome,quando(r),n(v),'',''])}
+  for(const x of avMes(p))L.push([M,'Renda extra',x.desc||'Salário',x.tipo||'',n(x.valor),'','']);
+  for(const d of p.devs)if(faltaD(d)>0)L.push([M,'Devedor',d.nome,d.desc||'',n(faltaD(d)),'','Em aberto']);
+  const g=gastoMes(p),s=salMes(p);L.push([],[M,'Total de despesas','','',n(g)],[M,'Total de salário','','',n(s)],[M,'Diferença','','',n(s-g)]);
   baixar(`minhas-financas-${mesAtual}.csv`,'\ufeff'+L.map(r=>r.map(q).join(';')).join('\r\n'),'text/csv;charset=utf-8','Planilha de '+mesNome(mesAtual)+' baixada')}
 
 /* configurações: modo escuro, backup, senha, digital, instalar */
