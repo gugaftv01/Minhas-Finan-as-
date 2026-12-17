@@ -104,7 +104,7 @@ function render(){
     $('cats').innerHTML=arr.length?arr.map((x,i)=>`<div class="card k${i%9}"><span class="ct">${esc(x.nome)}</span>${x.linhas.map(l=>`<span class="sub"><span>${esc(l.n)}</span><span>${brl(l.v)}</span></span>`).join('')}<span class="ctot"><span class="n">Total</span><span class="v">${brl(x.linhas.reduce((a,l)=>a+l.v,0))}</span></span></div>`).join(''):'<p class="empty" style="grid-column:1/-1">Nenhum título ainda. Escolha um perfil para começar.</p>';
   }else{
     const p=P();
-    if($('mesTxt'))$('mesTxt').textContent='Valores de '+mesNome(mesAtual)+' de '+p.nome+'. Toque num nome ou valor para digitar. Segure um título para mais opções.';
+    if($('mesTxt'))$('mesTxt').textContent='Valores de '+mesNome(mesAtual)+' de '+p.nome+'. Toque num nome ou valor para digitar. Use ✏️ Editar para subtítulos e ajustes.';
     $('cats').innerHTML=ordemV(p.cats).map((c,i)=>{const nom=c.subs.filter(sb=>sb.nome);
       if(c.parc){const q=c.parc,k=parcIdx(c),ok=k>=1&&k<=q.n,pg=ok&&parcPaga(c,mesAtual),fim=addM(q.inicio,q.n-1);
         const lp=`<div class="parc">${ok?`<span class="n">Parcela ${k} de ${q.n} · vence dia ${q.dia}</span><button type="button" class="pgb${pg?' on':''}" data-pg="${c.id}" aria-pressed="${pg}">${pg?'✓ Paga':'A pagar'}</button>`:`<span class="n">${k<1?'Começa em '+mesNome(q.inicio):'🎉 Quitado em '+mesNome(fim)}</span>`}</div><div class="info">${q.n}× de ${brl(q.valor)}, de ${mesNome(q.inicio)} a ${mesNome(fim)}</div>`;
@@ -221,11 +221,10 @@ let lp=null,lpFeito=false,sx=0,sy=0,cardLp=null;
 const paraLp=()=>{clearTimeout(lp);lp=null;cardLp?.classList.remove('segura')};
 $('cats').addEventListener('pointerdown',e=>{
   if(todos()||e.target.closest('input,.cdadd,.cdrm'))return;const card=e.target.closest('.card[data-c]');if(!card)return;
-  lpFeito=false;sx=e.clientX;sy=e.clientY;paraLp();cardLp=card;card.classList.add('segura');
-  lp=setTimeout(()=>{lpFeito=true;paraLp();if(navigator.vibrate)navigator.vibrate(15);abrirMenu(card.dataset.c)},550)});
+  lpFeito=false;sx=e.clientX;sy=e.clientY;paraLp();
+  });
 $('cats').addEventListener('pointermove',e=>{if(lp&&Math.hypot(e.clientX-sx,e.clientY-sy)>10)paraLp()});
 for(const ev of ['pointerup','pointercancel','pointerleave'])$('cats').addEventListener(ev,paraLp);
-$('cats').addEventListener('contextmenu',e=>{const card=e.target.closest('.card[data-c]');if(!card||todos())return;e.preventDefault();if(!$('dMenu').open){lpFeito=true;abrirMenu(card.dataset.c)}});
 // Arrastar para a esquerda
 const SWW=180;let swA=null,swX=0,swY=0,swDx=0,swArr=false,swClique=false;
 const fecharSw=(ex)=>{for(const el of document.querySelectorAll('.sw.aberto'))if(el!==ex){el.classList.remove('aberto');el.querySelector('.swc').style.transform=''}};
@@ -275,7 +274,7 @@ $('cats').addEventListener('click',e=>{
   const cp=e.target.closest('[data-comp]');if(cp){const c=P().cats.find(x=>x.id===cp.dataset.comp);if(c?.comp?.[mesAtual]){$('imgV').src=c.comp[mesAtual];$('dImg').showModal()}return}
   const ed=e.target.closest('.ed');if(ed)editar(ed)});
 $('cats').addEventListener('keydown',e=>{const ed=e.target.closest?.('.ed');if(ed&&e.target===ed&&(e.key==='Enter'||e.key===' ')){e.preventDefault();editar(ed)}
-  if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){const card=e.target.closest?.('.card[data-c]');if(card){e.preventDefault();abrirMenu(card.dataset.c)}}});
+  });
 
 let menuCat=null,confC=0;
 function menuSubs(){const c=P().cats.find(x=>x.id===menuCat);const nom=c.subs.filter(sb=>sb.nome),ds=dvl(c);
@@ -477,8 +476,8 @@ function renderPainel(p,avl){
        (ps.length>1?`<p>💡 O que mais pesa no total é ${esc(maior.nome)}: faltam ${brl(maior.falta)}.</p>`:'')+
        (f>.3?`<p>⚠️ Os parcelados levam ${pct(f)}% do seu salário. O ideal é ficar abaixo de 30%.</p>`:'');
      card('💳 Parcelados',h)}
-   else card('💳 Parcelados','<p>Nenhum parcelado ainda. Segure um título, toque em Inserir subtítulo e escolha Parcelado.</p>')}
-  card('🔔 Contas para pagar',avl.length?`<div class="avisos">${avHtml(avl)}</div>`:'<p>Nenhuma conta vencendo nos próximos 5 dias.</p><p><small>Para ter aviso, segure um título, toque em Ajustes do título e coloque o dia do vencimento.</small></p>');
+   else card('💳 Parcelados','<p>Nenhum parcelado ainda. Toque em ✏️ Editar num título e responda Sim em É parcelado no subtítulo.</p>')}
+  card('🔔 Contas para pagar',avl.length?`<div class="avisos">${avHtml(avl)}</div>`:'<p>Nenhuma conta vencendo nos próximos 5 dias.</p><p><small>Para ter aviso, toque em ✏️ Editar no título e coloque o dia do vencimento.</small></p>');
   // saldo previsto
   const g=gastoMes(p),s=salMes(p),jaS=p.rendas.reduce((b,r)=>b+ate(r)*(r.valor||0),0)+avMes(p).reduce((a,x)=>a+x.valor,0);
   const pago=p.cats.filter(c=>venceDia(c)&&pagaC(c,mesAtual)).reduce((a,c)=>a+tCat(c),0);
@@ -493,7 +492,7 @@ function renderPainel(p,avl){
   card('↕️ Comparado com '+mesNome(ant),lin('Este mês',brl(g))+lin(mesNome(ant),brl(ga))+lin('Diferença',seta(g-ga),'f')+dl.map(x=>lin(esc(x.c.nome),seta(x.v-x.a))).join(''));
   // limites
   const oc=p.cats.filter(c=>c.orc);
-  card('🎯 Limites por título',oc.length?oc.map(c=>{const v=tCat(c),f=v/c.orc;return `<p>${esc(c.nome)}: ${brl(v)} de ${brl(c.orc)}${f>1?` <b class="up">passou ${brl(v-c.orc)}</b>`:''}</p><div class="prog${f>1?' over':''}"><i style="width:${pct(f)}%"></i></div>`}).join(''):'<p>Nenhum limite ainda. Segure um título e toque em Ajustes do título para colocar um limite por mês.</p>');
+  card('🎯 Limites por título',oc.length?oc.map(c=>{const v=tCat(c),f=v/c.orc;return `<p>${esc(c.nome)}: ${brl(v)} de ${brl(c.orc)}${f>1?` <b class="up">passou ${brl(v-c.orc)}</b>`:''}</p><div class="prog${f>1?' over':''}"><i style="width:${pct(f)}%"></i></div>`}).join(''):'<p>Nenhum limite ainda. Toque em ✏️ Editar num título para colocar um limite por mês.</p>');
   // calendário
   const[y,m]=mesAtual.split('-').map(Number),nd=new Date(y,m,0).getDate(),pri=new Date(y,m-1,1).getDay(),dh=mesAtual===mesHoje?+hoje().slice(8):0;
   const ev={},pe=(d,t,ok)=>{d=Math.min(d,nd);(ev[d]=ev[d]||[]).push(`<span${ok?' class="ok"':''}>${esc(t)}</span>`)};
@@ -773,8 +772,7 @@ const TUT=[
  ['Subtítulo e o ×','No + você coloca mais subtítulos, tipo Condomínio. Marcou errado? Toque no × que a conta sai.','g7','<div class="tchips"><span class="on">Apartamento <b>×</b></span></div><div class="tsubs"><span>Condomínio</span><span class="tpl">+</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Marque como pago','Toque em Pagar quando pagar a conta. O título fica verde e sai do que falta pagar.','g4','<div class="tcard"><span class="tnm">Aluguel</span><span class="tpg">Pagar</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Editar e excluir','Embaixo de cada título tem o lápis para mudar o nome e a lixeira para excluir. A lixeira pede um segundo toque.','g5','<div class="tcard tcol"><span class="tnm">Aluguel</span><span class="tbts"><span>✏️ Editar</span><span class="tx">🗑️ Excluir</span></span></div><div class="tdedo" aria-hidden="true">👆</div>'],
- ['Parcelados no Painel','Segure um título e toque em Inserir subtítulo. Escolha Parcelado, o nome, as parcelas e o mês e ano em que começou. O término sai sozinho. No Painel, o card Parcelados mostra quanto falta, quando acaba e quanto pesa no salário.','g1','<div class="tsubs"><span>💳 Financiamento · faltam 12</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
- ['Segure um título','Toque e segure em cima de um título para abrir as opções: inserir subtítulo, ajustes e excluir.','g1',TD_CARD],
+ ['Parcelados no Painel','Toque em ✏️ Editar no título e, no subtítulo, responda Sim em É parcelado. Escolha o nome, as parcelas e o mês e ano em que começou. O término sai sozinho. No Painel, o card Parcelados mostra quanto falta, quando acaba e quanto pesa no salário.','g1','<div class="tsubs"><span>💳 Financiamento · faltam 12</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Arraste pra esquerda','Arraste um título ou subtítulo pra esquerda para mandar pro mês que vem ou apagar.','g2',TD_CARD],
  ['Navegue pelas abas','Em Despesas ficam suas contas, em Devedores quem te deve, em Salário o que você recebe e no Painel o resumo.','g6','<div class="tabs"><span>💸<i>Despesas</i></span><span>🤝<i>Devedores</i></span><span>💰<i>Salário</i></span><span>📈<i>Painel</i></span></div><div class="tdedo" aria-hidden="true">👆</div>']];
 function abrirTut(){const p=P0();if(!p||p.tutVisto)return;let i=0;const el=$('tut');
