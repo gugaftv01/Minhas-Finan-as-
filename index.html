@@ -433,7 +433,7 @@ body.escuro .card.atr.muito{background:#3a1d1b!important}body.escuro .tagatr{bac
 .cnl{display:flex;align-items:center;gap:6px;min-width:0}.cdadd{flex:none;width:24px;height:24px;min-height:0;padding:0;border-radius:50%;border:1px solid #cfcfcf;background:#fff;color:#333;font-size:16px;line-height:1;display:inline-grid;place-items:center;cursor:pointer}
 .cdesc{display:flex;align-items:center;gap:4px}.cdrm{min-height:0;padding:0 4px;border:0;background:transparent;color:#999;font-size:14px;line-height:1;cursor:pointer}
 .dnew{margin-top:4px;font:inherit;font-size:14px;padding:4px 8px;border:1px solid #c7c7c7;border-radius:6px;max-width:100%}
-.dbox{display:grid;gap:6px}.dlin{display:flex;gap:6px;align-items:center}.dlin .dsub{flex:1;min-width:0;font:inherit;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid #c7c7c7;border-radius:8px}
+.dbox{display:grid;gap:6px}.dlin{display:flex;gap:6px;align-items:center}.dlin .dval{width:112px;flex:0 0 112px;font:inherit;font-size:16px;min-height:40px;padding:6px 8px;border:1px solid #c7c7c7;border-radius:8px;box-sizing:border-box}.dnewb{display:flex;gap:6px;flex-wrap:wrap}.dnewb .dnv{width:110px}body.escuro .dlin .dval{background:#1d221f;color:#e7ece8;border-color:#3a423d}.dlin .dsub{flex:1;min-width:0;font:inherit;font-size:16px;min-height:40px;padding:6px 10px;border:1px solid #c7c7c7;border-radius:8px}
 .dmais{justify-self:start;min-height:36px;padding:4px 12px;border:1px dashed #bdbdbd;border-radius:8px;background:#fff;color:#333;font:inherit;font-size:14px;cursor:pointer}
 .obh{display:flex;align-items:center;gap:8px}.obx .dlin{margin:4px 0}
 body.escuro .cdadd,body.escuro .dmais{background:#1d221f;color:#e7ece8;border-color:#3a423d}body.escuro .dnew,body.escuro .dlin .dsub{background:#1d221f;color:#e7ece8;border-color:#3a423d}
@@ -931,12 +931,18 @@ $('delPerfil').onclick=e=>{
 
 // Edição com um toque: nome do título, nome do subtítulo e valor do mês
 const catDe=el=>P()?.cats.find(c=>c.id===el.closest('[data-c]')?.dataset.c);
-const dl=c=>Array.isArray(c.descs)?c.descs:(c.desc?[c.desc]:[]);
-const setDl=(c,a)=>{a=a.map(x=>String(x||'').trim()).filter(Boolean);delete c.desc;if(a.length)c.descs=a;else delete c.descs};
-const nmC=c=>`<span class="cnw"><span class="cnl"><span class="ed" data-e="cn" tabindex="0">${esc(c.nome)}</span><button type="button" class="cdadd" data-dadd="${c.id}" aria-label="Adicionar subtítulo em ${esc(c.nome)}">+</button></span>${dl(c).map((d,i)=>`<small class="cdesc">${esc(d)}<button type="button" class="cdrm" data-drm="${i}" aria-label="Tirar ${esc(d)}">×</button></small>`).join('')}</span>`;
-const dLin=(box,v='')=>{const d=document.createElement('div');d.className='dlin';d.innerHTML=`<input class="dsub" maxlength="40" placeholder="Ex.: Condomínio" value="${esc(v)}"><button type="button" class="cdrm" aria-label="Tirar subtítulo">×</button>`;d.lastChild.onclick=()=>d.remove();box.append(d);return d.firstChild};
+const dvl=c=>(Array.isArray(c.descs)?c.descs:(c.desc?[c.desc]:[])).map(x=>typeof x==='string'?{n:x,v:0}:{n:x.n,v:+x.v||0});
+const dl=c=>dvl(c).map(x=>x.n);
+const dvR=v=>v>0?'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
+const dsObj=(ns,vs)=>(ns||[]).map((n,i)=>({n:String(n||'').trim(),v:num((vs||[])[i]||'')})).filter(x=>x.n);
+const dsSoma=a=>a.reduce((t,x)=>t+(+x.v||0),0);
+const setDl=(c,a)=>{a=a.map(x=>typeof x==='string'||x==null?{n:String(x||'').trim(),v:0}:{n:String(x.n||'').trim(),v:+x.v||0}).filter(x=>x.n);delete c.desc;
+  if(a.length)c.descs=a.map(x=>x.v>0?x:x.n);else delete c.descs;
+  const t=dsSoma(a);if(t>0&&!c.parc&&!c.cart){if(!c.fixa)c.fixaDe=typeof mesAtual!=='undefined'?mesAtual:mesHoje;c.fixa=Math.round(t*100)/100}};
+const nmC=c=>`<span class="cnw"><span class="cnl"><span class="ed" data-e="cn" tabindex="0">${esc(c.nome)}</span><button type="button" class="cdadd" data-dadd="${c.id}" aria-label="Adicionar subtítulo em ${esc(c.nome)}">+</button></span>${dvl(c).map(({n:d,v},i)=>`<small class="cdesc">${esc(d)}${v>0?' · '+esc(dvR(v)):''}<button type="button" class="cdrm" data-drm="${i}" aria-label="Tirar ${esc(d)}">×</button></small>`).join('')}</span>`;
+const dLin=(box,v='',val=0)=>{if(typeof v==='object'&&v){val=v.v;v=v.n}const d=document.createElement('div');d.className='dlin';d.innerHTML=`<input class="dsub" maxlength="40" placeholder="Ex.: Condomínio" value="${esc(v)}"><input class="dval" type="text" inputmode="numeric" data-brl="1" autocomplete="off" placeholder="R$ 0,00" value="${esc(dvR(+val||0))}"><button type="button" class="cdrm" aria-label="Tirar subtítulo">×</button>`;d.lastChild.onclick=()=>d.remove();box.append(d);return d.firstChild};
 const dEd=(box,list)=>{box.innerHTML='';list.forEach(v=>dLin(box,v))};
-const dLe=box=>[...box.querySelectorAll('.dsub')].map(i=>i.value);
+const dLe=box=>[...box.querySelectorAll('.dlin')].map(l=>({n:l.querySelector('.dsub').value,v:num((l.querySelector('.dval')||{}).value||'')}));
 function editar(el){
   if(todos()||el.querySelector('input'))return;
   const c=catDe(el);if(!c)return;const tipo=el.dataset.e;const sb=c.subs.find(x=>x.id===el.dataset.s);
@@ -990,10 +996,10 @@ function acaoSw(b){const sw=b.closest('.sw'),c=P().cats.find(x=>x.id===b.closest
 let confTf={};
 $('cats').addEventListener('click',e=>{
   const da=e.target.closest('[data-dadd]');if(da){if(todos())return;const c=P().cats.find(x=>x.id===da.dataset.dadd);if(!c)return;const w=da.closest('.cnw');if(w.querySelector('.dnew'))return;
-    const i=document.createElement('input');i.className='dnew';i.maxLength=40;i.placeholder='Subtítulo, ex.: Condomínio';w.append(i);i.focus();let ok=false;
-    const fim=salva=>{if(ok)return;ok=true;const v=i.value.trim();if(salva&&v){setDl(c,[...dl(c),v]);save()}render()};
-    i.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();fim(true)}else if(ev.key==='Escape')fim(false)});i.addEventListener('blur',()=>fim(true));return}
-  const dr=e.target.closest('[data-drm]');if(dr){if(todos())return;const c=P().cats.find(x=>x.id===dr.closest('.card').dataset.c);if(!c)return;const a=[...dl(c)];a.splice(+dr.dataset.drm,1);setDl(c,a);save();render();return}
+    const bx=document.createElement('span');bx.className='dnewb';bx.innerHTML='<input class="dnew" maxlength="40" placeholder="Subtítulo, ex.: Condomínio"><input class="dnew dnv" type="text" inputmode="numeric" data-brl="1" autocomplete="off" placeholder="R$ 0,00">';w.append(bx);const i=bx.firstChild,iv=bx.lastChild;i.focus();let ok=false;
+    const fim=salva=>{if(ok)return;ok=true;const v=i.value.trim();if(salva&&v){setDl(c,[...dvl(c),{n:v,v:num(iv.value)}]);save()}render()};
+    bx.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();fim(true)}else if(ev.key==='Escape')fim(false)});bx.addEventListener('focusout',ev=>{if(!bx.contains(ev.relatedTarget))fim(true)});return}
+  const dr=e.target.closest('[data-drm]');if(dr){if(todos())return;const c=P().cats.find(x=>x.id===dr.closest('.card').dataset.c);if(!c)return;const a=dvl(c);a.splice(+dr.dataset.drm,1);setDl(c,a);save();render();return}
   const te=e.target.closest('[data-tfed]');if(te){const cd=te.closest('.card');if(cd&&!todos())abrirAj(cd.dataset.c);return}
   const td=e.target.closest('[data-tfdel]');if(td){const id=td.dataset.tfdel;
     if(!confTf[id]||Date.now()-confTf[id]>3000){confTf[id]=Date.now();td.textContent='Toque de novo para excluir';td.classList.add('conf');setTimeout(()=>{if(td.isConnected){td.textContent='🗑️ Excluir';td.classList.remove('conf')}},3000);return}
@@ -1041,10 +1047,10 @@ $('fNew').addEventListener('change',e=>{if(e.target.name==='tipo')passoNew()});
 $('fNew').addEventListener('submit',e=>{e.preventDefault();const f=FN,n=f.nome.value.trim();
   const p=todos()?st.perfis.find(x=>x.id===$('selPerfil').value):P();if(!p)return;
   const qs=nSel();if(!n&&!qs.length){toast('Escolha uma despesa ou escreva o nome.',false);return}
-  for(const[o,x]of qs){const v=num(x.valor),dia=Math.min(31,Math.max(1,parseInt(x.dia)||1)),ds=(x.ds||[]).map(d=>String(d).trim()).filter(Boolean),pn=N_OBP.includes(o)?parseInt(x.n)||0:0;
+  for(const[o,x]of qs){const v=num(x.valor)||dsSoma(dsObj(x.ds,x.dv)),dia=Math.min(31,Math.max(1,parseInt(x.dia)||1)),ds=dsObj(x.ds,x.dv),pn=N_OBP.includes(o)?parseInt(x.n)||0:0;
     if(pn>0&&v>0){const k=novaCat(o,[]);k.parc={n:pn,valor:v,dia,inicio:mesHoje,pg:{}};if(ds.length)setDl(k,ds);p.cats.push(k);continue}
     let k=p.cats.find(c=>!c.parc&&!c.cart&&c.nome.trim().toLowerCase()===o.toLowerCase());if(!k){k=novaCat(o,[]);p.cats.push(k)}
-    if(v>0){if(!k.fixa)k.fixaDe=mesAtual;k.fixa=v;k.venc=parseInt(x.dia)?dia:k.venc;k.diaTipo=x.tipo||'vence'}if(ds.length)setDl(k,[...dl(k),...ds])}
+    if(v>0){if(!k.fixa)k.fixaDe=mesAtual;k.fixa=v;k.venc=parseInt(x.dia)?dia:k.venc;k.diaTipo=x.tipo||'vence'}if(ds.length)setDl(k,[...dvl(k),...ds])}
   nq={};if(!n){save();render();$('dNew').close();toast(qs.length===1?'Despesa criada.':qs.length+' despesas criadas.',false);return}const t=tipoNew(),dd=v=>Math.min(31,Math.max(1,parseInt(v)||1));
   if(t==='parc'){const qn=parseInt(f.pn.value),qv=num(f.pv.value);if(!(qn>0)||!(qv>0))return;
     const pp=f.pp.value===''?null:Math.max(0,parseInt(f.pp.value)||0);const ini=pp!==null?addM(mesHoje,-pp):(f.pi.value||mesHoje);
@@ -1255,7 +1261,7 @@ const reduzir=fl=>new Promise((ok,er)=>{const u=URL.createObjectURL(fl),im=new I
   im.onerror=()=>{URL.revokeObjectURL(u);er()};im.src=u});
 function mostraComp(){$('ajComp').innerHTML=ajComp?`<img src="${ajComp}" alt="Comprovante" style="max-width:120px;border-radius:6px;display:block;margin-bottom:6px"><button type="button" class="del" id="ajTira">Tirar comprovante</button>`:'<small>Nenhum comprovante neste mês.</small>'}
 function abrirAj(id){const p=P0(),c=p.cats.find(x=>x.id===id);if(!c)return;ajId=id;const f=$('fAj');f.reset();$('ajT').textContent='Ajustes de '+c.nome;
-  fv(f,'nm').value=c.nome||'';dEd($('ajDs'),dl(c));fv(f,'ic').value=c.ic||'';const r=f.querySelector(`input[name="cor"][value="${kc(c,p.cats.indexOf(c))}"]`);if(r)r.checked=true;
+  fv(f,'nm').value=c.nome||'';dEd($('ajDs'),dvl(c));fv(f,'ic').value=c.ic||'';const r=f.querySelector(`input[name="cor"][value="${kc(c,p.cats.indexOf(c))}"]`);if(r)r.checked=true;
   fv(f,'venc').value=c.venc||'';$('ajVencL').hidden=!!(c.parc||c.cart);$('ajFixa').hidden=!!c.parc;
   fv(f,'fixa').checked=!!c.fixa;fv(f,'fixv').value=c.fixa||'';fv(f,'orc').value=c.orc||'';fv(f,'nota').value=c.nota||'';
   ajComp=c.comp?.[mesAtual]??null;$('ajMes').textContent=mesNome(mesAtual);mostraComp();$('dAj').showModal()}
@@ -1404,12 +1410,12 @@ function oMulti(sec,det,soDet){const it=Object.entries(ob.r[sec]).filter(([o,x])
 const OB_EX={'Financiamento':'Carro','Apartamento':'Condomínio','Gasolina':'Manutenção do carro','Luz':'Conta da casa','Água':'Conta da casa','Gás':'Botijão','Internet':'Internet de casa','Plano de celular':'Linha do celular','Cartão de crédito':'Nubank','Mercado':'Compras do mês','Consórcio':'Moto','Assinaturas/Streaming':'Netflix','Academia':'Mensalidade','Esporte':'Futevôlei','Curso':'Inglês','Dentista':'Aparelho','Cabelo':'Corte','Fim de semana / Saídas':'Lanche','Cachorro':'Ração','Outra':'o que é'};
 function oContas(){const sec='contas',O=OB_O[sec];return `<div class="chips obq">${O.map(o=>{const x=ob.r[sec][o],on=!!(x&&x.sel),k=sec+'.'+o;let h=`<button type="button" class="${on?'on':''}" data-obc="${sec}" data-v="${esc(o)}" aria-pressed="${on}"${on?` aria-label="${esc(o)}, toque para desmarcar"`:''}>${esc(o)}${on&&o!==OB_NADA[sec]?'<span class="chx" aria-hidden="true">×</span>':''}</button>`;
   if(on&&o!==OB_NADA[sec]){const ds=obG(k+'.ds')||[],lin=ds.length?ds:[''];
-    h+=`<div class="obx obin"><button type="button" class="cdrm obfx" data-ocx="${esc(o)}" aria-label="Desmarcar ${esc(o)}">×</button>${o==='Outra'?oF('Qual conta?',k+'.nome','text',' placeholder="Escreva o nome"'):''}<div class="obh"><span>Subtítulo (opcional)</span><button type="button" class="cdadd" data-oda="${esc(k)}" aria-label="Adicionar outro subtítulo em ${esc(o)}">+</button></div>${lin.map((d,i)=>`<div class="dlin"><input class="dsub" data-odi="${esc(k)}|${i}" maxlength="40" placeholder="Ex.: ${esc(OB_EX[o]||'o que é')}" value="${esc(d)}"><button type="button" class="cdrm" data-odr="${esc(k)}|${i}" aria-label="Tirar subtítulo">×</button></div>`).join('')}${oF('Valor por mês (R$)',k+'.valor')}${oDia(k)}${['Financiamento','Consórcio','Cartão de crédito'].includes(o)?oF('Parcelas que faltam (se tiver)',k+'.n','int'):''}</div>`}
+    h+=`<div class="obx obin"><button type="button" class="cdrm obfx" data-ocx="${esc(o)}" aria-label="Desmarcar ${esc(o)}">×</button>${o==='Outra'?oF('Qual conta?',k+'.nome','text',' placeholder="Escreva o nome"'):''}<div class="obh"><span>Subtítulo (opcional)</span><button type="button" class="cdadd" data-oda="${esc(k)}" aria-label="Adicionar outro subtítulo em ${esc(o)}">+</button></div>${lin.map((d,i)=>`<div class="dlin"><input class="dsub" data-odi="${esc(k)}|${i}" maxlength="40" placeholder="Ex.: ${esc(OB_EX[o]||'o que é')}" value="${esc(d)}"><input class="dval" data-odv="${esc(k)}|${i}" type="text" inputmode="numeric" data-brl="1" autocomplete="off" placeholder="R$ 0,00" value="${esc((obG(k+'.dv')||[])[i]||'')}"><button type="button" class="cdrm" data-odr="${esc(k)}|${i}" aria-label="Tirar subtítulo">×</button></div>`).join('')}${oF('Valor por mês (R$)',k+'.valor')}${oDia(k)}${['Financiamento','Consórcio','Cartão de crédito'].includes(o)?oF('Parcelas que faltam (se tiver)',k+'.n','int'):''}</div>`}
   return h}).join('')}</div>`}
 function oSingle(sec,outro){const v=ob.r[sec];return oChips(sec,false)+(v===outro?`<div class="obx">${oF(sec==='poup'?'Quanto por mês (R$)':'Qual?',sec+'Outro',sec==='poup'?'num':'text')}</div>`:'')}
 function obCalc(){const r=ob.r,sel=s=>Object.entries(r[s]).filter(([o,x])=>x.sel&&o!==OB_NADA[s]);
   const rendas=sel('rendas').map(([o,x])=>({id:uid(),nome:(o==='Outro'?(x.nome||'').trim():o)||'Renda',valor:num(x.valor),freq:x.freq||'mensal',dia:obCl(x.dia)||1,dia2:obCl(x.dia2)||15,sem:String(x.sem??5),desde:mesHoje})).filter(x=>x.valor>0||x.freq==='variavel');
-  const OBP=['Financiamento','Consórcio','Cartão de crédito'],cx=sel('contas').map(([o,x])=>({ds:(x.ds||[]).map(d=>String(d).trim()).filter(Boolean),nome:(o==='Outra'?(x.nome||'').trim():o),v:num(x.valor),dia:obCl(x.dia),tipo:x.tipo||'vence',n:OBP.includes(o)?parseInt(x.n)||0:0})).filter(c=>c.nome&&c.v>0);
+  const OBP=['Financiamento','Consórcio','Cartão de crédito'],cx=sel('contas').map(([o,x])=>({ds:dsObj(x.ds,x.dv),nome:(o==='Outra'?(x.nome||'').trim():o),v:num(x.valor)||dsSoma(dsObj(x.ds,x.dv)),dia:obCl(x.dia),tipo:x.tipo||'vence',n:OBP.includes(o)?parseInt(x.n)||0:0})).filter(c=>c.nome&&c.v>0);
   const contas=cx.filter(c=>!c.n);
   const parcs=sel('fin').map(([o,x])=>({nome:(o==='Outro'?(x.nome||'').trim()||'Financiamento':o==='Empréstimo pessoal'||o==='Consignado'?o:'Financiamento '+o.toLowerCase()),v:num(x.valor),n:parseInt(x.n)||0,pp:parseInt(x.pp)||0,dia:obCl(x.dia)})).filter(c=>c.v>0&&c.n>0);
   const carts=sel('cart').map(([o,x])=>({nome:'Cartão '+((o==='Outro'?(x.nome||'').trim():o)||'de crédito'),fecha:obCl(x.fecha),vence:obCl(x.vence),parc:x.temp?{v:num(x.pv),n:parseInt(x.pn)||0,pp:parseInt(x.pp)||0}:null}));
@@ -1446,7 +1452,7 @@ function fimOnb(){if(ob.modo==='teste'){$('dOnb').close();toast('Teste terminado
   if(ob.novo)p.cats=p.cats.filter(x=>x.parc||x.fixa||x.cart||x.subs.some(sb=>sb.gastos.length));
   for(const x of c.rendas){const y=p.rendas.find(z=>z.nome.trim().toLowerCase()===x.nome.toLowerCase());if(y)Object.assign(y,{...x,id:y.id,desde:y.desde});else p.rendas.push(x)}
   const acha=n=>p.cats.find(x=>!x.parc&&!x.cart&&x.nome.trim().toLowerCase()===n.toLowerCase());
-  for(const x of c.contas){let k=acha(x.nome);if(!k){k=novaCat(x.nome,[]);p.cats.push(k)}if(!k.fixa)k.fixaDe=mesHoje;k.fixa=x.v;k.venc=x.dia;k.diaTipo=x.tipo;if(x.ds&&x.ds.length)setDl(k,[...dl(k),...x.ds])}
+  for(const x of c.contas){let k=acha(x.nome);if(!k){k=novaCat(x.nome,[]);p.cats.push(k)}if(!k.fixa)k.fixaDe=mesHoje;k.fixa=x.v;k.venc=x.dia;k.diaTipo=x.tipo;if(x.ds&&x.ds.length)setDl(k,[...dvl(k),...x.ds])}
   for(const x of c.parcs){const k=novaCat(x.nome,[]);k.parc={n:x.n,valor:x.v,dia:x.dia||1,inicio:addM(mesHoje,-Math.min(x.pp,x.n)),pg:{}};if(x.ds&&x.ds.length)setDl(k,x.ds);p.cats.push(k)}
   for(const x of c.carts){if(p.cats.some(y=>y.cart&&y.nome.toLowerCase()===x.nome.toLowerCase()))continue;const k=novaCat(x.nome,['Fatura']);k.cart={fecha:x.fecha||1,vence:x.vence||10};p.cats.push(k)}
   for(const d of c.devs){const n=parseInt(d.n)||0,v=num(d.valor);p.devs.unshift({id:uid(),nome:d.nome.trim(),valor:v,desc:d.parc&&n>1?`Parcelado em ${n}x de ${brl(v/n)}`:'',tel:'',data:hoje(),pago:false})}
@@ -1457,13 +1463,13 @@ $('onbVolta').onclick=()=>{ob.passo=Math.max(0,ob.passo-1);desenhaOnb()};
 $('onbPular').onclick=()=>{if(ob&&ob.modo!=='novo')$('dOnb').close()};
 $('dOnb').addEventListener('cancel',e=>{if(ob&&ob.modo==='novo')e.preventDefault()});
 $('dOnb').addEventListener('close',()=>{if(ob&&ob.modo==='novo'&&!cfg.onb){cfg.onb=true;saveCfg()}});
-const obIn=e=>{const od=e.target.dataset&&e.target.dataset.odi;if(od){const[k,i]=od.split('|');const a=[...(obG(k+'.ds')||[])];a[+i]=e.target.value;obS(k+'.ds',a);return}const k=e.target.dataset.p;if(!k)return;obS(k,e.target.type==='checkbox'?e.target.checked:e.target.value);
+const obIn=e=>{const ov=e.target.dataset&&e.target.dataset.odv;if(ov){const[k,i]=ov.split('|');const a=[...(obG(k+'.dv')||[])];a[+i]=e.target.value;obS(k+'.dv',a);return}const od=e.target.dataset&&e.target.dataset.odi;if(od){const[k,i]=od.split('|');const a=[...(obG(k+'.ds')||[])];a[+i]=e.target.value;obS(k+'.ds',a);return}const k=e.target.dataset.p;if(!k)return;obS(k,e.target.type==='checkbox'?e.target.checked:e.target.value);
   if(e.type==='change'&&(e.target.type==='checkbox'))desenhaOnb();else if(/\.freq$/.test(k))obFreq()};
 $('onbC').addEventListener('input',obIn);$('onbC').addEventListener('change',obIn);
 $('onbC').addEventListener('click',e=>{
   const oa=e.target.closest('[data-oda]');if(oa){const k=oa.dataset.oda,a0=obG(k+'.ds')||[],a=[...(a0.length?a0:['']),''];obS(k+'.ds',a);desenhaOnb();const ins=$('onbC').querySelectorAll(`[data-odi^="${k}|"]`);if(ins.length)ins[ins.length-1].focus();return}
   const ocx=e.target.closest('[data-ocx]');if(ocx){const x=ob.r.contas[ocx.dataset.ocx];if(x)x.sel=false;desenhaOnb();return}
-  const orr=e.target.closest('[data-odr]');if(orr){const[k,i]=orr.dataset.odr.split('|');const a=[...(obG(k+'.ds')||[])];a.splice(+i,1);obS(k+'.ds',a);desenhaOnb();return}const b=e.target.closest('[data-obc]');
+  const orr=e.target.closest('[data-odr]');if(orr){const[k,i]=orr.dataset.odr.split('|');const a=[...(obG(k+'.ds')||[])];a.splice(+i,1);obS(k+'.ds',a);const b2=[...(obG(k+'.dv')||[])];b2.splice(+i,1);obS(k+'.dv',b2);desenhaOnb();return}const b=e.target.closest('[data-obc]');
   if(b){const sec=b.dataset.obc,v=b.dataset.v;
     if(typeof ob.r[sec]==='object'){const it=ob.r[sec][v]||(ob.r[sec][v]={});it.sel=!it.sel;
       if(OB_NADA[sec]){if(v===OB_NADA[sec]&&it.sel){for(const o in ob.r[sec])if(o!==v)ob.r[sec][o].sel=false}else if(it.sel&&ob.r[sec][OB_NADA[sec]])ob.r[sec][OB_NADA[sec]].sel=false}}
@@ -1497,10 +1503,10 @@ $('qBtn').onclick=()=>{qLimpa();$('qForm').hidden=false;$('qBtn').hidden=true;$(
 $('qX').onclick=()=>{$('qForm').hidden=true;$('qBtn').hidden=false;qLimpa()};
 $('qOk').onclick=()=>{const n=$('qT').value.trim();if(!n){toast('Escreva o título.',false);$('qT').focus();return}
   if(todos()){toast('Escolha um perfil primeiro.',false);return}const p=P();if(!p)return;
-  const v=num($('qV').value),dr=parseInt($('qD').value),sb=dLe($('qDs')).map(x=>x.trim()).filter(Boolean);
+  const dr=parseInt($('qD').value),sb=dLe($('qDs')).map(x=>({n:x.n.trim(),v:x.v})).filter(x=>x.n),v=num($('qV').value)||dsSoma(sb);
   let k=p.cats.find(c=>!c.parc&&!c.cart&&c.nome.trim().toLowerCase()===n.toLowerCase());if(!k){k=novaCat(n,[]);p.cats.push(k)}
   if(v>0){if(!k.fixa)k.fixaDe=mesAtual;k.fixa=v;if(dr)k.venc=Math.min(31,Math.max(1,dr));k.diaTipo=k.diaTipo||'vence'}
-  if(sb.length)setDl(k,[...dl(k),...sb]);save();render();qLimpa();$('qT').focus();toast('Despesa adicionada.',false)};
+  if(sb.length)setDl(k,[...dvl(k),...sb]);save();render();qLimpa();$('qT').focus();toast('Despesa adicionada.',false)};
 /* perguntas do salário, toda vez que abre a aba */
 const SX=['Comissão','Hora extra','Vendas','Bico'];let sq=null;
 const PS=()=>P()||P0();const achaR=n=>PS().rendas.find(z=>(z.nome||'').trim().toLowerCase()===n.toLowerCase());
@@ -1540,15 +1546,15 @@ const nSel=()=>Object.entries(nq).filter(([,x])=>x.sel);
 const nR=v=>v===''||v==null?'':'R$ '+num(v).toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 function nDraw(){const box=$('nMulti');if(!box)return;box.innerHTML=`<div class="chips obq">${N_O().map(o=>{const x=nq[o],on=!!(x&&x.sel),e=esc(o);let h=`<button type="button" class="${on?'on':''}" data-nc="${e}" aria-pressed="${on}"${on?` aria-label="${e}, toque para desmarcar"`:''}>${e}${on?'<span class="chx" aria-hidden="true">×</span>':''}</button>`;
   if(on){const ds=x.ds&&x.ds.length?x.ds:[''];h+=`<div class="obx obin"><button type="button" class="cdrm obfx" data-nc="${e}" aria-label="Desmarcar ${e}">×</button><b>${e}</b>
-    <div class="obh"><span>Subtítulo (opcional)</span><button type="button" class="cdadd" data-nda="${e}" aria-label="Adicionar outro subtítulo em ${e}">+</button></div>${ds.map((d,i)=>`<div class="dlin"><input class="dsub" data-nd="${e}|${i}" maxlength="40" placeholder="Ex.: ${esc(OB_EX[o]||'o que é')}" value="${esc(d)}"><button type="button" class="cdrm" data-ndr="${e}|${i}" aria-label="Tirar subtítulo">×</button></div>`).join('')}
+    <div class="obh"><span>Subtítulo (opcional)</span><button type="button" class="cdadd" data-nda="${e}" aria-label="Adicionar outro subtítulo em ${e}">+</button></div>${ds.map((d,i)=>`<div class="dlin"><input class="dsub" data-nd="${e}|${i}" maxlength="40" placeholder="Ex.: ${esc(OB_EX[o]||'o que é')}" value="${esc(d)}"><input class="dval" data-ndv="${e}|${i}" type="text" inputmode="numeric" data-brl="1" autocomplete="off" placeholder="R$ 0,00" value="${esc((x.dv||[])[i]||'')}"><button type="button" class="cdrm" data-ndr="${e}|${i}" aria-label="Tirar subtítulo">×</button></div>`).join('')}
     <label>Valor por mês (R$)<input data-nk="${e}|valor" type="text" inputmode="numeric" data-brl="1" autocomplete="off" placeholder="R$ 0,00" value="${esc(nR(x.valor))}"></label>
     <div class="row2"><label>Dia<input data-nk="${e}|dia" type="number" min="1" max="31" inputmode="numeric" value="${esc(x.dia||'')}"></label><label>Esse dia é<select data-nk="${e}|tipo"><option value="vence">quando vence</option><option value="paga"${x.tipo==='paga'?' selected':''}>quando eu pago</option></select></label></div>
     ${N_OBP.includes(o)?`<label>Parcelas que faltam (se tiver)<input data-nk="${e}|n" type="number" min="0" step="1" inputmode="numeric" value="${esc(x.n||'')}"></label>`:''}</div>`}
   return h}).join('')}</div>`}
 $('nMulti').addEventListener('click',e=>{const c=e.target.closest('[data-nc]');if(c){const o=c.dataset.nc,x=nq[o]||(nq[o]={});x.sel=!x.sel;nDraw();if(x.sel){const i=$('nMulti').querySelector(`[data-nk="${o}|valor"]`);if(i)i.focus({preventScroll:true})}return}
   const a=e.target.closest('[data-nda]');if(a){const x=nq[a.dataset.nda];x.ds=[...(x.ds&&x.ds.length?x.ds:['']),''];nDraw();const l=$('nMulti').querySelectorAll(`[data-nd^="${a.dataset.nda}|"]`);if(l.length)l[l.length-1].focus();return}
-  const d=e.target.closest('[data-ndr]');if(d){const[o,i]=d.dataset.ndr.split('|');const x=nq[o];x.ds=[...(x.ds||[])];x.ds.splice(+i,1);nDraw()}});
-const nIn=e=>{const t=e.target;if(t.dataset.nd){const[o,i]=t.dataset.nd.split('|');const x=nq[o];x.ds=[...(x.ds&&x.ds.length?x.ds:[''])];x.ds[+i]=t.value;return}if(t.dataset.nk){const[o,k]=t.dataset.nk.split('|');nq[o][k]=t.value}};
+  const d=e.target.closest('[data-ndr]');if(d){const[o,i]=d.dataset.ndr.split('|');const x=nq[o];x.ds=[...(x.ds||[])];x.ds.splice(+i,1);x.dv=[...(x.dv||[])];x.dv.splice(+i,1);nDraw()}});
+const nIn=e=>{const t=e.target;if(t.dataset.nd){const[o,i]=t.dataset.nd.split('|');const x=nq[o];x.ds=[...(x.ds&&x.ds.length?x.ds:[''])];x.ds[+i]=t.value;return}if(t.dataset.ndv){const[o,i]=t.dataset.ndv.split('|');const x=nq[o];x.dv=[...(x.dv||[])];x.dv[+i]=t.value;return}if(t.dataset.nk){const[o,k]=t.dataset.nk.split('|');nq[o][k]=t.value}};
 $('nMulti').addEventListener('input',nIn);$('nMulti').addEventListener('change',nIn);
 nDraw();
 rota();render();
