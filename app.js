@@ -206,6 +206,7 @@ const dLin=(box,v='',val=0)=>{let pp=null;if(typeof v==='object'&&v){val=v.v;pp=
   d.querySelectorAll('[data-lp]').forEach(b=>b.onclick=()=>{setP(b.dataset.lp==='1');if(b.dataset.lp==='1')d.querySelector('.dlpn').focus()});setP(!!pp);
   {const pn=d.querySelector('.dlpn'),pi=d.querySelector('.dlpi'),pf=d.querySelector('.dlpf2');const aFim=()=>{const n=parseInt(pn.value);if(n>0&&pi.value)pf.value=addM(pi.value,n-1)};pn.addEventListener('input',aFim);pi.addEventListener('change',aFim);pf.addEventListener('change',()=>{if(pi.value&&pf.value&&difM(pi.value,pf.value)>=0)pn.value=difM(pi.value,pf.value)+1})}
   d.querySelector('.cdrm').onclick=()=>d.remove();box.append(d);return d.querySelector('.dsub')};
+const vpDe=box=>dLe(box).filter(x=>!x.n.trim()&&!x.p).reduce((t,x)=>t+(+x.v||0),0);const comVp=c=>c.vp>0?[{n:'',v:+c.vp},...dvl(c)]:dvl(c);
 const dEd=(box,list)=>{box.innerHTML='';list.forEach(v=>dLin(box,v))};
 const dLe=box=>[...box.querySelectorAll('.dlin')].map(l=>{const x={n:l.querySelector('.dsub').value,v:num((l.querySelector('.dval')||{}).value||'')};const ini=(l.querySelector('.dlpi')||{}).value||mesHoje,fi=(l.querySelector('.dlpf2')||{}).value;let pn=parseInt((l.querySelector('.dlpn')||{}).value);if(!(pn>0)&&fi&&difM(ini,fi)>=0)pn=difM(ini,fi)+1;if(l.dataset.p&&pn>0)x.p={n:pn,inicio:ini,tipo:pTipo(x.n)};return x});
 function editar(el){
@@ -584,13 +585,13 @@ const reduzir=fl=>new Promise((ok,er)=>{const u=URL.createObjectURL(fl),im=new I
   im.onerror=()=>{URL.revokeObjectURL(u);er()};im.src=u});
 function mostraComp(){$('ajComp').innerHTML=ajComp?`<img src="${esc(ajComp)}" alt="Comprovante" style="max-width:120px;border-radius:6px;display:block;margin-bottom:6px"><button type="button" class="del" id="ajTira">Tirar comprovante</button>`:'<small>Nenhum comprovante neste mês.</small>'}
 function abrirAj(id){const p=P0(),c=p.cats.find(x=>x.id===id);if(!c)return;ajId=id;const f=$('fAj');f.reset();$('ajT').textContent='Ajustes de '+c.nome;
-  fv(f,'nm').value=c.nome||'';dEd($('ajDs'),dvl(c));fv(f,'ic').value=c.ic||'';$('ajVp').value=c.vp>0?brl(c.vp):'';$('icP').hidden=true;const r=f.querySelector(`input[name="cor"][value="${kc(c,p.cats.indexOf(c))}"]`);if(r)r.checked=true;
+  fv(f,'nm').value=c.nome||'';dEd($('ajDs'),comVp(c));fv(f,'ic').value=c.ic||'';$('ajVp').value=c.vp>0?brl(c.vp):'';$('icP').hidden=true;const r=f.querySelector(`input[name="cor"][value="${kc(c,p.cats.indexOf(c))}"]`);if(r)r.checked=true;
   $('ajNmT').textContent=c.nome||'Sem nome';$('ajNmL').hidden=true;$('ajNmB').setAttribute('aria-expanded','false');
   ajComp=c.comp?.[mesAtual]??null;$('ajMes').textContent=mesNome(mesAtual);mostraComp();$('dAj').showModal()}
 $('ajComp').addEventListener('click',e=>{if(e.target.id==='ajTira'){ajComp=null;mostraComp()}});
 fv($('fAj'),'comp').addEventListener('change',async e=>{const fl=e.target.files[0];if(!fl)return;try{ajComp=await reduzir(fl);mostraComp()}catch(_){toast('Não consegui ler essa imagem',false)}});
 $('fAj').addEventListener('submit',e=>{e.preventDefault();const f=e.target,c=P0().cats.find(x=>x.id===ajId);if(!c)return;
-  {const nn=fv(f,'nm').value.trim();if(nn)c.nome=nn;const ov=+c.vp||0,nv=num($('ajVp').value);if(nv>0){c.vp=nv;if(!c.fixa)fxIni(c)}else delete c.vp;const la=dLe($('ajDs'));setDl(c,la);if(!(nv>0)&&ov>0&&!dsSoma(la.filter(x=>x.n.trim())))delete c.fixa}c.ic=fv(f,'ic').value.trim();const cr=f.querySelector('input[name="cor"]:checked');if(cr)c.cor=+cr.value;
+  {const nn=fv(f,'nm').value.trim();if(nn)c.nome=nn;const ov=+c.vp||0,nv=vpDe($('ajDs'));if(nv>0){c.vp=nv;if(!c.fixa)fxIni(c)}else delete c.vp;const la=dLe($('ajDs'));setDl(c,la);if(!(nv>0)&&ov>0&&!dsSoma(la.filter(x=>x.n.trim())))delete c.fixa}c.ic=fv(f,'ic').value.trim();const cr=f.querySelector('input[name="cor"]:checked');if(cr)c.cor=+cr.value;
   c.comp=c.comp||{};if(ajComp)c.comp[mesAtual]=ajComp;else delete c.comp[mesAtual];
   save();render();$('dAj').close();toast('Título salvo com sucesso!',false,2000)});
 $('xAj').onclick=()=>$('dAj').close();
@@ -849,7 +850,7 @@ document.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>{qSetP(b.dataset
 let qEd=null;const qLimpa=()=>{qEd=null;['qT','qTv','qV','qD','qN'].forEach(i=>$(i).value='');myS('qIni','');myS('qFim','');$('qPInfo').textContent='';dEd($('qDs'),['']);qSetP(false)};$('qDa').onclick=()=>dLin($('qDs')).focus();
 $('qBtn').onclick=()=>{qLimpa();{const p=P();$('qTl').innerHTML=p&&p.cats?p.cats.filter(c=>!c.parc).map(c=>`<option value="${esc(c.nome)}">`).join(''):''}$('qForm').hidden=false;$('qBtn').hidden=true;$('qT').focus()};
 const qAbreParc=(nm,pai)=>{qLimpa();$('qForm').hidden=false;$('qBtn').hidden=true;qSetP(true);$('qT').value=nm||'';const tp=[...$('qTp').options].map(o=>o.value).find(t=>(pai||'').toLowerCase().includes(t.toLowerCase()));if(tp)$('qTp').value=tp;$('qForm').scrollIntoView({block:'start',behavior:'smooth'});(nm?$('qN'):$('qT')).focus();toast('Agora coloque as parcelas desse parcelado.',false,2500)};
-$('qT').addEventListener('change',()=>{const p=P();if(!p||!p.cats)return;const n=$('qT').value.trim().toLowerCase(),k=p.cats.find(c=>!c.parc&&!c.cart&&c.nome.trim().toLowerCase()===n);if(!k||qEd===k.id)return;qEd=k.id;const a=dvl(k);if(a.length)dEd($('qDs'),a);$('qTv').value=k.vp>0?brl(k.vp):'';toast('Editando '+k.nome+'. Mude e toque em Adicionar.',false,2500)});
+$('qT').addEventListener('change',()=>{const p=P();if(!p||!p.cats)return;const n=$('qT').value.trim().toLowerCase(),k=p.cats.find(c=>!c.parc&&!c.cart&&c.nome.trim().toLowerCase()===n);if(!k||qEd===k.id)return;qEd=k.id;const a=comVp(k);if(a.length)dEd($('qDs'),a);toast('Editando '+k.nome+'. Mude e toque em Adicionar.',false,2500)});
 $('qX').onclick=()=>{$('qForm').hidden=true;$('qBtn').hidden=false;qLimpa()};
 $('qOk').onclick=()=>{let n=$('qT').value.trim();if(!n&&qPar&&$('qTp').value!=='Outro')n=$('qTp').value;if(!n){toast('Escreva o título.',false);$('qT').focus();return}
   if(qPar){if(todos()){toast('Escolha um perfil primeiro.',false);return}const p=P();if(!p)return;const ini=myG('qIni')||mesHoje,fim=myG('qFim');let qn=parseInt($('qN').value);if(!(qn>0)&&fim&&difM(ini,fim)>=0)qn=difM(ini,fim)+1;const qv=num($('qV').value),dr=parseInt($('qD').value);
@@ -857,7 +858,7 @@ $('qOk').onclick=()=>{let n=$('qT').value.trim();if(!n&&qPar&&$('qTp').value!=='
     const k=novaCat(n,[]);k.parc={n:qn,valor:qv,dia:dr?Math.min(31,Math.max(1,dr)):1,inicio:ini,pg:{},tipo:$('qTp').value};const sb=dLe($('qDs')).map(x=>({n:x.n.trim(),v:0})).filter(x=>x.n);if(sb.length)setDl(k,sb);
     p.cats.push(k);save();render();qLimpa();$('qT').focus();toast('Título salvo com sucesso! Está em Parcelados, no Painel.',false,2500);return}
   if(todos()){toast('Escolha um perfil primeiro.',false);return}const p=P();if(!p)return;
-  const own=num($('qTv').value),dr=parseInt($('qD').value),sb=dLe($('qDs')).map(x=>Object.assign(x,{n:x.n.trim()})).filter(x=>x.n),v=num($('qV').value)||dsSoma(sb);
+  const own=vpDe($('qDs')),dr=parseInt($('qD').value),sb=dLe($('qDs')).map(x=>Object.assign(x,{n:x.n.trim()})).filter(x=>x.n),v=num($('qV').value)||dsSoma(sb);
   let k=p.cats.find(c=>!c.parc&&!c.cart&&c.nome.trim().toLowerCase()===n.toLowerCase());if(!k){k=novaCat(n,[]);p.cats.push(k)}if(!k.ic)k.ic=icAuto(n);
   if(v>0){if(!k.fixa)fxIni(k);k.fixa=v;if(dr)k.venc=Math.min(31,Math.max(1,dr));k.diaTipo=k.diaTipo||'vence'}
   if(qEd===k.id){setDl(k,sb)}else if(sb.length){const a=dvl(k);for(const x of sb){const o=a.find(y=>y.n.toLowerCase()===x.n.toLowerCase());if(o){if(x.v>0)o.v=x.v;if(x.p)o.p=x.p}else a.push(x)}setDl(k,a)}if(own>0){k.vp=own;if(!k.fixa)fxIni(k);setDl(k,dvl(k))}else if(qEd===k.id&&k.vp){const ov=k.vp;delete k.vp;if(!dvl(k).length&&k.fixa===ov)delete k.fixa;else setDl(k,dvl(k))}save();render();qLimpa();$('qT').focus();toast('Título salvo com sucesso!',false,2000)};
