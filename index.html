@@ -433,7 +433,7 @@ body.escuro .card.atr.muito{background:#3a1d1b!important}body.escuro .tagatr{bac
 .obh{display:flex;align-items:center;gap:8px}.obx .dlin{margin:4px 0}
 body.escuro .cdadd,body.escuro .dmais{background:#1d221f;color:#e7ece8;border-color:#3a423d}body.escuro .dnew,body.escuro .dlin .dsub{background:#1d221f;color:#e7ece8;border-color:#3a423d}
 .chips.obq .obin{grid-column:1/-1;margin:0 0 4px;text-align:left}
-#dOnb .chips.obq .obin .cdadd{min-height:0;width:26px;height:26px;padding:0;border-radius:50%}#dOnb .chips.obq .obin .cdrm{min-height:0;padding:0 6px;border-radius:6px}#dOnb .obin .obh{justify-content:space-between}
+#dOnb .chips.obq .obin .cdadd{min-height:0;width:26px;height:26px;padding:0;border-radius:50%}#dOnb .chips.obq .obin .cdrm{min-height:0;padding:0 6px;border-radius:6px}#dOnb .obin .obh{justify-content:space-between}.obin{position:relative}#dOnb .chips.obq .obin .obfx{position:absolute;top:4px;right:4px;font-size:18px;padding:2px 8px}#dOnb .obin>label:first-of-type,#dOnb .obin>.obh{padding-right:30px}
 </style>
 </head>
 <body>
@@ -1373,7 +1373,7 @@ function oMulti(sec,det,soDet){const it=Object.entries(ob.r[sec]).filter(([o,x])
 const OB_EX={'Financiamento':'Carro','Apartamento':'Condomínio','Gasolina':'Manutenção do carro','Luz':'Conta da casa','Água':'Conta da casa','Gás':'Botijão','Internet':'Internet de casa','Plano de celular':'Linha do celular','Cartão de crédito':'Nubank','Mercado':'Compras do mês','Consórcio':'Moto','Assinaturas/Streaming':'Netflix','Academia':'Mensalidade','Esporte':'Futevôlei','Curso':'Inglês','Dentista':'Aparelho','Cabelo':'Corte','Fim de semana / Saídas':'Lanche','Cachorro':'Ração','Outra':'o que é'};
 function oContas(){const sec='contas',O=OB_O[sec];return `<div class="chips obq">${O.map(o=>{const x=ob.r[sec][o],on=!!(x&&x.sel),k=sec+'.'+o;let h=`<button type="button" class="${on?'on':''}" data-obc="${sec}" data-v="${esc(o)}" aria-pressed="${on}">${esc(o)}</button>`;
   if(on&&o!==OB_NADA[sec]){const ds=obG(k+'.ds')||[],lin=ds.length?ds:[''];
-    h+=`<div class="obx obin">${o==='Outra'?oF('Qual conta?',k+'.nome','text',' placeholder="Escreva o nome"'):''}<div class="obh"><span>Subtítulo (opcional)</span><button type="button" class="cdadd" data-oda="${esc(k)}" aria-label="Adicionar outro subtítulo em ${esc(o)}">+</button></div>${lin.map((d,i)=>`<div class="dlin"><input class="dsub" data-odi="${esc(k)}|${i}" maxlength="40" placeholder="Ex.: ${esc(OB_EX[o]||'o que é')}" value="${esc(d)}">${ds.length>1?`<button type="button" class="cdrm" data-odr="${esc(k)}|${i}" aria-label="Tirar subtítulo">×</button>`:''}</div>`).join('')}${oF('Valor por mês (R$)',k+'.valor')}${oDia(k)}${['Financiamento','Consórcio','Cartão de crédito'].includes(o)?oF('Parcelas que faltam (se tiver)',k+'.n','int'):''}</div>`}
+    h+=`<div class="obx obin"><button type="button" class="cdrm obfx" data-ocx="${esc(o)}" aria-label="Desmarcar ${esc(o)}">×</button>${o==='Outra'?oF('Qual conta?',k+'.nome','text',' placeholder="Escreva o nome"'):''}<div class="obh"><span>Subtítulo (opcional)</span><button type="button" class="cdadd" data-oda="${esc(k)}" aria-label="Adicionar outro subtítulo em ${esc(o)}">+</button></div>${lin.map((d,i)=>`<div class="dlin"><input class="dsub" data-odi="${esc(k)}|${i}" maxlength="40" placeholder="Ex.: ${esc(OB_EX[o]||'o que é')}" value="${esc(d)}"><button type="button" class="cdrm" data-odr="${esc(k)}|${i}" aria-label="Tirar subtítulo">×</button></div>`).join('')}${oF('Valor por mês (R$)',k+'.valor')}${oDia(k)}${['Financiamento','Consórcio','Cartão de crédito'].includes(o)?oF('Parcelas que faltam (se tiver)',k+'.n','int'):''}</div>`}
   return h}).join('')}</div>`}
 function oSingle(sec,outro){const v=ob.r[sec];return oChips(sec,false)+(v===outro?`<div class="obx">${oF(sec==='poup'?'Quanto por mês (R$)':'Qual?',sec+'Outro',sec==='poup'?'num':'text')}</div>`:'')}
 function obCalc(){const r=ob.r,sel=s=>Object.entries(r[s]).filter(([o,x])=>x.sel&&o!==OB_NADA[s]);
@@ -1431,6 +1431,7 @@ const obIn=e=>{const od=e.target.dataset&&e.target.dataset.odi;if(od){const[k,i]
 $('onbC').addEventListener('input',obIn);$('onbC').addEventListener('change',obIn);
 $('onbC').addEventListener('click',e=>{
   const oa=e.target.closest('[data-oda]');if(oa){const k=oa.dataset.oda,a0=obG(k+'.ds')||[],a=[...(a0.length?a0:['']),''];obS(k+'.ds',a);desenhaOnb();const ins=$('onbC').querySelectorAll(`[data-odi^="${k}|"]`);if(ins.length)ins[ins.length-1].focus();return}
+  const ocx=e.target.closest('[data-ocx]');if(ocx){const x=ob.r.contas[ocx.dataset.ocx];if(x)x.sel=false;desenhaOnb();return}
   const orr=e.target.closest('[data-odr]');if(orr){const[k,i]=orr.dataset.odr.split('|');const a=[...(obG(k+'.ds')||[])];a.splice(+i,1);obS(k+'.ds',a);desenhaOnb();return}const b=e.target.closest('[data-obc]');
   if(b){const sec=b.dataset.obc,v=b.dataset.v;
     if(typeof ob.r[sec]==='object'){const it=ob.r[sec][v]||(ob.r[sec][v]={});it.sel=!it.sel;
