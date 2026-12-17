@@ -407,19 +407,6 @@ body.escuro nav.abas a[aria-current]{background:#1e8e3e!important;color:#fff!imp
 @media (prefers-reduced-motion:reduce){#tut *{animation:none!important}}
 #dOnb .chips.obq{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 #dOnb .chips.obq button{justify-content:center;text-align:center;min-height:44px;padding:8px 10px}
-#meses{display:grid;gap:8px}
-.anob{border:1px solid #e3ebe5;border-radius:14px;background:#fff;overflow:hidden}
-.anoh{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:10px;padding:10px 12px;cursor:pointer;font-size:16px;color:#1f2a22}
-.anoh:focus-visible{outline:2px solid #1e8e3e;outline-offset:-2px}
-.anoh .seta{display:inline-block;transition:transform .2s;color:#1e8e3e;font-size:20px;line-height:1;width:14px}
-.anob.on .anoh .seta{transform:rotate(90deg)}
-.atag{margin-left:auto;font-size:12px;font-weight:700;border-radius:999px;padding:3px 10px}
-.atag.ok{background:#e6f4ea;color:#137333}.atag.pend{background:#fdecea;color:#b3261e}.atag.hj{background:#eef7f0;color:#1e8e3e}
-.anob .mgrid{padding:0 10px 10px}
-.meses .m.pend{background:#fff;border-color:#f1c9c5;color:#b3261e}
-.meses .m.pend i{color:#b3261e}
-.meses .m.pass i{color:#137333}
-body.escuro .anob{background:#18201b;border-color:#2c3830}body.escuro .anoh{color:#e4ece6}body.escuro .meses .m.pend{background:#2a1c1b;border-color:#5a2e2a;color:#f2b8b5}
 </style>
 </head>
 <body>
@@ -795,7 +782,8 @@ function render(){
 ''; 
 
   // Meses de janeiro a dezembro
-  $('meses').innerHTML=mesesHTML(L);
+  $('meses').innerHTML=`<span class="ano"><button type="button" class="btn" data-ano="-1" aria-label="Ano anterior">‹</button><span class="an${ano===+mesHoje.slice(0,4)?'':' outro'}">${ano}</span><button type="button" class="btn" data-ano="1" aria-label="Próximo ano">›</button></span>`+
+    '<div class="mgrid">'+MESES.map((m,i)=>{const k=ano+'-'+String(i+1).padStart(2,'0');return `<button type="button" class="btn m${k===mesHoje?' hj':''}${k<mesHoje?' pass':''}" data-mes="${k}" aria-pressed="${k===mesAtual}">${m}${k===mesHoje?'<i>hoje</i>':''}</button>`}).join('')+'</div>';
 
   // Despesas
   const geral=L.reduce((a,p)=>a+p.cats.reduce((b,c)=>b+tCat(c),0),0);tot.despesas=brl(geral);
@@ -859,7 +847,7 @@ addEventListener('hashchange',rota);
 
 // Escolha do mês
 $('meses').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;
-  if(b.dataset.ano){const y=+b.dataset.ano;anosAbertos.has(y)?anosAbertos.delete(y):anosAbertos.add(y)}else{mesAtual=b.dataset.mes;ano=+mesAtual.slice(0,4);anosAbertos.add(ano)}
+  if(b.dataset.ano){ano+=+b.dataset.ano;mesAtual=ano+mesAtual.slice(4)}else mesAtual=b.dataset.mes;
   render()});
 
 // Perfis
@@ -1056,16 +1044,6 @@ const P0=()=>P()||st.perfis[0];
 const COR=['#3d8fd6','#d4a514','#e5862e','#2fa8af','#7f69d6','#1e8e3e','#d95571','#7ea32a','#b86f3d'];
 const COR_CL=['#b9e0fb','#fce28a','#fdd3a8','#c6eef0','#dcd3fb','#9ee0b3','#fcccd4','#d9ebab','#e8b896'];
 const kc=(c,i)=>c.cor!=null&&c.cor!==''?c.cor:i%9;
-const anosAbertos=new Set([+mesHoje.slice(0,4)]);
-function estMes(L,k){return comMes(k,()=>{let t=0,ab=0;for(const p of L)for(const c of p.cats){if(c.cart)continue;const x=contaMes(c);t+=x.v;if(x.v>0&&!x.pg)ab++}return{t,ab}})}
-function mesesHTML(L){const cy=+mesHoje.slice(0,4);let ini=cy;
-  for(let y=cy-3;y<cy;y++){if(MESES.some((_,i)=>estMes(L,y+'-'+String(i+1).padStart(2,'0')).t>0)){ini=y;break}}
-  let h='';for(let y=cy+1;y>=ini;y--){const ms=MESES.map((m,i)=>{const k=y+'-'+String(i+1).padStart(2,'0'),e=k<mesHoje?estMes(L,k):null;return{m,k,e}});
-    const abertos=ms.filter(x=>x.e&&x.e.ab>0).length,aberto=anosAbertos.has(y);
-    const tag=y<cy?(abertos?`<span class="atag pend">${abertos} ${abertos>1?'meses':'mês'} com conta aberta</span>`:'<span class="atag ok">✓ Pago</span>'):y===cy?'<span class="atag hj">Este ano</span>':'';
-    h+=`<div class="anob${aberto?' on':''}"><button type="button" class="anoh" data-ano="${y}" aria-expanded="${aberto}"><span class="seta">›</span><b>${y}</b>${tag}</button>`+
-      (aberto?'<div class="mgrid">'+ms.map(({m,k,e})=>{const pend=e&&e.ab>0;return `<button type="button" class="btn m${k===mesHoje?' hj':''}${e?(pend?' pend':' pass'):''}" data-mes="${k}" aria-pressed="${k===mesAtual}">${m}${k===mesHoje?'<i>hoje</i>':e?(pend?'<i>falta</i>':'<i>✓ pago</i>'):''}</button>`}).join('')+'</div>':'')+'</div>'}
-  return h}
 const comMes=(m,fn)=>{const g=mesAtual;mesAtual=m;try{return fn()}finally{mesAtual=g}};
 const fixaVal=c=>c.fixa&&!c.parc&&mesAtual>=(c.fixaDe||'0000-00')&&!doMes(c.subs[0]).length?c.fixa:0;
 const tSubC=(c,sb)=>tSub(sb)+(sb===c.subs[0]?fixaVal(c):0);
