@@ -566,7 +566,7 @@ body.escuro #nMulti .obin{border-color:#3a423d}body.escuro #nMulti .obin input,b
 
 <dialog id="dAj">
   <form id="fAj">
-    <div class="dh"><h2 id="ajT">Ajustes do título</h2></div>
+    <div class="dh" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="ajT">Ajustes do título</h2><button type="button" class="xfecha" id="ajX" aria-label="Fechar sem salvar">✕</button></div>
     <div class="passo" style="background:transparent;border:0;padding:0">
       <label>Nome<input name="nm" maxlength="60" required></label>
       <div style="display:grid;gap:6px"><span>Subtítulos (opcional)</span><div id="ajDs" class="dbox"></div><button type="button" class="dmais" id="ajDa">+ Subtítulo</button></div>
@@ -1477,6 +1477,7 @@ window.mfOnbAuto=()=>{if(!cfg.onb&&vazioP(P0()))setTimeout(()=>abrirOnb('novo'),
 window.mfLimpar=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem('minhas-financas-cfg');localStorage.removeItem('minhas-financas-perfis-guardados')}catch(e){}};
 
 $('newX').onclick=()=>{$('fNew').reset();$('dNew').close()};
+$('ajX').onclick=()=>$('dAj').close();
 /* perguntas do salário, toda vez que abre a aba */
 const SX=['Comissão','Hora extra','Vendas','Bico'];let sq=null;
 const PS=()=>P()||P0();const achaR=n=>PS().rendas.find(z=>(z.nome||'').trim().toLowerCase()===n.toLowerCase());
