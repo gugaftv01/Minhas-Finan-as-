@@ -1,0 +1,23 @@
+# Minhas finanças
+
+Controle das contas do mês: quanto falta pagar, o que vence primeiro e o que está atrasado.
+Quem abre pela primeira vez responde 10 perguntas e a página já sai montada.
+
+Endereço: https://gugaftv01.github.io/Minhas-Finan-as-/
+
+Sem configurar nada, os dados ficam só no navegador de quem usa.
+Com o Firebase configurado, cada pessoa entra com a conta Google (em Configurações > Conta Google)
+e os dados ficam na nuvem. Cada pessoa só vê os próprios dados.
+
+## Ligar o banco de dados (plano grátis)
+
+1. **Criar o projeto:** em https://console.firebase.google.com, toque em "Adicionar projeto" e siga os passos.
+2. **Ligar o login Google:** Criação > Authentication > Começar > Google, ative e salve.
+3. **Criar o banco:** Criação > Firestore Database > Criar banco de dados, região `southamerica-east1`, modo de produção.
+4. **Registrar o app web:** Configurações do projeto > Seus apps > ícone `</>`. Copie o bloco `firebaseConfig` para o arquivo `firebase-config.js`.
+5. **Liberar o endereço:** Authentication > Configurações > Domínios autorizados > adicionar `gugaftv01.github.io`.
+6. **Proteger os dados:** Firestore Database > Regras, cole o conteúdo de `firestore.rules` e toque em Publicar.
+
+## Onde ficam os dados
+
+Cada pessoa tem um documento `usuarios/{código}` no Firestore com tudo o que lançou.
