@@ -1307,7 +1307,7 @@ const vazioP=p=>!p.rendas.length&&!p.recs.length&&!p.devs.length&&!p.cats.some(c
 let ob=null;
 const OB_T=['Como você gostaria de ser chamado?','Qual é o seu principal objetivo financeiro?','Com quem você divide as despesas?','Quais são suas contas fixas?','Você tem financiamento ou empréstimo?','Você usa cartão de crédito?','Alguém lhe deve algum valor?','Você já tem uma reserva de emergência?','Quanto você deseja poupar por mês?','Quais são suas fontes de renda?','Tudo certo?'];
 const OB_O={obj:['Controlar os gastos','Quitar dívidas','Montar uma reserva','Realizar um sonho','Outro'],div:['Sozinho','Cônjuge','Família','Amigos','Outro'],
- contas:['Financiamento','Apartamento/Aluguel','Gasolina','Luz','Água','Gás','Internet','Plano de celular','Cartão de crédito','Mercado','Consórcio','Assinaturas/Streaming','Academia','Esporte','Curso','Dentista','Cabelo','Fim de semana / Saídas','Pet','Outra','Nenhuma'],
+ contas:['Financiamento','Apartamento','Gasolina','Luz','Água','Gás','Internet','Plano de celular','Cartão de crédito','Mercado','Consórcio','Assinaturas/Streaming','Academia','Esporte','Curso','Dentista','Cabelo','Fim de semana / Saídas','Cachorro','Outra','Nenhuma'],
  fin:['Veículo','Imóvel','Empréstimo pessoal','Consignado','Não tenho','Outro'],cart:['Nubank','Inter','Mercado Pago','PicPay','Banco do Brasil','Não uso','Outro'],
  deve:['Sim','Não'],res:['Sim','Não'],poup:['R$ 50','R$ 100','R$ 200','R$ 500','Outro valor'],rendas:['Salário','Comissão','Hora extra','Bico','Vendas','Dinheiro extra','Outro']};
 const OB_NADA={fin:'Não tenho',cart:'Não uso',contas:'Nenhuma'};
@@ -1319,8 +1319,8 @@ const oF=(rot,k,t='number',ex='')=>`<label>${rot}<input data-p="${esc(k)}"${t===
 const oDia=k=>`<div class="row2">${oF('Dia',k+'.dia','dia')}<label>Esse dia é<select data-p="${esc(k)}.tipo"><option value="vence">quando vence</option><option value="paga"${obG(k+'.tipo')==='paga'?' selected':''}>quando eu pago</option></select></label></div>`;
 const oParc=k=>`<div class="row2">${oF('Quantas parcelas',k+'.n','int')}${oF('Valor de cada (R$)',k+'.valor')}</div><div class="row2">${oF('Quantas já pagou',k+'.pp','int')}${oF('Dia que vence',k+'.dia','dia')}</div>`;
 function oChips(sec,multi){const O=OB_O[sec];return `<div class="chips obq">${O.map(o=>{const on=multi?!!(ob.r[sec][o]&&ob.r[sec][o].sel):ob.r[sec]===o;return `<button type="button" class="${on?'on':''}" data-obc="${sec}" data-v="${esc(o)}" aria-pressed="${on}">${esc(o)}</button>`}).join('')}</div>`}
-function oMulti(sec,det){const it=Object.entries(ob.r[sec]).filter(([o,x])=>x.sel&&o!==OB_NADA[sec]);
-  return oChips(sec,true)+it.map(([o])=>{const k=sec+'.'+o;return `<div class="obx"><b>${esc(o)}</b>${o==='Outro'||o==='Outra'||o==='Outro valor'?oF('Qual?',k+'.nome','text',' placeholder="Escreva o nome"'):''}${det(k,o)}</div>`}).join('')}
+function oMulti(sec,det,soDet){const it=Object.entries(ob.r[sec]).filter(([o,x])=>x.sel&&o!==OB_NADA[sec]);
+  return (soDet?'':oChips(sec,true))+it.map(([o])=>{const k=sec+'.'+o;return `<div class="obx"><b>${esc(o)}</b>${o==='Outro'||o==='Outra'||o==='Outro valor'?oF('Qual?',k+'.nome','text',' placeholder="Escreva o nome"'):''}${det(k,o)}</div>`}).join('')}
 function oSingle(sec,outro){const v=ob.r[sec];return oChips(sec,false)+(v===outro?`<div class="obx">${oF(sec==='poup'?'Quanto por mês (R$)':'Qual?',sec+'Outro',sec==='poup'?'num':'text')}</div>`:'')}
 function obCalc(){const r=ob.r,sel=s=>Object.entries(r[s]).filter(([o,x])=>x.sel&&o!==OB_NADA[s]);
   const rendas=sel('rendas').map(([o,x])=>({id:uid(),nome:(o==='Outro'?(x.nome||'').trim():o)||'Renda',valor:num(x.valor),freq:x.freq||'mensal',dia:obCl(x.dia)||1,dia2:obCl(x.dia2)||15,sem:String(x.sem??5),desde:mesHoje})).filter(x=>x.valor>0||x.freq==='variavel');
@@ -1337,14 +1337,16 @@ function obResumo(){const c=obCalc(),renda=comMes(mesHoje,()=>c.rendas.reduce((a
   return{renda,contas:cont,n:c.contas.length+c.parcs.filter(ativa).length,poup:c.poup,vr:c.rendas.some(r=>r.freq==='variavel'),carts:c.carts.length,devs:c.devs.reduce((a,d)=>a+num(d.valor),0)}}
 function obFreq(){for(const b of $('onbC').querySelectorAll('[data-fq]')){const f=b.querySelector('select[data-p$=".freq"]').value;for(const l of b.querySelectorAll('.obf'))l.hidden=!l.dataset.f.split(' ').includes(f)}}
 function desenhaOnb(){$('onbPular').hidden=ob.modo==='novo';$('onbPular').textContent=ob.modo==='teste'?'Fechar':'Pular';const s=ob.passo,C=$('onbC'),r=ob.r,FQ=[['mensal','Todo mês'],['quinzenal','Duas vezes no mês'],['semanal','Toda semana'],['variavel','Sem data certa']];
-  $('onbT').textContent=OB_T[s];$('onbDots').innerHTML=OB_T.slice(0,4).map((_,i)=>`<i class="${i===s?'on':''}"></i>`).join('');
-  $('onbVolta').hidden=s===0;$('onbVai').textContent=s===3?(ob.modo==='teste'?'Fechar o teste':'Concluir'):'Próximo';
-  let h=`<p class="obn">${s<4?`Pergunta ${s+1} de 4`:''}</p>`;
+  const temC=Object.entries(r.contas).some(([o,x])=>x.sel&&o!=='Nenhuma');
+  $('onbT').textContent=s===4?'Quanto e quando você paga?':OB_T[s];$('onbDots').innerHTML=OB_T.slice(0,4).map((_,i)=>`<i class="${i===Math.min(s,3)?'on':''}"></i>`).join('');
+  $('onbVolta').hidden=s===0;$('onbVai').textContent=s===3&&temC?'Continuar':s>=3?(ob.modo==='teste'?'Fechar o teste':'Concluir'):'Próximo';
+  let h=`<p class="obn">${s<4?`Pergunta ${s+1} de 4`:'Agora os valores'}</p>`;
   if(s===0)h+=`<p>Vamos montar sua página em poucos passos. Dá para mudar tudo depois.</p>${ob.modo==='teste'?'<p><b>Modo teste: nada do que você responder vai ser salvo.</b></p>':''}${oF('Seu nome','nome','text',' placeholder="Ex.: Maria" autocomplete="given-name"')}`;
   if(s===1)h+=oSingle('obj','Outro');
   if(s===2)h+=oSingle('div','Outro');
-  if(s===3)h+=`<p>Toque em cada conta que você paga todo mês. Se não tiver, toque em Nenhuma.</p>`+oMulti('contas',(k,o)=>oF('Valor por mês (R$)',k+'.valor')+oDia(k)+(['Financiamento','Consórcio','Cartão de crédito'].includes(o)?oF('Parcelas que faltam (se tiver)',k+'.n','int'):''));
-  if(s===4)h+=oMulti('fin',k=>oParc(k));
+  if(s===3)h+=`<p>Toque em todas as contas que você paga todo mês. Depois é só tocar em Continuar. Se não tiver, toque em Nenhuma.</p>`+oChips('contas',true);
+  if(s===4)h+=`<p>Coloque o valor e o dia de cada conta.</p>`+oMulti('contas',(k,o)=>oF('Valor por mês (R$)',k+'.valor')+oDia(k)+(['Financiamento','Consórcio','Cartão de crédito'].includes(o)?oF('Parcelas que faltam (se tiver)',k+'.n','int'):''),true);
+  if(s===40)h+=oMulti('fin',k=>oParc(k));
   if(s===5)h+=oMulti('cart',k=>`<div class="row2">${oF('Dia que fecha',k+'.fecha','dia')}${oF('Dia que vence',k+'.vence','dia')}</div><label class="ckb"><input type="checkbox" data-p="${esc(k)}.temp"${obG(k+'.temp')?' checked':''}> Tem algo parcelado nele?</label>${obG(k+'.temp')?`<div class="row2">${oF('Quantas parcelas',k+'.pn','int')}${oF('Valor de cada (R$)',k+'.pv')}</div>${oF('Quantas já pagou',k+'.pp','int')}`:''}`);
   if(s===6)h+=oSingle('deve','')+(r.deve==='Sim'?r.devs.map((d,i)=>`<div class="obx"><b>Pessoa ${i+1}</b>${oF('Nome',`devs.${i}.nome`,'text')}${oF('Valor total (R$)',`devs.${i}.valor`)}<label class="ckb"><input type="checkbox" data-p="devs.${i}.parc"${d.parc?' checked':''}> Foi parcelado?</label>${d.parc?oF('Em quantas parcelas',`devs.${i}.n`,'int'):''}${r.devs.length>1?`<button type="button" class="del" data-obdeld="${i}">Tirar esta pessoa</button>`:''}</div>`).join('')+'<button type="button" id="obMaisD">＋ Outra pessoa</button>':'');
   if(s===7)h+=oSingle('res','');
@@ -1365,7 +1367,7 @@ function fimOnb(){if(ob.modo==='teste'){$('dOnb').close();toast('Teste terminado
   for(const d of c.devs){const n=parseInt(d.n)||0,v=num(d.valor);p.devs.unshift({id:uid(),nome:d.nome.trim(),valor:v,desc:d.parc&&n>1?`Parcelado em ${n}x de ${brl(v/n)}`:'',tel:'',data:hoje(),pago:false})}
   cfg.onb=true;saveCfg();save();mesAtual=mesHoje;ano=+mesHoje.slice(0,4);$('dOnb').close();location.hash='#despesas';rota();render();setTimeout(abrirTut,400);
   toast(`Pronto${p.nome&&p.nome!=='Eu'?', '+p.nome:''}! Agora é só lançar suas contas.`,false)}
-$('onbVai').onclick=()=>{if(ob.passo>=3){fimOnb();return}ob.passo++;desenhaOnb();$('onbC').scrollTop=0};
+$('onbVai').onclick=()=>{if(ob.passo>=4||(ob.passo===3&&!Object.entries(ob.r.contas).some(([o,x])=>x.sel&&o!=='Nenhuma'))){fimOnb();return}ob.passo++;desenhaOnb();$('onbC').scrollTop=0};
 $('onbVolta').onclick=()=>{ob.passo=Math.max(0,ob.passo-1);desenhaOnb()};
 $('onbPular').onclick=()=>{if(ob&&ob.modo!=='novo')$('dOnb').close()};
 $('dOnb').addEventListener('cancel',e=>{if(ob&&ob.modo==='novo')e.preventDefault()});
