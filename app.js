@@ -197,7 +197,7 @@ const tck=c=>{if(c.parc){if(todos())return'';const k=parcIdx(c);if(!(k>=1&&k<=c.
 const tOk=c=>{const a=dvlM(c);if(a.length)return a.every(x=>dPg(c,x.n))&&(!(c.vp>0)||pagaC(c,mesAtual));return !c.cart&&tCat(c)>0&&pagaC(c,mesAtual)};
 const mCurto=m=>m?MESES[+m.slice(5,7)-1].slice(0,3).toLowerCase()+'/'+m.slice(2,4):'',pLinha=(ini,n,k,pg)=>`<small class="pln">${mCurto(ini)} → ${mCurto(addM(ini,n-1))} · ${k>n?'quitado':'faltam '+Math.max(0,n-Math.max(k,1)+(pg&&k>=1?0:1))}</small>`;
 const pBadge=(k,n)=>k<1?'<span class="pbadge fut">começa depois</span>':k>n?'<span class="pbadge ok">quitado</span>':`<span class="pbadge" aria-label="Parcela ${k} de ${n}">${k}/${n}</span>`;
-const nmC=c=>`<span class="cnw"><span class="cnl"><span class="ed" data-e="cn" tabindex="0">${esc(c.nome)}</span>${c.parc?pBadge(difM(c.parc.inicio,mesAtual)+1,c.parc.n):''}${tOk(c)?'<span class="tok" aria-label="Tudo pago"> ✅</span>':''}</span></span>`;
+const nmC=c=>`<span class="cnw"><span class="cnl"><span class="ed" data-e="cn" tabindex="0">${esc(c.nome)}</span>${c.parc?pBadge(difM(c.parc.inicio,mesAtual)+1,c.parc.n):''}${tOk(c)?'<span class="tok" aria-label="Tudo pago"> ✅</span>':''}</span><span class="cmes">${(m=>m[0].toUpperCase()+m.slice(1))(mesNome(mesAtual).split(' ')[0])}</span></span>`;
 const pAtivo=(q,m)=>{const k=difM(q.inicio,m)+1;return k>=1&&k<=q.n};const dvlM=c=>dvl(c).filter(x=>(!x.p||!x.p.inicio||pAtivo(x.p,mesAtual))&&!adFora(c,x.n));
 const parcVis=c=>!c.parc||pAtivo(c.parc,mesAtual);
 const dPg=(c,n)=>!!(c.dpg&&(c.dpg[mesAtual]||[]).includes(n));
