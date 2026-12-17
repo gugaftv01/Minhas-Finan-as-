@@ -698,7 +698,8 @@ body.escuro #nMulti .obin{border-color:#3a423d}body.escuro #nMulti .obin input,b
   <form id="fSub">
     <div class="dh"><h2 id="sTitle">Novo subtítulo</h2></div>
     <div style="display:grid;gap:14px">
-      <label class="lbl" style="display:grid;gap:4px">Nome do subtítulo<input name="nome" required placeholder="Ex.: Internet"></label>
+      <label class="lbl" style="display:grid;gap:4px">Nome do subtítulo<input name="nome" required placeholder="Ex.: Condomínio"></label>
+      <label class="lbl" style="display:grid;gap:4px">Valor por mês (opcional)<input name="sval" type="number" step="0.01" placeholder="R$ 0,00"></label>
       <div class="acoes"><button type="button" id="xSub">Cancelar</button><button class="pri">Inserir</button></div>
     </div>
   </form>
@@ -862,13 +863,13 @@ function render(){
       if(c.parc){const q=c.parc,k=parcIdx(c),ok=k>=1&&k<=q.n,pg=ok&&parcPaga(c,mesAtual),fim=addM(q.inicio,q.n-1);
         const lp=`<div class="parc">${ok?`<span class="n">Parcela ${k} de ${q.n} · vence dia ${q.dia}</span><button type="button" class="pgb${pg?' on':''}" data-pg="${c.id}" aria-pressed="${pg}">${pg?'✓ Paga':'A pagar'}</button>`:`<span class="n">${k<1?'Começa em '+mesNome(q.inicio):'🎉 Quitado em '+mesNome(fim)}</span>`}</div><div class="info">${q.n}× de ${brl(q.valor)}, de ${mesNome(q.inicio)} a ${mesNome(fim)}</div>`;
         const mt=ok?`Parcela ${k} de ${q.n} · vence dia ${q.dia}`:(k<1?'Começa em '+mesNome(q.inicio):'🎉 Quitado em '+mesNome(fim));
-        return `<div class="card cp k${kc(c,i)}${pg?' pago':''}" data-c="${c.id}">${swRow('cat','','ct',`${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}${nmC(c)}`,c.nome)}<div class="corpo"><span class="v">${brl(tCat(c))}</span>${ok?`<button type="button" class="pgb${pg?' on':''}" data-pg="${c.id}" aria-pressed="${pg}">${pg?'✓ Paga':'A pagar'}</button>`:''}</div><div class="mt">${mt} · ${q.n}× de ${brl(q.valor)}</div>${extras(c,1)}</div>`}
+        return `<div class="card cp k${kc(c,i)}${pg?' pago':''}" data-c="${c.id}">${swRow('cat','','ct',`${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}${nmC(c)}`,c.nome)}${dsH(c)}<div class="corpo"><span class="v">${brl(tCat(c))}</span>${ok?`<button type="button" class="pgb${pg?' on':''}" data-pg="${c.id}" aria-pressed="${pg}">${pg?'✓ Paga':'A pagar'}</button>`:''}</div><div class="mt">${mt} · ${q.n}× de ${brl(q.valor)}</div>${extras(c,1)}</div>`}
       const info=c.cart?`<div class="info">Fatura fecha dia ${c.cart.fecha} e vence dia ${c.cart.vence}</div>`:'';
       const linhas=info+(nom.length?nom.map(sb=>swRow('sub',sb.id,'sub',`<span class="ed" data-e="sn" data-s="${sb.id}" tabindex="0">${esc(sb.nome)}</span><span class="ed val" data-e="sv" data-s="${sb.id}" tabindex="0">${brl(tSubC(c,sb))}</span>`,sb.nome)).join('')
         :swRow('sub',c.subs[0].id,'sub',`<span class="n">Valor</span><span class="ed val" data-e="sv" data-s="${c.subs[0].id}" tabindex="0">${brl(tSubC(c,c.subs[0]))}</span>`,c.nome));
       if(!nom.length){const vd=venceDia(c),pg=pagaC(c,mesAtual)&&tCat(c)>0,mt=[c.cart?`Fecha dia ${c.cart.fecha} · vence dia ${c.cart.vence}`:vd?(c.diaTipo==='paga'?'Paga dia ':'Vence dia ')+vd:'',c.fixa?'Conta fixa':''].filter(Boolean).join(' · ');
-        return `<div class="card cp k${kc(c,i)}${pg?' pago':''}" data-c="${c.id}">${swRow('cat','','ct',`${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}${nmC(c)}`,c.nome)}<div class="corpo"><span class="ed val v" data-e="sv" data-s="${c.subs[0].id}" tabindex="0">${brl(tSubC(c,c.subs[0]))}</span>${vd&&!c.cart?`<button type="button" class="pgb${pg?' on':''}" data-pgc="${c.id}" aria-pressed="${pg}">${pg?'✓ Paga':'A pagar'}</button>`:''}</div>${mt?`<div class="mt">${mt}</div>`:''}${extras(c,1)}</div>`}
-      return `<div class="card k${kc(c,i)}${tCat(c)>0&&pagaC(c,mesAtual)?' pago':''}" data-c="${c.id}">${swRow('cat','','ct',`${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}${nmC(c)}`,c.nome)}${linhas}${extras(c)}<span class="ctot"><span class="n">Total</span><span class="v">${brl(tCat(c))}</span></span></div>`}).join('')
+        return `<div class="card cp k${kc(c,i)}${pg?' pago':''}" data-c="${c.id}">${swRow('cat','','ct',`${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}${nmC(c)}`,c.nome)}${dsH(c)}<div class="corpo"><span class="ed val v" data-e="sv" data-s="${c.subs[0].id}" tabindex="0">${brl(tSubC(c,c.subs[0]))}</span>${vd&&!c.cart?`<button type="button" class="pgb${pg?' on':''}" data-pgc="${c.id}" aria-pressed="${pg}">${pg?'✓ Paga':'A pagar'}</button>`:''}</div>${mt?`<div class="mt">${mt}</div>`:''}${extras(c,1)}</div>`}
+      return `<div class="card k${kc(c,i)}${tCat(c)>0&&pagaC(c,mesAtual)?' pago':''}" data-c="${c.id}">${swRow('cat','','ct',`${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}${nmC(c)}`,c.nome)}${linhas}${dsH(c)}${extras(c)}<span class="ctot"><span class="n">Total</span><span class="v">${brl(tCat(c))}</span></span></div>`}).join('')
 ;
   }
   const sal=L.reduce((a,p)=>a+salMes(p),0);const dif=sal-geral;
@@ -939,7 +940,8 @@ const dsSoma=a=>a.reduce((t,x)=>t+(+x.v||0),0);
 const setDl=(c,a)=>{a=a.map(x=>typeof x==='string'||x==null?{n:String(x||'').trim(),v:0}:{n:String(x.n||'').trim(),v:+x.v||0}).filter(x=>x.n);delete c.desc;
   if(a.length)c.descs=a.map(x=>x.v>0?x:x.n);else delete c.descs;
   const t=dsSoma(a);if(t>0&&!c.parc&&!c.cart){if(!c.fixa)c.fixaDe=typeof mesAtual!=='undefined'?mesAtual:mesHoje;c.fixa=Math.round(t*100)/100}};
-const nmC=c=>`<span class="cnw"><span class="cnl"><span class="ed" data-e="cn" tabindex="0">${esc(c.nome)}</span><button type="button" class="cdadd" data-dadd="${c.id}" aria-label="Adicionar subtítulo em ${esc(c.nome)}">+</button></span>${dvl(c).map(({n:d,v},i)=>`<small class="cdesc">${esc(d)}${v>0?' · '+esc(dvR(v)):''}<button type="button" class="cdrm" data-drm="${i}" aria-label="Tirar ${esc(d)}">×</button></small>`).join('')}</span>`;
+const nmC=c=>`<span class="cnw"><span class="cnl"><span class="ed" data-e="cn" tabindex="0">${esc(c.nome)}</span></span></span>`;
+const dsH=c=>dvl(c).map(x=>`<span class="sub dsr"><span>${esc(x.n)}</span><span>${x.v>0?brl(x.v):''}</span></span>`).join('');
 const dLin=(box,v='',val=0)=>{if(typeof v==='object'&&v){val=v.v;v=v.n}const d=document.createElement('div');d.className='dlin';d.innerHTML=`<input class="dsub" maxlength="40" placeholder="Ex.: Condomínio" value="${esc(v)}"><input class="dval" type="text" inputmode="numeric" data-brl="1" autocomplete="off" placeholder="R$ 0,00" value="${esc(dvR(+val||0))}"><button type="button" class="cdrm" aria-label="Tirar subtítulo">×</button>`;d.lastChild.onclick=()=>d.remove();box.append(d);return d.firstChild};
 const dEd=(box,list)=>{box.innerHTML='';list.forEach(v=>dLin(box,v))};
 const dLe=box=>[...box.querySelectorAll('.dlin')].map(l=>({n:l.querySelector('.dsub').value,v:num((l.querySelector('.dval')||{}).value||'')}));
@@ -1016,11 +1018,13 @@ $('cats').addEventListener('keydown',e=>{const ed=e.target.closest?.('.ed');if(e
   if(e.key==='ContextMenu'||(e.shiftKey&&e.key==='F10')){const card=e.target.closest?.('.card[data-c]');if(card){e.preventDefault();abrirMenu(card.dataset.c)}}});
 
 let menuCat=null,confC=0;
-function menuSubs(){const c=P().cats.find(x=>x.id===menuCat);const nom=c.subs.filter(sb=>sb.nome);
-  $('mSubs').innerHTML=nom.length?`<div class="msubs"><h3>Subtítulos</h3><div class="list">${nom.map(sb=>`<div class="item"><div class="t">${esc(sb.nome)}<small>No mês: ${brl(tSub(sb))}</small></div><button type="button" class="del" data-delsub="${sb.id}">Excluir subtítulo</button></div>`).join('')}</div></div>`:''}
+function menuSubs(){const c=P().cats.find(x=>x.id===menuCat);const nom=c.subs.filter(sb=>sb.nome),ds=dvl(c);
+  $('mSubs').innerHTML=nom.length||ds.length?`<div class="msubs"><h3>Subtítulos</h3><div class="list">${ds.map((x,i)=>`<div class="item"><div class="t">${esc(x.n)}<small>${x.v>0?'Por mês: '+brl(x.v):'Sem valor'}</small></div><button type="button" class="del" data-deldesc="${i}">Excluir subtítulo</button></div>`).join('')}${nom.map(sb=>`<div class="item"><div class="t">${esc(sb.nome)}<small>No mês: ${brl(tSub(sb))}</small></div><button type="button" class="del" data-delsub="${sb.id}">Excluir subtítulo</button></div>`).join('')}</div></div>`:''}
 function abrirMenu(id){menuCat=id;const c=P().cats.find(x=>x.id===id);$('mTitle').textContent=c.nome;$('mDel').textContent='Excluir título';menuSubs();$('dMenu').showModal()}
 let confS={};
-$('mSubs').addEventListener('click',e=>{const id=e.target.dataset.delsub;if(!id)return;
+$('mSubs').addEventListener('click',e=>{const dd=e.target.dataset.deldesc;if(dd!=null){const k='d'+dd;if(!confS[k]||Date.now()-confS[k]>3000){confS[k]=Date.now();e.target.textContent='Toque de novo para excluir';return}
+    delete confS[k];const c=P().cats.find(x=>x.id===menuCat);const a=dvl(c);a.splice(+dd,1);setDl(c,a);save();render();menuSubs();return}
+  const id=e.target.dataset.delsub;if(!id)return;
   if(!confS[id]||Date.now()-confS[id]>3000){confS[id]=Date.now();e.target.textContent='Toque de novo para excluir';setTimeout(()=>{if(e.target.isConnected)e.target.textContent='Excluir subtítulo'},3000);return}
   const c=P().cats.find(x=>x.id===menuCat);c.subs=c.subs.filter(sb=>sb.id!==id);
   /* título sem subtítulos volta a ter um valor só */
@@ -1034,8 +1038,7 @@ $('mDel').onclick=e=>{
 $('fSub').addEventListener('submit',e=>{e.preventDefault();const n=e.target.nome.value.trim();if(!n)return;
   const c=P().cats.find(x=>x.id===menuCat);
   /* título sem subitens: o item sem nome vira o primeiro subitem com o nome do título */
-  const vazio=c.subs.find(x=>!x.nome);if(vazio)vazio.nome=c.nome;
-  c.subs.push({id:uid(),nome:n,gastos:[]});save();render();$('dSub').close()});
+  setDl(c,[...dvl(c),{n,v:num(e.target.elements.sval.value||'')}]);save();render();$('dSub').close()});
 $('xSub').onclick=()=>$('dSub').close();
 
 // Novo título
