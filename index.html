@@ -417,6 +417,12 @@ body.escuro nav.abas a[aria-current]{background:#1e8e3e!important;color:#fff!imp
 #dSal .salbt{display:flex;justify-content:space-between;gap:10px}#dSal .salbt .btn{flex:1;min-height:46px}
 #dSal .salbt .pri{background:#1e8e3e;border-color:#1e8e3e;color:#fff}
 body.escuro #dSal{background:#141a16;color:#e7ece8}body.escuro #dSal .salch button{background:#1f2622;color:#e7ece8;border-color:#3a4a40}body.escuro #dSal .salch button.on{background:#173d24;border-color:#34a853;color:#b6f0c6}body.escuro #salC p{color:#c3cec7}
+.card.atr{border-color:#f9ab00!important}
+.tagatr{background:#fef7e0!important;color:#8a5a00!important}
+.card.atr.muito{background:#fdecea!important;border-color:#d93025!important}
+.tagatr.mu{background:#d93025!important;color:#fff!important}
+.card.pago.atr{background:#e6f4ea!important;border-color:#34a853!important}
+body.escuro .card.atr.muito{background:#3a1d1b!important}body.escuro .tagatr{background:#3d3214!important;color:#fbd775!important}
 </style>
 </head>
 <body>
@@ -1102,12 +1108,13 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-pgav]');
 
 let simSt={};
 const contaMes=c=>{const v=tCat(c);return{v,pg:v>0&&pagaC(c,mesAtual)}};
+const diasAtr=c=>{const d=venceDia(c)||1,[y,m]=mesAtual.split('-').map(Number),dt=new Date(y,m-1,Math.min(d,new Date(y,m,0).getDate())),h=new Date();h.setHours(0,0,0,0);return Math.round((h-dt)/864e5)};
 const atrasada=c=>{const d=venceDia(c);if(!d||c.cart)return false;const{v,pg}=contaMes(c);if(!(v>0)||pg)return false;if(mesAtual<mesHoje)return true;return mesAtual===mesHoje&&d<new Date().getDate()};
 function ordemV(cs){const k=c=>{const{v,pg}=contaMes(c),d=venceDia(c);return pg?3e3+(d||99):(d?(atrasada(c)?0:1e3)+d:2e3)};return cs.map((c,i)=>[c,i]).sort((a,b)=>k(a[0])-k(b[0])||a[1]-b[1]).map(x=>x[0])}
 function renderGrade(p){const el=$('grade')||document.createElement('div');if(todos()){el.innerHTML='';return}
   let t=0,pg=0,na=0,qa=0;for(const c of p.cats){const x=contaMes(c);t+=x.v;if(x.pg)pg+=x.v;if(atrasada(c)){na++;qa+=x.v}}
   el.innerHTML=`<table class="xl"><thead><tr><th></th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><th>1</th><td>Total do mês</td><td>Pago</td><td>Falta pagar</td></tr><tr><th>2</th><td>${brl(t)}</td><td class="ok">${brl(pg)}</td><td class="fp">${brl(t-pg)}</td></tr>${na?`<tr><th>3</th><td class="atr" colspan="2">Atrasadas (${na})</td><td class="atr">${brl(qa)}</td></tr>`:''}</tbody></table>`;
-  for(const cd of document.querySelectorAll('#cats .card[data-c]')){const c=p.cats.find(x=>x.id===cd.dataset.c);if(c&&atrasada(c)){cd.classList.add('atr');const ct=cd.querySelector('.swc.ct')||cd.querySelector('.ct');if(ct&&!ct.querySelector('.tagatr'))ct.insertAdjacentHTML('beforeend','<span class="tagatr">Atrasada</span>')}}}
+  for(const cd of document.querySelectorAll('#cats .card[data-c]')){const c=p.cats.find(x=>x.id===cd.dataset.c);if(c&&atrasada(c)){const da=diasAtr(c),mu=da>7;cd.classList.add('atr');if(mu)cd.classList.add('muito');const ct=cd.querySelector('.swc.ct')||cd.querySelector('.ct');if(ct&&!ct.querySelector('.tagatr'))ct.insertAdjacentHTML('beforeend',mu?`<span class="tagatr mu">Muito atrasada · ${da} dias</span>`:'<span class="tagatr" title="Atrasada"><span aria-hidden="true">🔔</span> Atrasada</span>')}}}
 function ferramentas(){if(todos())return;for(const cd of document.querySelectorAll('#cats .card[data-c]')){if(cd.querySelector('.tf'))continue;
   const n=esc((P().cats.find(x=>x.id===cd.dataset.c)||{}).nome||'');
   cd.insertAdjacentHTML('beforeend',`<div class="tf"><button type="button" class="tfb" data-tfed="${cd.dataset.c}" aria-label="Editar ${n}">✏️ Editar</button><button type="button" class="tfb del" data-tfdel="${cd.dataset.c}" aria-label="Excluir ${n}">🗑️ Excluir</button></div>`)}}
