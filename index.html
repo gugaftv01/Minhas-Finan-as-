@@ -407,6 +407,16 @@ body.escuro nav.abas a[aria-current]{background:#1e8e3e!important;color:#fff!imp
 @media (prefers-reduced-motion:reduce){#tut *{animation:none!important}}
 #dOnb .chips.obq{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
 #dOnb .chips.obq button{justify-content:center;text-align:center;min-height:44px;padding:8px 10px}
+#dSal .saln{margin:0 0 6px;font-size:12px;font-weight:700;color:#1e8e3e;text-transform:uppercase;letter-spacing:.04em}
+#dSal h2{margin:0;font-size:20px}
+#salC{display:grid;gap:12px;margin:8px 0 16px}#salC p{margin:0;color:#3c4a41}
+#dSal .salf{display:grid;gap:4px}#dSal .salf input{font-size:18px;min-height:46px}
+#dSal .salch{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+#dSal .salch button{min-height:48px;border-radius:12px;border:1.5px solid #d6e9dc;background:#fff;font:inherit;font-weight:600;color:#1f2a22;white-space:normal;overflow-wrap:anywhere;padding:8px}
+#dSal .salch button.on{background:#e6f4ea;border-color:#1e8e3e;color:#137333}
+#dSal .salbt{display:flex;justify-content:space-between;gap:10px}#dSal .salbt .btn{flex:1;min-height:46px}
+#dSal .salbt .pri{background:#1e8e3e;border-color:#1e8e3e;color:#fff}
+body.escuro #dSal{background:#141a16;color:#e7ece8}body.escuro #dSal .salch button{background:#1f2622;color:#e7ece8;border-color:#3a4a40}body.escuro #dSal .salch button.on{background:#173d24;border-color:#34a853;color:#b6f0c6}body.escuro #salC p{color:#c3cec7}
 </style>
 </head>
 <body>
@@ -517,7 +527,7 @@ body.escuro nav.abas a[aria-current]{background:#1e8e3e!important;color:#fff!imp
 
 <button type="button" class="fab" id="fab" aria-label="Mais opções" aria-haspopup="menu" aria-expanded="false">+</button>
 <div class="fabmenu" id="fabMenu" role="menu" hidden>
-  <button type="button" role="menuitem" id="fNovo">📝 Novo título</button>
+  <button type="button" role="menuitem" id="fNovo">📝 Nova conta</button>
   <button type="button" role="menuitem" id="fRap" hidden>⚡ Lançamento rápido</button>
   <button type="button" role="menuitem" id="fDividir" hidden>➗ Dividir conta</button>
   <button type="button" role="menuitem" id="fBus" hidden>🔎 Buscar</button>
@@ -652,9 +662,15 @@ body.escuro nav.abas a[aria-current]{background:#1e8e3e!important;color:#fff!imp
   </form>
 </dialog>
 
+<dialog id="dSal" aria-labelledby="salT">
+  <div class="dh" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="salT">Seu salário</h2><button type="button" class="xfecha" id="salX" aria-label="Fechar sem salvar">✕</button></div>
+  <p class="saln" id="salN"></p>
+  <div id="salC"></div>
+  <div class="salbt"><button type="button" class="btn" id="salVolta">Voltar</button><button type="button" class="btn pri" id="salVai">Próximo</button></div>
+</dialog>
 <dialog id="dNew">
   <form id="fNew">
-    <div class="dh" style="display:flex;justify-content:space-between;align-items:center"><h2>Novo título</h2><button type="button" class="xfecha" id="newX" aria-label="Fechar sem salvar">✕</button></div>
+    <div class="dh" style="display:flex;justify-content:space-between;align-items:center"><h2>Nova conta</h2><button type="button" class="xfecha" id="newX" aria-label="Fechar sem salvar">✕</button></div>
     <div style="display:grid;gap:14px">
       <label class="lbl soTodos" style="display:grid;gap:4px">Perfil<select name="perfil" id="selPerfil" style="font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border:1px solid #c7c7c7;border-radius:8px;background:#fff"></select></label>
       <label class="lbl" style="display:grid;gap:4px">Nome da despesa<input name="nome" required placeholder="Ex.: Mercado"></label>
@@ -1387,7 +1403,7 @@ $('cRefaz').onclick=()=>{$('dCfg').close();abrirOnb('refazer')};
 $('cTeste').onclick=()=>{$('dCfg').close();abrirOnb('teste')};
 const TD_CARD='<div class="tacts"><span class="nx">Mês que vem</span><span class="ap">Apagar</span></div><div class="tcard"><span class="tnm">Aluguel</span><span class="tv">R$ 1.200,00</span></div><div class="tdedo" aria-hidden="true">👆</div>';
 const TUT=[
- ['Crie seu primeiro título','Toque no botão + para criar um título novo, como Aluguel ou Luz, ou ver o relatório geral.','g3','<div class="tmais">+</div><div class="tdedo" aria-hidden="true">👆</div>'],
+ ['Crie sua primeira conta','Toque no botão + e depois em Nova conta, como Luz ou Água. Ali também fica o relatório geral.','g3','<div class="tmais">+</div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Marque como pago','Toque em Pagar quando pagar a conta. O título fica verde e sai do que falta pagar.','g4','<div class="tcard"><span class="tnm">Aluguel</span><span class="tpg">Pagar</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Editar e excluir','Embaixo de cada título tem o lápis para mudar o nome e a lixeira para excluir. A lixeira pede um segundo toque.','g5','<div class="tcard tcol"><span class="tnm">Aluguel</span><span class="tbts"><span>✏️ Editar</span><span class="tx">🗑️ Excluir</span></span></div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Segure um título','Toque e segure em cima de um título para abrir as opções: inserir subtítulo, ajustes e excluir.','g1',TD_CARD],
@@ -1401,6 +1417,28 @@ window.mfOnbAuto=()=>{if(!cfg.onb&&vazioP(P0()))setTimeout(()=>abrirOnb('novo'),
 window.mfLimpar=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem('minhas-financas-cfg');localStorage.removeItem('minhas-financas-perfis-guardados')}catch(e){}};
 
 $('newX').onclick=()=>{$('fNew').reset();$('dNew').close()};
+/* perguntas do salário, toda vez que abre a aba */
+const SX=['Comissão','Hora extra','Vendas','Bico'];let sq=null;
+const PS=()=>P()||P0();const achaR=n=>PS().rendas.find(z=>(z.nome||'').trim().toLowerCase()===n.toLowerCase());
+function abrirSal(){const s0=achaR('Salário'),ex={};for(const n of SX){const y=achaR(n);if(y)ex[n]={sel:true,v:y.valor||''}}
+  sq={p:0,sal:s0?s0.valor||'':'',nao:false,ex};desSal();$('dSal').showModal()}
+const sqSel=()=>SX.filter(n=>sq.ex[n]&&sq.ex[n].sel);
+function desSal(){const C=$('salC'),p=sq.p;$('salVolta').hidden=p===0;const ult=p===2||(p===1&&!sqSel().length);$('salVai').textContent=ult?'Salvar':'Próximo';
+  $('salN').textContent=`Pergunta ${Math.min(p,1)+1} de 2`;
+  if(p===0){$('salT').textContent='Qual é o seu salário?';C.innerHTML=`<label class="lbl salf">Salário por mês (R$)<input id="salV" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(String(sq.sal))}" placeholder="Ex.: 2500"></label>`}
+  if(p===1){$('salT').textContent='Você ganha algum dinheiro extra?';C.innerHTML='<p>Toque em tudo que você ganha além do salário.</p><div class="salch">'+SX.map(n=>`<button type="button" class="${sq.ex[n]&&sq.ex[n].sel?'on':''}" data-sx="${esc(n)}" aria-pressed="${!!(sq.ex[n]&&sq.ex[n].sel)}">${esc(n)}</button>`).join('')+`<button type="button" class="${sq.nao?'on':''}" data-sx="" aria-pressed="${sq.nao}">Não ganho</button></div>`}
+  if(p===2){$('salT').textContent='Quanto você ganha com cada um?';C.innerHTML='<p>Coloque quanto entra por mês, mais ou menos.</p>'+sqSel().map(n=>`<label class="lbl salf">${esc(n)} (R$)<input data-sv="${esc(n)}" type="number" min="0" step="0.01" inputmode="decimal" value="${esc(String(sq.ex[n].v??''))}"></label>`).join('')}}
+$('salC').addEventListener('input',e=>{if(e.target.id==='salV')sq.sal=e.target.value;const n=e.target.dataset.sv;if(n)sq.ex[n].v=e.target.value});
+$('salC').addEventListener('click',e=>{const b=e.target.closest('[data-sx]');if(!b)return;const n=b.dataset.sx;
+  if(!n){sq.nao=!sq.nao;if(sq.nao)for(const k in sq.ex)sq.ex[k].sel=false}else{const x=sq.ex[n]||(sq.ex[n]={v:''});x.sel=!x.sel;if(x.sel)sq.nao=false}desSal()});
+$('salVolta').onclick=()=>{sq.p=Math.max(0,sq.p-1);desSal()};
+$('salX').onclick=()=>$('dSal').close();
+$('salVai').onclick=()=>{if(sq.p===0){sq.p=1;desSal();return}if(sq.p===1&&sqSel().length){sq.p=2;desSal();return}
+  const pf=PS(),up=(nome,v)=>{const y=achaR(nome);if(y)y.valor=v;else pf.rendas.push({id:uid(),nome,valor:v,freq:'mensal',dia:5,dia2:20,sem:'5',desde:mesAtual})};
+  const sv=num(sq.sal);if(sv>0||achaR('Salário'))up('Salário',sv);
+  for(const n of SX){const x=sq.ex[n];if(x&&x.sel&&num(x.v)>0)up(n,num(x.v));else if(!(x&&x.sel))pf.rendas=pf.rendas.filter(z=>(z.nome||'').trim().toLowerCase()!==n.toLowerCase())}
+  save();render();$('dSal').close();toast('Salário atualizado.',false)};
+document.querySelector('nav a[data-s="salario"]').addEventListener('click',()=>setTimeout(abrirSal,60));
 rota();render();
 }
 </script>
