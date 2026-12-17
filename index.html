@@ -430,7 +430,6 @@ body.escuro nav.abas a[aria-current]{background:#1e8e3e!important;color:#fff!imp
   <div class="meses" id="meses" role="group" aria-label="Mês"></div>
 
   <section id="s-despesas">
-    <div class="hero h-desp"><span class="ic" aria-hidden="true">💸</span><small id="hDT"></small><b id="hDV"></b><div class="bar"><i id="hDB"></i></div><small class="bt" id="hDX"></small></div>
     <div class="avisos" id="avisos" aria-live="polite"></div>
     <div class="grid" id="cats"></div>
     <div class="resumo" id="resumo"></div>
@@ -732,7 +731,7 @@ const vezes=r=>{if(mesAtual<r.desde)return 0;if(r.freq==='mensal')return 1;if(r.
 const ate=r=>{const v=vezes(r);if(!v||mesAtual<mesHoje)return v;if(mesAtual>mesHoje)return 0;const d=+hoje().slice(8);
   if(r.freq==='mensal')return r.dia<=d?1:0;if(r.freq==='quinzenal')return (r.dia<=d)+(r.dia2<=d);
   if(r.freq==='semanal'){const[y,m]=mesAtual.split('-').map(Number);let c=0;for(let i=1;i<=d;i++)if(new Date(y,m-1,i).getDay()===+r.sem)c++;return c}return 0};
-const heroi=(k,t,v,f,x)=>{$(k+'T').textContent=t;$(k+'V').textContent=brl(v);$(k+'B').style.width=Math.round(Math.min(1,Math.max(0,f))*100)+'%';$(k+'X').textContent=x};
+const heroi=(k,t,v,f,x)=>{if(!$(k+'T'))return;$(k+'T').textContent=t;$(k+'V').textContent=brl(v);$(k+'B').style.width=Math.round(Math.min(1,Math.max(0,f))*100)+'%';$(k+'X').textContent=x};
 const rMes=r=>vezes(r)*(r.valor||0);
 const avMes=p=>p.recs.filter(x=>x.mes===mesAtual);
 const fixMes=p=>p.rendas.reduce((a,r)=>a+rMes(r),0);
