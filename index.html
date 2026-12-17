@@ -381,6 +381,32 @@ nav.abas .nt{font-size:13px;line-height:1.1;white-space:nowrap;overflow:hidden;t
 nav.abas a[aria-current]{background:#1e8e3e!important;border-color:#1e8e3e!important;color:#fff!important;box-shadow:0 4px 12px rgba(30,142,62,.3)!important}
 body.escuro nav.abas a{background:#1f2622!important;border-color:#33433a!important;color:#cfe8d6!important}
 body.escuro nav.abas a[aria-current]{background:#1e8e3e!important;color:#fff!important}
+
+#tut .tmais{position:absolute;right:18px;top:14px;width:56px;height:56px;border-radius:50%;background:#1e8e3e;color:#fff;font-size:32px;display:grid;place-items:center;box-shadow:0 4px 12px rgba(30,142,62,.35)}
+#tut.g3 .tdedo{left:auto;right:12px;top:40px;animation:tSeg 1.6s ease-in-out infinite}
+#tut.g3 .tmais{animation:tPulso 1.6s ease-in-out infinite}
+@keyframes tPulso{0%,100%{transform:scale(1)}30%,60%{transform:scale(.9)}}
+#tut .tpg{border-radius:999px;border:1px solid #c7c7c7;padding:6px 12px;font-size:13px;background:#fff}
+#tut.g4 .tcard{animation:tVerde 2.4s ease-in-out infinite}
+#tut.g4 .tpg{animation:tPgOn 2.4s ease-in-out infinite}
+#tut.g4 .tdedo{left:auto;right:22px;animation:tSeg 2.4s ease-in-out infinite}
+@keyframes tVerde{0%,35%{background:#fff;border-color:#d6e9dc}45%,90%{background:#e6f4ea;border-color:#34a853}100%{background:#fff}}
+@keyframes tPgOn{0%,35%{background:#fff;color:#1f2a22}45%,90%{background:#1e8e3e;color:#fff;border-color:#1e8e3e}100%{background:#fff}}
+#tut .tcol{flex-direction:column;justify-content:center;align-items:stretch;gap:6px;padding:6px 12px}
+#tut .tbts{display:flex;justify-content:flex-end;gap:6px}#tut .tbts span{border:1px solid #d6e9dc;border-radius:999px;padding:3px 8px;font-size:11px;background:#fff}#tut .tbts .tx{color:#b3261e;border-color:#f1c9c5}
+#tut.g5 .tdedo{top:44px;animation:tEdEx 2.6s ease-in-out infinite}
+@keyframes tEdEx{0%,15%{left:52%}25%,45%{left:58%;transform:scale(.88)}60%,85%{left:80%;transform:scale(.88)}100%{left:52%}}
+#tut .tabs{position:absolute;inset:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+#tut .tabs span{background:#fff;border:1px solid #e0ebe3;border-radius:10px;display:grid;place-items:center;font-size:16px;padding:2px}
+#tut .tabs i{font-style:normal;font-size:10px;color:#355e43}
+#tut.g6 .tabs span{animation:tAba 4s infinite}
+#tut.g6 .tabs span:nth-child(2){animation-delay:1s}#tut.g6 .tabs span:nth-child(3){animation-delay:2s}#tut.g6 .tabs span:nth-child(4){animation-delay:3s}
+@keyframes tAba{0%,20%{background:#1e8e3e;color:#fff}25%,100%{background:#fff}}
+#tut.g6 .tdedo{top:40px;animation:tDedoAbas 4s steps(1) infinite}
+@keyframes tDedoAbas{0%{left:10%}25%{left:35%}50%{left:60%}75%{left:84%}}
+@media (prefers-reduced-motion:reduce){#tut *{animation:none!important}}
+#dOnb .chips.obq{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+#dOnb .chips.obq button{justify-content:center;text-align:center;min-height:44px;padding:8px 10px}
 </style>
 </head>
 <body>
@@ -405,11 +431,7 @@ body.escuro nav.abas a[aria-current]{background:#1e8e3e!important;color:#fff!imp
     <p class="tn" id="tutN">1 de 2</p>
     <h2 id="tutT"></h2>
     <p id="tutD"></p>
-    <div class="tdemo">
-      <div class="tacts"><span class="nx">Mês que vem</span><span class="ap">Apagar</span></div>
-      <div class="tcard"><span class="tnm">Aluguel</span><span class="tv">R$ 1.200,00</span></div>
-      <div class="tdedo" aria-hidden="true">👆</div>
-    </div>
+    <div class="tdemo" id="tutDemo"></div>
     <button type="button" class="tok" id="tutOk">Próximo</button>
   </div>
 </div>
@@ -1285,10 +1307,10 @@ const vazioP=p=>!p.rendas.length&&!p.recs.length&&!p.devs.length&&!p.cats.some(c
 let ob=null;
 const OB_T=['Como você gostaria de ser chamado?','Qual é o seu principal objetivo financeiro?','Com quem você divide as despesas?','Quais são suas contas fixas?','Você tem financiamento ou empréstimo?','Você usa cartão de crédito?','Alguém lhe deve algum valor?','Você já tem uma reserva de emergência?','Quanto você deseja poupar por mês?','Quais são suas fontes de renda?','Tudo certo?'];
 const OB_O={obj:['Controlar os gastos','Quitar dívidas','Montar uma reserva','Realizar um sonho','Outro'],div:['Sozinho','Cônjuge','Família','Amigos','Outro'],
- contas:['Aluguel','Condomínio','Energia','Água','Internet','Celular','Plano de saúde','Escola','Academia','Assinaturas','Outro'],
+ contas:['Financiamento','Apartamento/Aluguel','Gasolina','Luz','Água','Gás','Internet','Plano de celular','Cartão de crédito','Mercado','Consórcio','Assinaturas/Streaming','Academia','Dentista','Cabelo','Fim de semana','Pet','Outra','Nenhuma'],
  fin:['Veículo','Imóvel','Empréstimo pessoal','Consignado','Não tenho','Outro'],cart:['Nubank','Inter','Mercado Pago','PicPay','Banco do Brasil','Não uso','Outro'],
  deve:['Sim','Não'],res:['Sim','Não'],poup:['R$ 50','R$ 100','R$ 200','R$ 500','Outro valor'],rendas:['Salário','Comissão','Hora extra','Bico','Vendas','Dinheiro extra','Outro']};
-const OB_NADA={fin:'Não tenho',cart:'Não uso'};
+const OB_NADA={fin:'Não tenho',cart:'Não uso',contas:'Nenhuma'};
 const obCl=v=>{const d=parseInt(v);return d>=1&&d<=31?d:0};
 function abrirOnb(modo){const p=P0();ob={modo,passo:0,novo:modo==='novo',r:{nome:modo==='teste'?'':p.nome,obj:'',div:'',deve:'',res:'',poup:'',contas:{},fin:{},cart:{},rendas:{},devs:[{nome:'',valor:'',parc:false,n:''}]}};desenhaOnb();$('dOnb').showModal()}
 const obG=k=>k.split('.').reduce((o,x)=>o==null?o:o[x],ob.r);
@@ -1298,13 +1320,15 @@ const oDia=k=>`<div class="row2">${oF('Dia',k+'.dia','dia')}<label>Esse dia é<s
 const oParc=k=>`<div class="row2">${oF('Quantas parcelas',k+'.n','int')}${oF('Valor de cada (R$)',k+'.valor')}</div><div class="row2">${oF('Quantas já pagou',k+'.pp','int')}${oF('Dia que vence',k+'.dia','dia')}</div>`;
 function oChips(sec,multi){const O=OB_O[sec];return `<div class="chips obq">${O.map(o=>{const on=multi?!!(ob.r[sec][o]&&ob.r[sec][o].sel):ob.r[sec]===o;return `<button type="button" class="${on?'on':''}" data-obc="${sec}" data-v="${esc(o)}" aria-pressed="${on}">${esc(o)}</button>`}).join('')}</div>`}
 function oMulti(sec,det){const it=Object.entries(ob.r[sec]).filter(([o,x])=>x.sel&&o!==OB_NADA[sec]);
-  return oChips(sec,true)+it.map(([o])=>{const k=sec+'.'+o;return `<div class="obx"><b>${esc(o)}</b>${o==='Outro'||o==='Outro valor'?oF('Qual?',k+'.nome','text',' placeholder="Escreva o nome"'):''}${det(k,o)}</div>`}).join('')}
+  return oChips(sec,true)+it.map(([o])=>{const k=sec+'.'+o;return `<div class="obx"><b>${esc(o)}</b>${o==='Outro'||o==='Outra'||o==='Outro valor'?oF('Qual?',k+'.nome','text',' placeholder="Escreva o nome"'):''}${det(k,o)}</div>`}).join('')}
 function oSingle(sec,outro){const v=ob.r[sec];return oChips(sec,false)+(v===outro?`<div class="obx">${oF(sec==='poup'?'Quanto por mês (R$)':'Qual?',sec+'Outro',sec==='poup'?'num':'text')}</div>`:'')}
 function obCalc(){const r=ob.r,sel=s=>Object.entries(r[s]).filter(([o,x])=>x.sel&&o!==OB_NADA[s]);
   const rendas=sel('rendas').map(([o,x])=>({id:uid(),nome:(o==='Outro'?(x.nome||'').trim():o)||'Renda',valor:num(x.valor),freq:x.freq||'mensal',dia:obCl(x.dia)||1,dia2:obCl(x.dia2)||15,sem:String(x.sem??5),desde:mesHoje})).filter(x=>x.valor>0||x.freq==='variavel');
-  const contas=sel('contas').map(([o,x])=>({nome:(o==='Outro'?(x.nome||'').trim():o),v:num(x.valor),dia:obCl(x.dia),tipo:x.tipo||'vence'})).filter(c=>c.nome&&c.v>0);
+  const OBP=['Financiamento','Consórcio','Cartão de crédito'],cx=sel('contas').map(([o,x])=>({nome:(o==='Outra'?(x.nome||'').trim():o),v:num(x.valor),dia:obCl(x.dia),tipo:x.tipo||'vence',n:OBP.includes(o)?parseInt(x.n)||0:0})).filter(c=>c.nome&&c.v>0);
+  const contas=cx.filter(c=>!c.n);
   const parcs=sel('fin').map(([o,x])=>({nome:(o==='Outro'?(x.nome||'').trim()||'Financiamento':o==='Empréstimo pessoal'||o==='Consignado'?o:'Financiamento '+o.toLowerCase()),v:num(x.valor),n:parseInt(x.n)||0,pp:parseInt(x.pp)||0,dia:obCl(x.dia)})).filter(c=>c.v>0&&c.n>0);
   const carts=sel('cart').map(([o,x])=>({nome:'Cartão '+((o==='Outro'?(x.nome||'').trim():o)||'de crédito'),fecha:obCl(x.fecha),vence:obCl(x.vence),parc:x.temp?{v:num(x.pv),n:parseInt(x.pn)||0,pp:parseInt(x.pp)||0}:null}));
+  for(const c of cx.filter(c=>c.n>0))parcs.push({nome:c.nome,v:c.v,n:c.n,pp:0,dia:c.dia});
   for(const c of carts)if(c.parc&&c.parc.v>0&&c.parc.n>0)parcs.push({nome:c.nome+' · parcelado',v:c.parc.v,n:c.parc.n,pp:c.parc.pp,dia:c.vence});
   const devs=r.deve==='Sim'?r.devs.filter(d=>d.nome.trim()&&num(d.valor)>0):[];
   const poup=r.poup==='Outro valor'?num(r.poupOutro):num(r.poup);
@@ -1313,13 +1337,13 @@ function obResumo(){const c=obCalc(),renda=comMes(mesHoje,()=>c.rendas.reduce((a
   return{renda,contas:cont,n:c.contas.length+c.parcs.filter(ativa).length,poup:c.poup,vr:c.rendas.some(r=>r.freq==='variavel'),carts:c.carts.length,devs:c.devs.reduce((a,d)=>a+num(d.valor),0)}}
 function obFreq(){for(const b of $('onbC').querySelectorAll('[data-fq]')){const f=b.querySelector('select[data-p$=".freq"]').value;for(const l of b.querySelectorAll('.obf'))l.hidden=!l.dataset.f.split(' ').includes(f)}}
 function desenhaOnb(){$('onbPular').hidden=ob.modo==='novo';$('onbPular').textContent=ob.modo==='teste'?'Fechar':'Pular';const s=ob.passo,C=$('onbC'),r=ob.r,FQ=[['mensal','Todo mês'],['quinzenal','Duas vezes no mês'],['semanal','Toda semana'],['variavel','Sem data certa']];
-  $('onbT').textContent=OB_T[s];$('onbDots').innerHTML=OB_T.slice(0,3).map((_,i)=>`<i class="${i===s?'on':''}"></i>`).join('');
-  $('onbVolta').hidden=s===0;$('onbVai').textContent=s===2?(ob.modo==='teste'?'Fechar o teste':'Concluir'):'Próximo';
-  let h=`<p class="obn">${s<3?`Pergunta ${s+1} de 3`:''}</p>`;
+  $('onbT').textContent=OB_T[s];$('onbDots').innerHTML=OB_T.slice(0,4).map((_,i)=>`<i class="${i===s?'on':''}"></i>`).join('');
+  $('onbVolta').hidden=s===0;$('onbVai').textContent=s===3?(ob.modo==='teste'?'Fechar o teste':'Concluir'):'Próximo';
+  let h=`<p class="obn">${s<4?`Pergunta ${s+1} de 4`:''}</p>`;
   if(s===0)h+=`<p>Vamos montar sua página em poucos passos. Dá para mudar tudo depois.</p>${ob.modo==='teste'?'<p><b>Modo teste: nada do que você responder vai ser salvo.</b></p>':''}${oF('Seu nome','nome','text',' placeholder="Ex.: Maria" autocomplete="given-name"')}`;
   if(s===1)h+=oSingle('obj','Outro');
   if(s===2)h+=oSingle('div','Outro');
-  if(s===3)h+=`<p>Toque em cada conta que você tem.</p>`+oMulti('contas',k=>oF('Valor por mês (R$)',k+'.valor')+oDia(k));
+  if(s===3)h+=`<p>Toque em cada conta que você paga todo mês. Se não tiver, toque em Nenhuma.</p>`+oMulti('contas',(k,o)=>oF('Valor por mês (R$)',k+'.valor')+oDia(k)+(['Financiamento','Consórcio','Cartão de crédito'].includes(o)?oF('Parcelas que faltam (se tiver)',k+'.n','int'):''));
   if(s===4)h+=oMulti('fin',k=>oParc(k));
   if(s===5)h+=oMulti('cart',k=>`<div class="row2">${oF('Dia que fecha',k+'.fecha','dia')}${oF('Dia que vence',k+'.vence','dia')}</div><label class="ckb"><input type="checkbox" data-p="${esc(k)}.temp"${obG(k+'.temp')?' checked':''}> Tem algo parcelado nele?</label>${obG(k+'.temp')?`<div class="row2">${oF('Quantas parcelas',k+'.pn','int')}${oF('Valor de cada (R$)',k+'.pv')}</div>${oF('Quantas já pagou',k+'.pp','int')}`:''}`);
   if(s===6)h+=oSingle('deve','')+(r.deve==='Sim'?r.devs.map((d,i)=>`<div class="obx"><b>Pessoa ${i+1}</b>${oF('Nome',`devs.${i}.nome`,'text')}${oF('Valor total (R$)',`devs.${i}.valor`)}<label class="ckb"><input type="checkbox" data-p="devs.${i}.parc"${d.parc?' checked':''}> Foi parcelado?</label>${d.parc?oF('Em quantas parcelas',`devs.${i}.n`,'int'):''}${r.devs.length>1?`<button type="button" class="del" data-obdeld="${i}">Tirar esta pessoa</button>`:''}</div>`).join('')+'<button type="button" id="obMaisD">＋ Outra pessoa</button>':'');
@@ -1341,7 +1365,7 @@ function fimOnb(){if(ob.modo==='teste'){$('dOnb').close();toast('Teste terminado
   for(const d of c.devs){const n=parseInt(d.n)||0,v=num(d.valor);p.devs.unshift({id:uid(),nome:d.nome.trim(),valor:v,desc:d.parc&&n>1?`Parcelado em ${n}x de ${brl(v/n)}`:'',tel:'',data:hoje(),pago:false})}
   cfg.onb=true;saveCfg();save();mesAtual=mesHoje;ano=+mesHoje.slice(0,4);$('dOnb').close();location.hash='#despesas';rota();render();setTimeout(abrirTut,400);
   toast(`Pronto${p.nome&&p.nome!=='Eu'?', '+p.nome:''}! Agora é só lançar suas contas.`,false)}
-$('onbVai').onclick=()=>{if(ob.passo>=2){fimOnb();return}ob.passo++;desenhaOnb();$('onbC').scrollTop=0};
+$('onbVai').onclick=()=>{if(ob.passo>=3){fimOnb();return}ob.passo++;desenhaOnb();$('onbC').scrollTop=0};
 $('onbVolta').onclick=()=>{ob.passo=Math.max(0,ob.passo-1);desenhaOnb()};
 $('onbPular').onclick=()=>{if(ob&&ob.modo!=='novo')$('dOnb').close()};
 $('dOnb').addEventListener('cancel',e=>{if(ob&&ob.modo==='novo')e.preventDefault()});
@@ -1359,9 +1383,16 @@ $('onbC').addEventListener('click',e=>{const b=e.target.closest('[data-obc]');
   const dd=e.target.dataset.obdeld;if(dd!=null){ob.r.devs.splice(+dd,1);desenhaOnb()}});
 $('cRefaz').onclick=()=>{$('dCfg').close();abrirOnb('refazer')};
 $('cTeste').onclick=()=>{$('dCfg').close();abrirOnb('teste')};
-const TUT=[['Segure um título','Toque e segure em cima de um título para abrir as opções: inserir subtítulo, ajustes e excluir.','g1'],['Arraste pra esquerda','Arraste um título ou subtítulo pra esquerda para mandar pro mês que vem ou apagar.','g2']];
+const TD_CARD='<div class="tacts"><span class="nx">Mês que vem</span><span class="ap">Apagar</span></div><div class="tcard"><span class="tnm">Aluguel</span><span class="tv">R$ 1.200,00</span></div><div class="tdedo" aria-hidden="true">👆</div>';
+const TUT=[
+ ['Crie seu primeiro título','Toque no botão + para criar um título novo, como Aluguel ou Luz, ou ver o relatório geral.','g3','<div class="tmais">+</div><div class="tdedo" aria-hidden="true">👆</div>'],
+ ['Marque como pago','Toque em Pagar quando pagar a conta. O título fica verde e sai do que falta pagar.','g4','<div class="tcard"><span class="tnm">Aluguel</span><span class="tpg">Pagar</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
+ ['Editar e excluir','Embaixo de cada título tem o lápis para mudar o nome e a lixeira para excluir. A lixeira pede um segundo toque.','g5','<div class="tcard tcol"><span class="tnm">Aluguel</span><span class="tbts"><span>✏️ Editar</span><span class="tx">🗑️ Excluir</span></span></div><div class="tdedo" aria-hidden="true">👆</div>'],
+ ['Segure um título','Toque e segure em cima de um título para abrir as opções: inserir subtítulo, ajustes e excluir.','g1',TD_CARD],
+ ['Arraste pra esquerda','Arraste um título ou subtítulo pra esquerda para mandar pro mês que vem ou apagar.','g2',TD_CARD],
+ ['Navegue pelas abas','Em Despesas ficam suas contas, em Devedores quem te deve, em Salário o que você recebe e no Painel o resumo.','g6','<div class="tabs"><span>💸<i>Despesas</i></span><span>🤝<i>Devedores</i></span><span>💰<i>Salário</i></span><span>📈<i>Painel</i></span></div><div class="tdedo" aria-hidden="true">👆</div>']];
 function abrirTut(){const p=P0();if(!p||p.tutVisto)return;let i=0;const el=$('tut');
-  const mostra=()=>{const t=TUT[i];el.className=t[2];$('tutN').textContent=(i+1)+' de '+TUT.length;$('tutT').textContent=t[0];$('tutD').textContent=t[1];$('tutOk').textContent=i<TUT.length-1?'Próximo':'Entendi'};
+  const mostra=()=>{const t=TUT[i];el.className=t[2];$('tutDemo').innerHTML=t[3];$('tutN').textContent=(i+1)+' de '+TUT.length;$('tutT').textContent=t[0];$('tutD').textContent=t[1];$('tutOk').textContent=i<TUT.length-1?'Próximo':'Entendi'};
   $('tutOk').onclick=()=>{if(i<TUT.length-1){i++;mostra();return}el.hidden=true;p.tutVisto=true;save()};
   mostra();el.hidden=false;$('tutOk').focus()}
 window.mfOnbAuto=()=>{if(!cfg.onb&&vazioP(P0()))setTimeout(()=>abrirOnb('novo'),$('intro')?2900:200)};
