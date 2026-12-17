@@ -340,6 +340,29 @@ body.escuro table.xl{background:#1b231e}body.escuro table.xl th,body.escuro tabl
 body.escuro .card.pago{background:#173a24;border-color:#34a853}
 
 #dOnb .obq button{white-space:normal!important;overflow-wrap:anywhere;word-break:normal;height:auto!important;line-height:1.25;min-width:0;display:flex;align-items:center}
+
+#tut{position:fixed;inset:0;z-index:950;background:rgba(10,30,18,.45);display:flex;align-items:flex-end;justify-content:center;padding:16px}
+#tut[hidden]{display:none}
+#tut .tbox{background:#fff;border-radius:20px;max-width:420px;width:100%;padding:20px;display:grid;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.2)}
+#tut h2{margin:0;font-size:19px;color:#137333}#tut p{margin:0;color:#3c4a41;font-size:15px;line-height:1.4}
+#tut .tn{font-size:12px;color:#5f6b63}
+#tut .tdemo{position:relative;height:84px;border-radius:14px;background:#f3f8f4;overflow:hidden;margin:6px 0}
+#tut .tacts{position:absolute;inset:12px 12px 12px auto;display:flex;gap:6px}
+#tut .tacts span{display:grid;place-items:center;padding:0 10px;border-radius:10px;font-size:12px;font-weight:600;color:#fff}
+#tut .tacts .nx{background:#1e8e3e}#tut .tacts .ap{background:#d93025}
+#tut .tcard{position:absolute;inset:12px;background:#fff;border:1px solid #d6e9dc;border-radius:12px;display:flex;justify-content:space-between;align-items:center;padding:0 14px;box-shadow:0 2px 6px rgba(0,0,0,.06)}
+#tut .tnm{font-weight:600}#tut .tv{color:#137333;font-weight:700}
+#tut .tdedo{position:absolute;font-size:34px;top:34px;left:46%;filter:drop-shadow(0 2px 2px rgba(0,0,0,.25))}
+#tut.g1 .tdedo{animation:tSeg 1.8s ease-in-out infinite}
+#tut.g1 .tcard{animation:tCard 1.8s ease-in-out infinite}
+#tut.g2 .tdedo{animation:tDedoArr 2s ease-in-out infinite}
+#tut.g2 .tcard{animation:tArr 2s ease-in-out infinite}
+@keyframes tSeg{0%,100%{transform:scale(1)}20%,70%{transform:scale(.85)}}
+@keyframes tCard{0%,15%{background:#fff}30%,70%{background:#e8f5ec;transform:scale(.98)}85%,100%{background:#fff;transform:none}}
+@keyframes tDedoArr{0%,10%{transform:translateX(60px)}55%,75%{transform:translateX(-90px)}100%{transform:translateX(60px)}}
+@keyframes tArr{0%,10%{transform:none}55%,75%{transform:translateX(-190px)}100%{transform:none}}
+@media (prefers-reduced-motion:reduce){#tut .tdedo,#tut .tcard{animation:none!important}#tut.g2 .tcard{transform:translateX(-190px)}}
+#tut .tok{min-height:48px;border-radius:12px;background:#1e8e3e;color:#fff;border:0;font-size:16px;font-weight:600}
 </style>
 </head>
 <body>
@@ -357,6 +380,19 @@ body.escuro .card.pago{background:#173a24;border-color:#34a853}
     <button type="button" class="gbtn" id="gateEntrar"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Entrar com Google</button>
     <p class="gmsg" id="gateMsg" aria-live="polite">Carregando...</p>
     <small>Cada pessoa só vê os próprios dados.</small>
+  </div>
+</div>
+<div id="tut" hidden role="dialog" aria-modal="true" aria-labelledby="tutT">
+  <div class="tbox">
+    <p class="tn" id="tutN">1 de 2</p>
+    <h2 id="tutT"></h2>
+    <p id="tutD"></p>
+    <div class="tdemo">
+      <div class="tacts"><span class="nx">Mês que vem</span><span class="ap">Apagar</span></div>
+      <div class="tcard"><span class="tnm">Aluguel</span><span class="tv">R$ 1.200,00</span></div>
+      <div class="tdedo" aria-hidden="true">👆</div>
+    </div>
+    <button type="button" class="tok" id="tutOk">Próximo</button>
   </div>
 </div>
 <main class="wrap">
@@ -1281,7 +1317,7 @@ function fimOnb(){if(ob.modo==='teste'){$('dOnb').close();toast('Teste terminado
   for(const x of c.parcs){const k=novaCat(x.nome,[]);k.parc={n:x.n,valor:x.v,dia:x.dia||1,inicio:addM(mesHoje,-Math.min(x.pp,x.n)),pg:{}};p.cats.push(k)}
   for(const x of c.carts){if(p.cats.some(y=>y.cart&&y.nome.toLowerCase()===x.nome.toLowerCase()))continue;const k=novaCat(x.nome,['Fatura']);k.cart={fecha:x.fecha||1,vence:x.vence||10};p.cats.push(k)}
   for(const d of c.devs){const n=parseInt(d.n)||0,v=num(d.valor);p.devs.unshift({id:uid(),nome:d.nome.trim(),valor:v,desc:d.parc&&n>1?`Parcelado em ${n}x de ${brl(v/n)}`:'',tel:'',data:hoje(),pago:false})}
-  cfg.onb=true;saveCfg();save();mesAtual=mesHoje;ano=+mesHoje.slice(0,4);$('dOnb').close();location.hash='#despesas';rota();render();
+  cfg.onb=true;saveCfg();save();mesAtual=mesHoje;ano=+mesHoje.slice(0,4);$('dOnb').close();location.hash='#despesas';rota();render();setTimeout(abrirTut,400);
   toast(`Pronto${p.nome&&p.nome!=='Eu'?', '+p.nome:''}! Agora é só lançar suas contas.`,false)}
 $('onbVai').onclick=()=>{if(ob.passo>=2){fimOnb();return}ob.passo++;desenhaOnb();$('onbC').scrollTop=0};
 $('onbVolta').onclick=()=>{ob.passo=Math.max(0,ob.passo-1);desenhaOnb()};
@@ -1301,6 +1337,11 @@ $('onbC').addEventListener('click',e=>{const b=e.target.closest('[data-obc]');
   const dd=e.target.dataset.obdeld;if(dd!=null){ob.r.devs.splice(+dd,1);desenhaOnb()}});
 $('cRefaz').onclick=()=>{$('dCfg').close();abrirOnb('refazer')};
 $('cTeste').onclick=()=>{$('dCfg').close();abrirOnb('teste')};
+const TUT=[['Segure um título','Toque e segure em cima de um título para abrir as opções: inserir subtítulo, ajustes e excluir.','g1'],['Arraste pra esquerda','Arraste um título ou subtítulo pra esquerda para mandar pro mês que vem ou apagar.','g2']];
+function abrirTut(){const p=P0();if(!p||p.tutVisto)return;let i=0;const el=$('tut');
+  const mostra=()=>{const t=TUT[i];el.className=t[2];$('tutN').textContent=(i+1)+' de '+TUT.length;$('tutT').textContent=t[0];$('tutD').textContent=t[1];$('tutOk').textContent=i<TUT.length-1?'Próximo':'Entendi'};
+  $('tutOk').onclick=()=>{if(i<TUT.length-1){i++;mostra();return}el.hidden=true;p.tutVisto=true;save()};
+  mostra();el.hidden=false;$('tutOk').focus()}
 window.mfOnbAuto=()=>{if(!cfg.onb&&vazioP(P0()))setTimeout(()=>abrirOnb('novo'),$('intro')?2900:200)};
 window.mfLimpar=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem('minhas-financas-cfg');localStorage.removeItem('minhas-financas-perfis-guardados')}catch(e){}};
 
