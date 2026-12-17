@@ -178,18 +178,18 @@ $('delPerfil').onclick=e=>{
 
 // Edição com um toque: nome do título, nome do subtítulo e valor do mês
 const catDe=el=>P()?.cats.find(c=>c.id===el.closest('[data-c]')?.dataset.c);
-const dvl=c=>(Array.isArray(c.descs)?c.descs:(c.desc?[c.desc]:[])).map(x=>typeof x==='string'?{n:x,v:0}:{n:x.n,v:+x.v||0});
+const dvl=c=>(Array.isArray(c.descs)?c.descs:(c.desc?[c.desc]:[])).map(x=>typeof x==='string'?{n:x,v:0}:(x.p?{n:x.n,v:+x.v||0,p:x.p}:{n:x.n,v:+x.v||0}));
 const dl=c=>dvl(c).map(x=>x.n);
 const dvR=v=>v>0?'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
 const dsObj=(ns,vs)=>(ns||[]).map((n,i)=>({n:String(n||'').trim(),v:num((vs||[])[i]||'')})).filter(x=>x.n);
 const dsSoma=a=>a.reduce((t,x)=>t+(+x.v||0),0);
-const setDl=(c,a)=>{a=a.map(x=>typeof x==='string'||x==null?{n:String(x||'').trim(),v:0}:{n:String(x.n||'').trim(),v:+x.v||0}).filter(x=>x.n);delete c.desc;
-  if(a.length)c.descs=a.map(x=>x.v>0?x:x.n);else delete c.descs;
+const setDl=(c,a)=>{a=a.map(x=>typeof x==='string'||x==null?{n:String(x||'').trim(),v:0}:Object.assign({n:String(x.n||'').trim(),v:+x.v||0},x.p?{p:x.p}:{})).filter(x=>x.n);delete c.desc;
+  if(a.length)c.descs=a.map(x=>x.v>0||x.p?x:x.n);else delete c.descs;
   const t=dsSoma(a);if(t>0&&!c.parc&&!c.cart){if(!c.fixa)fxIni(c);c.fixa=Math.round(t*100)/100}};
 const tOk=c=>{const a=dvl(c);if(a.length)return a.every(x=>dPg(c,x.n));return !c.cart&&tCat(c)>0&&pagaC(c,mesAtual)};
 const nmC=c=>`<span class="cnw"><span class="cnl"><span class="ed" data-e="cn" tabindex="0">${esc(c.nome)}</span>${tOk(c)?'<span class="tok" aria-label="Tudo pago"> ✅</span>':''}</span></span>`;
 const dPg=(c,n)=>!!(c.dpg&&(c.dpg[mesAtual]||[]).includes(n));
-const dsH=c=>{const a=dvl(c);if(!a.length)return'';const ro=todos();return`<div class="dsw">${a.map((x,i)=>{const pg=dPg(c,x.n);return`<div class="dsr${pg?' pg':''}">${ro?'':`<button type="button" class="dck" data-dspg="${i}" aria-pressed="${pg}" aria-label="${pg?'Desmarcar':'Marcar'} ${esc(x.n)} como pago">${pg?'✓':''}</button>`}<span class="dsn"${ro?'':` data-dsop="1"`}>${esc(x.n)}</span><span class="dsv">${x.v>0?brl(x.v):''}</span>${ro?'':`<button type="button" class="lx lxi" data-dsdel="${i}" aria-label="Excluir subtítulo ${esc(x.n)}">🗑️</button>`}</div>`}).join('')}</div>`};
+const dsH=c=>{const a=dvl(c);if(!a.length)return'';const ro=todos();return`<div class="dsw">${a.map((x,i)=>{const pg=dPg(c,x.n);return`<div class="dsr${pg?' pg':''}">${ro?'':`<button type="button" class="dck" data-dspg="${i}" aria-pressed="${pg}" aria-label="${pg?'Desmarcar':'Marcar'} ${esc(x.n)} como pago">${pg?'✓':''}</button>`}<span class="dsn"${ro?'':` data-dsop="1"`}>${esc(x.n)}${x.p?`<small class="dsp">${Math.min(x.p.n,Math.max(1,difM(x.p.inicio,mesAtual)+1))}/${x.p.n}</small>`:''}</span><span class="dsv">${x.v>0?brl(x.v):''}</span>${ro?'':`<button type="button" class="lx lxi" data-dsdel="${i}" aria-label="Excluir subtítulo ${esc(x.n)}">🗑️</button>`}</div>`}).join('')}</div>`};
 const dLin=(box,v='',val=0)=>{if(typeof v==='object'&&v){val=v.v;v=v.n}const d=document.createElement('div');d.className='dlin';d.innerHTML=`<input class="dsub" maxlength="40" placeholder="Ex.: Condomínio" value="${esc(v)}"><input class="dval" type="text" inputmode="numeric" data-brl="1" autocomplete="off" placeholder="R$ 0,00" value="${esc(dvR(+val||0))}"><button type="button" class="cdrm" aria-label="Tirar subtítulo">×</button>`;d.lastChild.onclick=()=>d.remove();box.append(d);return d.firstChild};
 const dEd=(box,list)=>{box.innerHTML='';list.forEach(v=>dLin(box,v))};
 const dLe=box=>[...box.querySelectorAll('.dlin')].map(l=>({n:l.querySelector('.dsub').value,v:num((l.querySelector('.dval')||{}).value||'')}));
@@ -283,17 +283,19 @@ $('mSubs').addEventListener('click',e=>{const dd=e.target.dataset.deldesc;if(dd!
   if(!c.subs.length)c.subs.push({id:uid(),nome:'',gastos:[]});
   delete confS[id];save();render();menuSubs()});
 $('xMenu').onclick=()=>$('dMenu').close();
-$('mSub').onclick=()=>{$('dMenu').close();$('fSub').reset();$('sTitle').textContent='Subtítulo em '+P().cats.find(x=>x.id===menuCat).nome;$('dSub').showModal()};
+$('mSub').onclick=()=>{$('dMenu').close();$('fSub').reset();$('sN').value='';myS('sIni','');myS('sFim','');$('sPInfo').textContent='';sSetP(false);$('sTitle').textContent='Subtítulo em '+P().cats.find(x=>x.id===menuCat).nome;$('dSub').showModal()};
 $('mDel').onclick=e=>{
   if(Date.now()-confC>3000){confC=Date.now();e.target.textContent='Toque de novo para excluir';setTimeout(()=>e.target.textContent='Excluir título',3000);return}
   const p=P();p.cats=p.cats.filter(c=>c.id!==menuCat);save();$('dMenu').close();render()};
 $('fSub').addEventListener('submit',e=>{e.preventDefault();const n=e.target.nome.value.trim();if(!n)return;
   const c=P().cats.find(x=>x.id===menuCat);
   /* título sem subitens: o item sem nome vira o primeiro subitem com o nome do título */
-  setDl(c,[...dvl(c),{n,v:num(e.target.elements.sval.value||'')}]);save();render();$('dSub').close();toast('Subtítulo salvo com sucesso!',false,2000)});
+  const v=num(e.target.elements.sval.value||'');let x={n,v};
+  if(sPar){const ini=myG('sIni')||mesHoje,fim=myG('sFim');let pn=parseInt($('sN').value);if(!(pn>0)&&fim&&difM(ini,fim)>=0)pn=difM(ini,fim)+1;
+    if(!(pn>0)){toast('Coloque o total de parcelas ou quando termina.',false);$('sN').focus();return}if(!(v>0)){toast('Coloque o valor da parcela.',false);e.target.elements.sval.focus();return}
+    const tp=['Financiamento','Consórcio','Empréstimo','Cartão'].find(t=>n.toLowerCase().includes(t.toLowerCase().slice(0,5)))||'Outro';x.p={n:pn,inicio:ini,tipo:tp}}
+  setDl(c,[...dvl(c),x]);save();render();$('dSub').close();toast(sPar?'Subtítulo parcelado salvo! Também aparece em Parcelados.':'Subtítulo salvo com sucesso!',false,2500)});
 $('xSub').onclick=()=>$('dSub').close();
-$('sParc').onclick=()=>{const nm=$('fSub').nome.value.trim(),pai=(P().cats.find(x=>x.id===menuCat)||{}).nome;$('dSub').close();qAbreParc(nm,pai)};
-
 // Novo título
 const FN=new Proxy({},{get:(_,k)=>$('fNew').querySelector(`[name="${k}"]`)});
 const tipoNew=()=>$('fNew').querySelector('input[name="tipo"]:checked').value;
@@ -453,8 +455,9 @@ function renderPainel(p,avl){
   const pct=f=>Math.min(100,Math.max(0,Math.round(f*100)));
   $('painelTxt').textContent='Resumo de '+mesNome(mesAtual)+'. Troque o mês lá em cima.';
   {const Lp=p&&p.cats?[p]:st.perfis,tipoP=n=>{n=(n||'').toLowerCase();return /financ/.test(n)?'Financiamento':/cons[oó]rc/.test(n)?'Consórcio':/empr[eé]st/.test(n)?'Empréstimo':/cart/.test(n)?'Cartão':'Outro'};
-   const ps=Lp.flatMap(pp=>pp.cats.filter(c=>c.parc).map(c=>{const q=c.parc,kh=difM(q.inicio,mesHoje)+1,pagas=Math.min(q.n,Math.max(0,kh-1+(kh>=1&&kh<=q.n&&parcPaga(c,mesHoje)?1:0))),rest=q.n-pagas;
-     return {c,nome:c.nome,tipo:q.tipo||tipoP(c.nome),v:q.valor,n:q.n,pagas,rest,falta:rest*q.valor,fim:addM(q.inicio,q.n-1),ativo:rest>0}})).filter(x=>x.ativo);
+   const ps=Lp.flatMap(pp=>pp.cats.flatMap(c=>dvl(c).filter(x=>x.p&&x.v>0).map(x=>{const q=x.p,kh=difM(q.inicio,mesHoje)+1,pg=!!(c.dpg&&(c.dpg[mesHoje]||[]).includes(x.n)),pagas=Math.min(q.n,Math.max(0,kh-1+(kh>=1&&kh<=q.n&&pg?1:0))),rest=q.n-pagas;
+     return {c,nome:x.n,tipo:q.tipo||tipoP(x.n),v:x.v,n:q.n,pagas,rest,falta:rest*x.v,fim:addM(q.inicio,q.n-1),ativo:rest>0}}))).concat(Lp.flatMap(pp=>pp.cats.filter(c=>c.parc).map(c=>{const q=c.parc,kh=difM(q.inicio,mesHoje)+1,pagas=Math.min(q.n,Math.max(0,kh-1+(kh>=1&&kh<=q.n&&parcPaga(c,mesHoje)?1:0))),rest=q.n-pagas;
+     return {c,nome:c.nome,tipo:q.tipo||tipoP(c.nome),v:q.valor,n:q.n,pagas,rest,falta:rest*q.valor,fim:addM(q.inicio,q.n-1),ativo:rest>0}}))).filter(x=>x.ativo);
    if(ps.length){const mes=ps.reduce((a,x)=>a+x.v,0),falta=ps.reduce((a,x)=>a+x.falta,0),sal=Lp.reduce((a,pp)=>a+salMes(pp),0),f=sal>0?mes/sal:0;
      const prim=[...ps].sort((a,b)=>a.fim<b.fim?-1:1)[0],maior=[...ps].sort((a,b)=>b.falta-a.falta)[0];
      const tp=new Map();for(const x of ps)tp.set(x.tipo,(tp.get(x.tipo)||0)+x.v);
@@ -784,6 +787,10 @@ function mySync(a,b,nEl,info,quem){const ini=myG(a),fim=myG(b),n=parseInt(nEl.va
   if(info)info.textContent=pInfo(myG(a),parseInt(nEl.value))}
 const myLiga=(a,b,nEl,info)=>{[a+'M',a+'Y'].forEach(i=>$(i).addEventListener('change',()=>mySync(a,b,nEl,info,'ini')));[b+'M',b+'Y'].forEach(i=>$(i).addEventListener('change',()=>mySync(a,b,nEl,info,'fim')));nEl.addEventListener('input',()=>mySync(a,b,nEl,info,'n'))};
 myLiga('qIni','qFim',$('qN'),$('qPInfo'));myLiga('nIni','nFim',$('fNew').querySelector('[name="pn"]'),null);
+let sPar=false;const sSetP=v=>{sPar=v;$('sPar').hidden=!v;$('sVl').textContent=v?'Valor da parcela':'Valor por mês (opcional)';if(v&&!myG('sIni'))myS('sIni',mesHoje);document.querySelectorAll('[data-sp]').forEach(b=>b.classList.toggle('on',b.dataset.sp===(v?'1':'0')))};
+document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>sSetP(b.dataset.sp==='1'));
+document.querySelectorAll('[data-snm]').forEach(b=>b.onclick=()=>{$('fSub').nome.value=b.dataset.snm;$('sN').focus()});
+myLiga('sIni','sFim',$('sN'),$('sPInfo'));
 let qPar=false;const qSetP=v=>{qPar=v;$('qParc').hidden=!v;$('qDs').classList.toggle('semv',v);if(v&&!myG('qIni'))myS('qIni',mesHoje);document.querySelectorAll('[data-qp]').forEach(b=>b.classList.toggle('on',b.dataset.qp===(v?'1':'0')));$('qVl').firstChild.textContent=v?'Valor da parcela':'Valor por mês'};
 document.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>{qSetP(b.dataset.qp==='1');if(qPar)$('qTp').focus()});
 const qLimpa=()=>{['qT','qV','qD','qN'].forEach(i=>$(i).value='');myS('qIni','');myS('qFim','');$('qPInfo').textContent='';dEd($('qDs'),['']);qSetP(false)};$('qDa').onclick=()=>dLin($('qDs')).focus();
