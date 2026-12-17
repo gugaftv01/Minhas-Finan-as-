@@ -1113,7 +1113,7 @@ function ferramentas(){if(todos())return;for(const cd of document.querySelectorA
   cd.insertAdjacentHTML('beforeend',`<div class="tf"><button type="button" class="tfb" data-tfed="${cd.dataset.c}" aria-label="Editar ${n}">✏️ Editar</button><button type="button" class="tfb del" data-tfdel="${cd.dataset.c}" aria-label="Excluir ${n}">🗑️ Excluir</button></div>`)}}
 function renderExtra(){const p=P0();if(!p)return;renderGrade(P0());ferramentas();
   document.body.classList.toggle('escuro',!!cfg.escuro);
-  const avl=avisos();$('avisos').innerHTML=mesAtual===mesHoje?avHtml(avl):'';
+  const avl=avisos();$('avisos').innerHTML='';
   const tp=new Map();for(const x of avMes(p)){const k=x.tipo||'Outro';tp.set(k,(tp.get(k)||0)+x.valor)}
   $('porTipo').innerHTML=tp.size?`<div class="pc"><h3>Rendas extras por tipo</h3>${[...tp].sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="lin"><span>${esc(k)}</span><span>${brl(v)}</span></div>`).join('')}</div>`:'';
   renderPainel(p,avl)}
