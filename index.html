@@ -527,7 +527,7 @@ body.escuro #dSal{background:#141a16;color:#e7ece8}body.escuro #dSal .salch butt
 
 <button type="button" class="fab" id="fab" aria-label="Mais opções" aria-haspopup="menu" aria-expanded="false">+</button>
 <div class="fabmenu" id="fabMenu" role="menu" hidden>
-  <button type="button" role="menuitem" id="fNovo">📝 Nova conta</button>
+  <button type="button" role="menuitem" id="fNovo">📝 Nova despesa</button>
   <button type="button" role="menuitem" id="fRap" hidden>⚡ Lançamento rápido</button>
   <button type="button" role="menuitem" id="fDividir" hidden>➗ Dividir conta</button>
   <button type="button" role="menuitem" id="fBus" hidden>🔎 Buscar</button>
@@ -670,7 +670,7 @@ body.escuro #dSal{background:#141a16;color:#e7ece8}body.escuro #dSal .salch butt
 </dialog>
 <dialog id="dNew">
   <form id="fNew">
-    <div class="dh" style="display:flex;justify-content:space-between;align-items:center"><h2>Nova conta</h2><button type="button" class="xfecha" id="newX" aria-label="Fechar sem salvar">✕</button></div>
+    <div class="dh" style="display:flex;justify-content:space-between;align-items:center"><h2>Nova despesa</h2><button type="button" class="xfecha" id="newX" aria-label="Fechar sem salvar">✕</button></div>
     <div style="display:grid;gap:14px">
       <label class="lbl soTodos" style="display:grid;gap:4px">Perfil<select name="perfil" id="selPerfil" style="font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border:1px solid #c7c7c7;border-radius:8px;background:#fff"></select></label>
       <label class="lbl" style="display:grid;gap:4px">Nome da despesa<input name="nome" required placeholder="Ex.: Mercado"></label>
@@ -1403,7 +1403,7 @@ $('cRefaz').onclick=()=>{$('dCfg').close();abrirOnb('refazer')};
 $('cTeste').onclick=()=>{$('dCfg').close();abrirOnb('teste')};
 const TD_CARD='<div class="tacts"><span class="nx">Mês que vem</span><span class="ap">Apagar</span></div><div class="tcard"><span class="tnm">Aluguel</span><span class="tv">R$ 1.200,00</span></div><div class="tdedo" aria-hidden="true">👆</div>';
 const TUT=[
- ['Crie sua primeira conta','Toque no botão + e depois em Nova conta, como Luz ou Água. Ali também fica o relatório geral.','g3','<div class="tmais">+</div><div class="tdedo" aria-hidden="true">👆</div>'],
+ ['Crie sua primeira despesa','Toque no botão + e depois em Nova despesa, como Luz ou Água. Ali também fica o relatório geral.','g3','<div class="tmais">+</div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Marque como pago','Toque em Pagar quando pagar a conta. O título fica verde e sai do que falta pagar.','g4','<div class="tcard"><span class="tnm">Aluguel</span><span class="tpg">Pagar</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Editar e excluir','Embaixo de cada título tem o lápis para mudar o nome e a lixeira para excluir. A lixeira pede um segundo toque.','g5','<div class="tcard tcol"><span class="tnm">Aluguel</span><span class="tbts"><span>✏️ Editar</span><span class="tx">🗑️ Excluir</span></span></div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Segure um título','Toque e segure em cima de um título para abrir as opções: inserir subtítulo, ajustes e excluir.','g1',TD_CARD],
