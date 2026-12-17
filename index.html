@@ -62,7 +62,7 @@
     <div class="qadd" id="qAdd"><button type="button" class="qbtn" id="qBtn">+ Nova despesa</button>
       <div class="qform" id="qForm" hidden>
         <div class="qhead"><b>Nova despesa</b><button type="button" class="xfecha" id="qX" aria-label="Fechar">✕</button></div>
-        <label>Título<input id="qT" maxlength="60" placeholder="Ex.: Apartamento"></label>
+        <label>Título<input id="qT" maxlength="60" placeholder="Ex.: Apartamento" list="qTl" autocomplete="off"></label><datalist id="qTl"></datalist>
         <div style="display:grid;gap:6px"><span style="font-size:13px">Subtítulos (opcional)</span><div id="qDs" class="dbox"></div><button type="button" class="dmais" id="qDa">+ Subtítulo</button></div>
         <div class="qparc" id="qParc" hidden>
           <label>Tipo<select id="qTp"><option>Financiamento</option><option>Consórcio</option><option>Empréstimo</option><option>Cartão</option><option>Outro</option></select></label>
@@ -70,7 +70,7 @@
           <div class="qrow"><div class="myl">Começou em<span class="myp" data-my="qIni"></span></div><div class="myl">Termina em<span class="myp" data-my="qFim"></span></div></div>
           <p class="qdica" id="qPInfo"></p>
         </div>
-        <div class="qrow"><label id="qVl">Valor por mês<input id="qV" type="number" step="0.01" placeholder="R$ 0,00"></label><label>Dia<input id="qD" type="number" step="1" min="1" max="31" inputmode="numeric" placeholder="10"></label></div>
+        <div class="qrow" hidden><label id="qVl">Valor por mês<input id="qV" type="number" step="0.01" placeholder="R$ 0,00"></label><label>Dia<input id="qD" type="number" step="1" min="1" max="31" inputmode="numeric" placeholder="10"></label></div>
         <button type="button" class="qok" id="qOk">Adicionar</button>
         <p class="qdica">Vai colocando uma por uma. Cada uma entra na lista na hora.</p>
       </div></div>
