@@ -334,6 +334,10 @@ body.escuro table.xl{background:#1b231e}body.escuro table.xl th,body.escuro tabl
 #gate .gbtn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:52px;border:1.5px solid #d6e9dc;border-radius:14px;background:#fff;font-size:16px;font-weight:600;color:#1f2a22;box-shadow:0 2px 8px rgba(0,0,0,.06)}
 #gate .gbtn svg{width:22px;height:22px}#gate .gbtn:disabled{opacity:.5}
 #gate .gmsg{font-size:13px;color:#5f6b63;min-height:18px}#gate small{color:#7b877f}
+
+.card.pago{background:#e6f4ea;border-color:#34a853;box-shadow:0 0 0 1.5px #34a853 inset,0 3px 10px rgba(0,0,0,.07)}
+.card.pago .corpo .v{color:#0b5d22}
+body.escuro .card.pago{background:#173a24;border-color:#34a853}
 </style>
 </head>
 <body>
@@ -723,13 +727,13 @@ function render(){
       if(c.parc){const q=c.parc,k=parcIdx(c),ok=k>=1&&k<=q.n,pg=ok&&parcPaga(c,mesAtual),fim=addM(q.inicio,q.n-1);
         const lp=`<div class="parc">${ok?`<span class="n">Parcela ${k} de ${q.n} · vence dia ${q.dia}</span><button type="button" class="pgb${pg?' on':''}" data-pg="${c.id}" aria-pressed="${pg}">${pg?'✓ Paga':'A pagar'}</button>`:`<span class="n">${k<1?'Começa em '+mesNome(q.inicio):'🎉 Quitado em '+mesNome(fim)}</span>`}</div><div class="info">${q.n}× de ${brl(q.valor)}, de ${mesNome(q.inicio)} a ${mesNome(fim)}</div>`;
         const mt=ok?`Parcela ${k} de ${q.n} · vence dia ${q.dia}`:(k<1?'Começa em '+mesNome(q.inicio):'🎉 Quitado em '+mesNome(fim));
-        return `<div class="card cp k${kc(c,i)}" data-c="${c.id}">${swRow('cat','','ct',`${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}<span class="ed" data-e="cn" tabindex="0">${esc(c.nome)}</span>`,c.nome)}<div class="corpo"><span class="v">${brl(tCat(c))}</span>${ok?`<button type="button" class="pgb${pg?' on':''}" data-pg="${c.id}" aria-pressed="${pg}">${pg?'✓ Paga':'A pagar'}</button>`:''}</div><div class="mt">${mt} · ${q.n}× de ${brl(q.valor)}</div>${extras(c,1)}</div>`}
+        return `<div class="card cp k${kc(c,i)}${pg?' pago':''}" data-c="${c.id}">${swRow('cat','','ct',`${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}<span class="ed" data-e="cn" tabindex="0">${esc(c.nome)}</span>`,c.nome)}<div class="corpo"><span class="v">${brl(tCat(c))}</span>${ok?`<button type="button" class="pgb${pg?' on':''}" data-pg="${c.id}" aria-pressed="${pg}">${pg?'✓ Paga':'A pagar'}</button>`:''}</div><div class="mt">${mt} · ${q.n}× de ${brl(q.valor)}</div>${extras(c,1)}</div>`}
       const info=c.cart?`<div class="info">Fatura fecha dia ${c.cart.fecha} e vence dia ${c.cart.vence}</div>`:'';
       const linhas=info+(nom.length?nom.map(sb=>swRow('sub',sb.id,'sub',`<span class="ed" data-e="sn" data-s="${sb.id}" tabindex="0">${esc(sb.nome)}</span><span class="ed val" data-e="sv" data-s="${sb.id}" tabindex="0">${brl(tSubC(c,sb))}</span>`,sb.nome)).join('')
         :swRow('sub',c.subs[0].id,'sub',`<span class="n">Valor</span><span class="ed val" data-e="sv" data-s="${c.subs[0].id}" tabindex="0">${brl(tSubC(c,c.subs[0]))}</span>`,c.nome));
-      if(!nom.length){const vd=venceDia(c),pg=pagaC(c,mesAtual),mt=[c.cart?`Fecha dia ${c.cart.fecha} · vence dia ${c.cart.vence}`:vd?(c.diaTipo==='paga'?'Paga dia ':'Vence dia ')+vd:'',c.fixa?'Conta fixa':''].filter(Boolean).join(' · ');
-        return `<div class="card cp k${kc(c,i)}" data-c="${c.id}">${swRow('cat','','ct',`${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}<span class="ed" data-e="cn" tabindex="0">${esc(c.nome)}</span>`,c.nome)}<div class="corpo"><span class="ed val v" data-e="sv" data-s="${c.subs[0].id}" tabindex="0">${brl(tSubC(c,c.subs[0]))}</span>${vd&&!c.cart?`<button type="button" class="pgb${pg?' on':''}" data-pgc="${c.id}" aria-pressed="${pg}">${pg?'✓ Paga':'A pagar'}</button>`:''}</div>${mt?`<div class="mt">${mt}</div>`:''}${extras(c,1)}</div>`}
-      return `<div class="card k${kc(c,i)}" data-c="${c.id}">${swRow('cat','','ct',`${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}<span class="ed" data-e="cn" tabindex="0">${esc(c.nome)}</span>`,c.nome)}${linhas}${extras(c)}<span class="ctot"><span class="n">Total</span><span class="v">${brl(tCat(c))}</span></span></div>`}).join('')
+      if(!nom.length){const vd=venceDia(c),pg=pagaC(c,mesAtual)&&tCat(c)>0,mt=[c.cart?`Fecha dia ${c.cart.fecha} · vence dia ${c.cart.vence}`:vd?(c.diaTipo==='paga'?'Paga dia ':'Vence dia ')+vd:'',c.fixa?'Conta fixa':''].filter(Boolean).join(' · ');
+        return `<div class="card cp k${kc(c,i)}${pg?' pago':''}" data-c="${c.id}">${swRow('cat','','ct',`${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}<span class="ed" data-e="cn" tabindex="0">${esc(c.nome)}</span>`,c.nome)}<div class="corpo"><span class="ed val v" data-e="sv" data-s="${c.subs[0].id}" tabindex="0">${brl(tSubC(c,c.subs[0]))}</span>${vd&&!c.cart?`<button type="button" class="pgb${pg?' on':''}" data-pgc="${c.id}" aria-pressed="${pg}">${pg?'✓ Paga':'A pagar'}</button>`:''}</div>${mt?`<div class="mt">${mt}</div>`:''}${extras(c,1)}</div>`}
+      return `<div class="card k${kc(c,i)}${tCat(c)>0&&pagaC(c,mesAtual)?' pago':''}" data-c="${c.id}">${swRow('cat','','ct',`${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}<span class="ed" data-e="cn" tabindex="0">${esc(c.nome)}</span>`,c.nome)}${linhas}${extras(c)}<span class="ctot"><span class="n">Total</span><span class="v">${brl(tCat(c))}</span></span></div>`}).join('')
 ;
   }
   const sal=L.reduce((a,p)=>a+salMes(p),0);const dif=sal-geral;
