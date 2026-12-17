@@ -551,3 +551,4 @@ body.escuro .icab,body.escuro .icp,body.escuro .icb{background:#1d221f;color:#e7
 @keyframes dlqIn{from{opacity:0;transform:translateY(-4px)}to{opacity:1;transform:none}}
 body.escuro .dlq{background:#1d221f;color:#e7ece8}
 @media(prefers-reduced-motion:reduce){.dlq{animation:none}}
+.dlt[hidden]{display:none!important}
