@@ -547,7 +547,7 @@ function renderPainel(p,avl){
   const B=[['📝','Primeiro título',p.cats.length>0],['💚','Mês no azul',s>0&&s>=g],['⏰','3 meses sem atrasar conta',!!semAtraso],['🐷','Meta batida',p.metas.some(x=>x.alvo&&x.guardado>=x.alvo)],
     ['🛟','Reserva de 3 meses',mm>=3],['🏁','Financiamento quitado',qt.length>0],['🤝','Devedor quitou',p.devs.some(d=>faltaD(d)<=0)],['📎','Comprovante guardado',p.cats.some(c=>c.comp&&Object.keys(c.comp).length)]];
   card('🏆 Conquistas',`<div class="badges">${B.map(([i,t,ok])=>`<div class="badge${ok?'':' off'}"><b aria-hidden="true">${i}</b>${t}<br><small>${ok?'Conseguiu':'Ainda não'}</small></div>`).join('')}</div>`);
-  $('painel').innerHTML=cards.join('')}
+  const c0=cards[0]&&cards[0].includes('pcal')?cards.shift():'';$('painel').innerHTML=(c0?`<div class="pcol1">${c0}</div>`:'')+`<div class="pcol2">${cards.join('')}</div>`}
 
 $('painel').addEventListener('submit',e=>{e.preventDefault();const f=e.target,p=P0();
   if(f.id==='fMeta'){const a=num(fv(f,'alvo').value);if(!(a>0))return;p.metas.push({id:uid(),nome:fv(f,'nome').value.trim(),alvo:a,guardado:0})}
@@ -570,19 +570,17 @@ const reduzir=fl=>new Promise((ok,er)=>{const u=URL.createObjectURL(fl),im=new I
 function mostraComp(){$('ajComp').innerHTML=ajComp?`<img src="${esc(ajComp)}" alt="Comprovante" style="max-width:120px;border-radius:6px;display:block;margin-bottom:6px"><button type="button" class="del" id="ajTira">Tirar comprovante</button>`:'<small>Nenhum comprovante neste mês.</small>'}
 function abrirAj(id){const p=P0(),c=p.cats.find(x=>x.id===id);if(!c)return;ajId=id;const f=$('fAj');f.reset();$('ajT').textContent='Ajustes de '+c.nome;
   fv(f,'nm').value=c.nome||'';dEd($('ajDs'),dvl(c));fv(f,'ic').value=c.ic||'';const r=f.querySelector(`input[name="cor"][value="${kc(c,p.cats.indexOf(c))}"]`);if(r)r.checked=true;
-  fv(f,'venc').value=c.venc||'';$('ajVencL').hidden=!!(c.parc||c.cart);$('ajFixa').hidden=!!c.parc;
-  fv(f,'fixa').checked=!!c.fixa;fv(f,'fixv').value=c.fixa||'';fv(f,'orc').value=c.orc||'';fv(f,'nota').value=c.nota||'';
+  $('ajNmT').textContent=c.nome||'Sem nome';$('ajNmL').hidden=true;$('ajNmB').setAttribute('aria-expanded','false');
   ajComp=c.comp?.[mesAtual]??null;$('ajMes').textContent=mesNome(mesAtual);mostraComp();$('dAj').showModal()}
 $('ajComp').addEventListener('click',e=>{if(e.target.id==='ajTira'){ajComp=null;mostraComp()}});
 fv($('fAj'),'comp').addEventListener('change',async e=>{const fl=e.target.files[0];if(!fl)return;try{ajComp=await reduzir(fl);mostraComp()}catch(_){toast('Não consegui ler essa imagem',false)}});
 $('fAj').addEventListener('submit',e=>{e.preventDefault();const f=e.target,c=P0().cats.find(x=>x.id===ajId);if(!c)return;
   {const nn=fv(f,'nm').value.trim();if(nn)c.nome=nn;setDl(c,dLe($('ajDs')))}c.ic=fv(f,'ic').value.trim();const cr=f.querySelector('input[name="cor"]:checked');if(cr)c.cor=+cr.value;
-  const vd=parseInt(fv(f,'venc').value);c.venc=vd>=1&&vd<=31?vd:0;
-  const fx=num(fv(f,'fixv').value);if(fv(f,'fixa').checked&&fx>0){if(!c.fixa)fxIni(c);c.fixa=fx}else{delete c.fixa;delete c.fixaDe}
-  c.orc=num(fv(f,'orc').value)||0;c.nota=fv(f,'nota').value.trim();
   c.comp=c.comp||{};if(ajComp)c.comp[mesAtual]=ajComp;else delete c.comp[mesAtual];
   save();render();$('dAj').close();toast('Título salvo com sucesso!',false,2000)});
-$('xAj').onclick=()=>$('dAj').close();$('xImg').onclick=()=>$('dImg').close();
+$('xAj').onclick=()=>$('dAj').close();
+$('ajNmB').onclick=()=>{const l=$('ajNmL'),ab=l.hidden;l.hidden=!ab;$('ajNmB').setAttribute('aria-expanded',ab);if(ab)fv($('fAj'),'nm').focus()};
+fv($('fAj'),'nm').addEventListener('input',e=>{$('ajNmT').textContent=e.target.value||'Sem nome'});$('xImg').onclick=()=>$('dImg').close();
 $('mAj').onclick=()=>{$('dMenu').close();abrirAj(menuCat)};
 
 /* lançamento rápido */

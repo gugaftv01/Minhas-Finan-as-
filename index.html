@@ -158,17 +158,10 @@
   <form id="fAj">
     <div class="dh" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="ajT">Ajustes do título</h2><button type="button" class="xfecha" id="ajX" aria-label="Fechar sem salvar">✕</button></div>
     <div class="passo" style="background:transparent;border:0;padding:0">
-      <label>Nome<input name="nm" maxlength="60" required></label>
-      <div style="display:grid;gap:6px"><span>Subtítulos (opcional)</span><div id="ajDs" class="dbox"></div><button type="button" class="dmais" id="ajDa">+ Subtítulo</button></div>
+      <button type="button" class="ajnmb" id="ajNmB" aria-expanded="false" aria-controls="ajNmL"><span class="sta" aria-hidden="true">▸</span> <b id="ajNmT"></b><small>mudar o nome</small></button><label id="ajNmL" hidden>Nome do título<input name="nm" maxlength="60"></label>
+      <div style="display:grid;gap:6px"><span>Subtítulos</span><div id="ajDs" class="dbox"></div><button type="button" class="dmais" id="ajDa">+ Subtítulo</button></div>
       <label>Ícone<input name="ic" maxlength="8" placeholder="Ex.: 🏠"></label>
       <div><div class="lbl" style="margin-bottom:6px">Cor</div><div class="cores" id="ajCores"></div></div>
-      <label id="ajVencL">Dia do vencimento<input name="venc" type="number" min="1" max="31" inputmode="numeric" placeholder="Sem vencimento"></label>
-      <div id="ajFixa" style="display:grid;gap:8px">
-        <label class="ckb"><input type="checkbox" name="fixa"> Conta fixa: repetir todo mês</label>
-        <label>Valor fixo (R$)<input name="fixv" type="number" step="0.01" min="0" inputmode="decimal"></label>
-      </div>
-      <label>Limite por mês (R$)<input name="orc" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Sem limite"></label>
-      <label>Notas<textarea name="nota" rows="3" placeholder="Ex.: número do contrato, quem atende"></textarea></label>
       <div><div class="lbl" style="margin-bottom:6px">Comprovante de <span id="ajMes"></span></div><div id="ajComp"></div><input type="file" name="comp" accept="image/*" style="margin-top:6px"></div>
       <div class="acoes"><button type="button" id="xAj">Cancelar</button><button class="pri">Salvar</button></div>
     </div>

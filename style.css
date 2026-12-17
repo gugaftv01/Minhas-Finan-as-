@@ -470,3 +470,30 @@ body.escuro .cd,body.escuro .cli,body.escuro .ctot div{background:#1d2226;border
 body.escuro .cd small{background:#4a3410;color:#ffd79a}body.escuro .cd small.p{background:#1d4029;color:#8ee0a6}body.escuro .cd.sel{background:#1d3326}
 body.escuro .cal .cw,body.escuro .cdica,body.escuro .ctot small{color:#9aa6a0}body.escuro .cpor{color:#dfe6e2}body.escuro .cpor select{background:#15191c;color:#e6ece8;border-color:#333b40}
 body.escuro .cli.p{background:#17301f;color:#8ee0a6}
+
+.ajnmb{display:flex;align-items:center;gap:8px;width:100%;padding:12px;border:1px solid #d6e9dc;border-radius:12px;background:#f6fbf7;font:inherit;text-align:left;cursor:pointer}
+.ajnmb b{font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.ajnmb small{color:#5f6b65;font-size:12.5px}
+.ajnmb .sta{display:inline-block;transition:transform .15s;color:#1e8e3e}.ajnmb[aria-expanded="true"] .sta{transform:rotate(90deg)}
+body.escuro .ajnmb{background:#1d2226;border-color:#333b40;color:#e6ece8}body.escuro .ajnmb small{color:#9aa6a0}
+
+/* Painel em duas partes: calendário e o resto */
+.painel{display:grid;gap:12px;grid-template-columns:minmax(0,1fr)}
+.pcol1,.pcol2{min-width:0}.pcol2{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(min(100%,300px),1fr));align-items:start}
+/* Computador: o celular continua igual, só muda a partir de 900px */
+@media(min-width:900px){
+  .wrap{padding:22px 28px 60px}
+  .painel{grid-template-columns:minmax(0,1.55fr) minmax(320px,1fr);align-items:start;gap:18px}
+  .pcol1{position:sticky;top:14px}
+  .pcol2{grid-template-columns:minmax(0,1fr)}
+  .pc.pcal{padding:18px}
+  .cal{gap:6px}.cd{min-height:96px;padding:6px 5px}.cd .cn{font-size:14px}.cd small{font-size:12px;padding:2px 4px}
+  .cd:hover{border-color:#1e8e3e;background:#f1faf4}.cli:hover{border-color:#1e8e3e}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+  .qadd{max-width:720px}
+  nav.abas{max-width:720px;margin:6px auto}
+  nav.abas a:hover{border-color:#1e8e3e}
+  dialog{width:min(560px,calc(100% - 48px))}
+  .instb{left:auto;right:24px;bottom:24px;max-width:420px}
+}
+@media(min-width:1300px){.wrap{max-width:1280px}.grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
+body.escuro .cd:hover{background:#1d3326}
