@@ -469,7 +469,7 @@ function renderPainel(p,avl){
        (ps.length>1?`<p>💡 O que mais pesa no total é ${esc(maior.nome)}: faltam ${brl(maior.falta)}.</p>`:'')+
        (f>.3?`<p>⚠️ Os parcelados levam ${pct(f)}% do seu salário. O ideal é ficar abaixo de 30%.</p>`:'');
      card('💳 Parcelados',h)}
-   else card('💳 Parcelados','<p>Nenhum parcelado ainda. Em Nova despesa, marque Financiamento, Consórcio, Empréstimo ou Cartão e coloque quantas parcelas faltam.</p>')}
+   else card('💳 Parcelados','<p>Nenhum parcelado ainda. Segure um título, toque em Inserir subtítulo e escolha Parcelado.</p>')}
   card('🔔 Contas para pagar',avl.length?`<div class="avisos">${avHtml(avl)}</div>`:'<p>Nenhuma conta vencendo nos próximos 5 dias.</p><p><small>Para ter aviso, segure um título, toque em Ajustes do título e coloque o dia do vencimento.</small></p>');
   // saldo previsto
   const g=gastoMes(p),s=salMes(p),jaS=p.rendas.reduce((b,r)=>b+ate(r)*(r.valor||0),0)+avMes(p).reduce((a,x)=>a+x.valor,0);
@@ -765,7 +765,7 @@ const TUT=[
  ['Subtítulo e o ×','No + você coloca mais subtítulos, tipo Condomínio. Marcou errado? Toque no × que a conta sai.','g7','<div class="tchips"><span class="on">Apartamento <b>×</b></span></div><div class="tsubs"><span>Condomínio</span><span class="tpl">+</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Marque como pago','Toque em Pagar quando pagar a conta. O título fica verde e sai do que falta pagar.','g4','<div class="tcard"><span class="tnm">Aluguel</span><span class="tpg">Pagar</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Editar e excluir','Embaixo de cada título tem o lápis para mudar o nome e a lixeira para excluir. A lixeira pede um segundo toque.','g5','<div class="tcard tcol"><span class="tnm">Aluguel</span><span class="tbts"><span>✏️ Editar</span><span class="tx">🗑️ Excluir</span></span></div><div class="tdedo" aria-hidden="true">👆</div>'],
- ['Parcelados no Painel','No + Nova despesa, responda Sim em É parcelado, escolha o tipo, as parcelas e o mês e ano em que começou. O término sai sozinho. No Painel, o card Parcelados mostra quanto falta, quando acaba e quanto pesa no salário.','g1','<div class="tsubs"><span>💳 Financiamento · faltam 12</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
+ ['Parcelados no Painel','Segure um título e toque em Inserir subtítulo. Escolha Parcelado, o nome, as parcelas e o mês e ano em que começou. O término sai sozinho. No Painel, o card Parcelados mostra quanto falta, quando acaba e quanto pesa no salário.','g1','<div class="tsubs"><span>💳 Financiamento · faltam 12</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Segure um título','Toque e segure em cima de um título para abrir as opções: inserir subtítulo, ajustes e excluir.','g1',TD_CARD],
  ['Arraste pra esquerda','Arraste um título ou subtítulo pra esquerda para mandar pro mês que vem ou apagar.','g2',TD_CARD],
  ['Navegue pelas abas','Em Despesas ficam suas contas, em Devedores quem te deve, em Salário o que você recebe e no Painel o resumo.','g6','<div class="tabs"><span>💸<i>Despesas</i></span><span>🤝<i>Devedores</i></span><span>💰<i>Salário</i></span><span>📈<i>Painel</i></span></div><div class="tdedo" aria-hidden="true">👆</div>']];
