@@ -552,3 +552,17 @@ body.escuro .icab,body.escuro .icp,body.escuro .icb{background:#1d221f;color:#e7
 body.escuro .dlq{background:#1d221f;color:#e7ece8}
 @media(prefers-reduced-motion:reduce){.dlq{animation:none}}
 .dlt[hidden]{display:none!important}
+
+/* sugestão de ícone */
+.icsug{position:fixed;z-index:95;transform:translate(-100%,-50%);display:inline-flex;align-items:center;gap:6px;padding:4px 8px 4px 6px;border-radius:999px;border:1px solid #b7d3ff;background:#eef4ff;font:inherit;font-size:20px;line-height:1;box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer;animation:dlqIn .15s ease-out}
+.icsug small{font-size:11px;font-weight:700;color:#1f5ad6;background:#fff;border:1px solid #b7d3ff;border-radius:6px;padding:2px 5px}
+.icsug[hidden]{display:none}body.escuro .icsug{background:#16264a;border-color:#5b8cff}body.escuro .icsug small{background:#0f1a33;color:#9cc0ff}
+/* abertura: título se monta letra por letra, resumos pulam */
+.tl h1 .lt{display:inline-block}
+.monta .tl h1 .lt{animation:abreLt .5s cubic-bezier(.3,1.5,.5,1) both;animation-delay:calc(120ms + var(--i)*35ms)}
+@keyframes abreLt{0%{opacity:0;transform:scaleX(0) rotateY(90deg) translateY(-8px)}70%{opacity:1;transform:scaleX(1.1) translateY(2px)}100%{opacity:1;transform:none}}
+.monta .tl .logo{animation:abreLogo .5s cubic-bezier(.3,1.6,.5,1) both}
+@keyframes abreLogo{0%{opacity:0;transform:scale(0) rotate(-20deg)}100%{opacity:1;transform:none}}
+.monta .kpis>div{animation-name:pulaK!important;animation-duration:.6s!important}
+@keyframes pulaK{0%{opacity:0;transform:translateY(30px) scale(.8)}45%{opacity:1;transform:translateY(-12px) scale(1.04)}70%{transform:translateY(4px) scale(.98)}85%{transform:translateY(-3px)}100%{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.monta .tl h1 .lt,.monta .tl .logo,.monta .kpis>div{animation:none!important}}

@@ -9,7 +9,9 @@ const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const dataBR=s=>{const[y,m,d]=s.split('-');return d?`${d}/${m}/${y}`:`${m}/${y}`};
 const mesNome=s=>{const[y,m]=s.split('-');return new Date(+y,+m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})};
 const num=s=>{s=String(s).trim().replace(/\s|R\$/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)||0};
-const novaCat=(n,subs)=>({id:uid(),nome:n,subs:(subs.length?subs:['']).map(x=>({id:uid(),nome:x,gastos:[]}))});
+const nzI=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const icAuto=t=>{const B=window.ICB;if(!B)return '';const w=nzI(t).split(/[^a-z0-9]+/).filter(x=>x.length>1);for(const x of w){const m=B.find(b=>b[0]===x);if(m)return m[1]}for(const x of w){if(x.length<3)continue;const m=B.find(b=>b[0].startsWith(x)||(b[0].length>3&&x.startsWith(b[0])));if(m)return m[1]}return ''};
+const novaCat=(n,subs)=>({id:uid(),nome:n,ic:icAuto(n),subs:(subs.length?subs:['']).map(x=>({id:uid(),nome:x,gastos:[]}))});
 const novoPerfil=(nome,cats)=>({id:uid(),nome,cats:cats||[],devs:[],recs:[],prevs:[],rendas:[]});
 
 let st;
@@ -395,7 +397,7 @@ $('fAv').addEventListener('submit',e=>{e.preventDefault();if(todos())return;cons
   P().recs.push({id:uid(),mes:mesAtual,valor:num(f.valor.value),desc:f.desc.value.trim(),tipo:f.tipo.value,data:dataLanc()});save();f.reset();render()});
 $('avs').addEventListener('click',e=>{const id=e.target.dataset.delav;if(!id)return;const[p]=acha('recs',id);if(p)p.recs=p.recs.filter(r=>r.id!==id);save();render()});
 /* abertura: toca uma vez por sessão */
-function monta(){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=document.body;b.classList.add('monta');setTimeout(()=>b.classList.remove('monta'),1700)}
+function monta(){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=document.body;{const h=document.querySelector('.tl h1');if(h&&!h.dataset.sp){h.dataset.sp=1;h.setAttribute('aria-label',h.textContent);h.innerHTML=[...h.textContent].map((c,i)=>`<span class="lt" aria-hidden="true" style="--i:${i}">${c===' '?'&nbsp;':c}</span>`).join('')}}b.classList.add('monta');if(window.contaKpis)setTimeout(contaKpis,0);setTimeout(()=>b.classList.remove('monta'),1700)}
 {const it=$('intro');let visto=false;try{visto=sessionStorage.getItem('mf-intro')==='1'}catch(e){}
   if(!visto){it.hidden=false;try{sessionStorage.setItem('mf-intro','1')}catch(e){}
     let t;const fim=()=>{clearTimeout(t);it.classList.add('sai');monta();setTimeout(()=>it.remove(),450)};
@@ -854,7 +856,7 @@ $('qOk').onclick=()=>{let n=$('qT').value.trim();if(!n&&qPar&&$('qTp').value!=='
     p.cats.push(k);save();render();qLimpa();$('qT').focus();toast('Título salvo com sucesso! Está em Parcelados, no Painel.',false,2500);return}
   if(todos()){toast('Escolha um perfil primeiro.',false);return}const p=P();if(!p)return;
   const dr=parseInt($('qD').value),sb=dLe($('qDs')).map(x=>Object.assign(x,{n:x.n.trim()})).filter(x=>x.n),v=num($('qV').value)||dsSoma(sb);
-  let k=p.cats.find(c=>!c.parc&&!c.cart&&c.nome.trim().toLowerCase()===n.toLowerCase());if(!k){k=novaCat(n,[]);p.cats.push(k)}
+  let k=p.cats.find(c=>!c.parc&&!c.cart&&c.nome.trim().toLowerCase()===n.toLowerCase());if(!k){k=novaCat(n,[]);p.cats.push(k)}if(!k.ic)k.ic=icAuto(n);
   if(v>0){if(!k.fixa)fxIni(k);k.fixa=v;if(dr)k.venc=Math.min(31,Math.max(1,dr));k.diaTipo=k.diaTipo||'vence'}
   if(qEd===k.id){setDl(k,sb)}else if(sb.length){const a=dvl(k);for(const x of sb){const o=a.find(y=>y.n.toLowerCase()===x.n.toLowerCase());if(o){if(x.v>0)o.v=x.v;if(x.p)o.p=x.p}else a.push(x)}setDl(k,a)}save();render();qLimpa();$('qT').focus();toast('Título salvo com sucesso!',false,2000)};
 /* perguntas do salário, toda vez que abre a aba */
@@ -907,6 +909,27 @@ $('nMulti').addEventListener('click',e=>{const c=e.target.closest('[data-nc]');i
 const nIn=e=>{const t=e.target;if(t.dataset.nd){const[o,i]=t.dataset.nd.split('|');const x=nq[o];x.ds=[...(x.ds&&x.ds.length?x.ds:[''])];x.ds[+i]=t.value;return}if(t.dataset.ndv){const[o,i]=t.dataset.ndv.split('|');const x=nq[o];x.dv=[...(x.dv||[])];x.dv[+i]=t.value;return}if(t.dataset.nk){const[o,k]=t.dataset.nk.split('|');nq[o][k]=t.value}};
 $('nMulti').addEventListener('input',nIn);$('nMulti').addEventListener('change',nIn);
 nDraw();
+
+/* sugestão de ícone enquanto digita título ou subtítulo: Enter ou toque aceita */
+{let pr=null,alvo=null,em='';const ALV='#qT,#fNew [name="nome"],#fAj [name="nm"],.dsub';
+ const ch=document.createElement('button');ch.type='button';ch.className='icsug';ch.hidden=true;document.body.appendChild(ch);
+ const carrega=()=>pr||(pr=new Promise(ok=>{if(window.ICB)return ok();const sc=document.createElement('script');sc.src='icones.js?v=1';sc.onload=()=>ok();sc.onerror=()=>{pr=null;ok()};document.head.appendChild(sc)}));
+ const temEm=v=>/^\p{Extended_Pictographic}/u.test(v.trim());
+ const pos=()=>{if(!alvo||ch.hidden)return;const b=alvo.getBoundingClientRect();ch.style.top=(b.top+b.height/2)+'px';ch.style.left=(b.right-6)+'px'};
+ const esconde=()=>{ch.hidden=true;alvo=null};
+ const mostra=el=>{const v=el.value;em=v.trim().length>=2&&!temEm(v)&&!(el.dataset.icok===v)?icAuto(v):'';if(!em){if(alvo===el)esconde();return}alvo=el;ch.innerHTML=`<span>${em}</span><small>Enter</small>`;ch.hidden=false;pos()};
+ const aceita=()=>{const el=alvo;if(!el||!em)return;if(el.classList.contains('dsub')){el.value=em+' '+el.value.trim();el.dispatchEvent(new Event('input',{bubbles:true}))}
+   else{el.dataset.icok=el.value;const f=el.closest('#fAj');if(f){const ic=f.elements.namedItem('ic');if(ic&&!ic.value.trim())ic.value=em}}
+   toast('Ícone '+em+' escolhido',false,1200);esconde()};
+ document.addEventListener('focusin',e=>{if(e.target.matches&&e.target.matches(ALV))carrega().then(()=>{if(document.activeElement===e.target)mostra(e.target)})});
+ document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches(ALV)){if(window.ICB)mostra(e.target);else carrega().then(()=>mostra(e.target))}});
+ document.addEventListener('focusout',e=>{if(e.target===alvo)setTimeout(()=>{if(document.activeElement!==alvo)esconde()},150)});
+ document.addEventListener('keydown',e=>{if(e.key==='Enter'&&alvo&&e.target===alvo&&!ch.hidden){e.preventDefault();e.stopPropagation();aceita()}},true);
+ ch.addEventListener('pointerdown',e=>e.preventDefault());ch.addEventListener('click',aceita);
+ addEventListener('scroll',pos,true);addEventListener('resize',pos)}
+/* abertura: valores de gastos, salário e sobra contam de 0 até o valor */
+window.contaKpis=()=>{['kG','kS','kD'].forEach((id,j)=>{const el=$(id);if(!el)return;const fim=el.textContent,alvoN=num(fim);if(!(Math.abs(alvoN)>0))return;let ult=brl(0);el.textContent=ult;const t0=performance.now()+250+j*90,D=800;
+  const f=t=>{if(el.textContent!==ult)return;const k=Math.min(1,Math.max(0,(t-t0)/D)),e=1-Math.pow(1-k,3);ult=k>=1?fim:brl(alvoN*e);el.textContent=ult;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})};
 rota();render();
 /* seletor de ícones: todos os emojis do sistema, carregados só quando abre */
 {const TOP=['🏠','🏢','🚗','⛽','💡','💧','🔥','📶','📱','🛒','🍔','🍕','☕','💊','🏥','🎓','📚','👕','💇','🐶','🐱','🎮','🎬','✈️','🚌','🏋️','⚽','🎁','💳','💰','💵','🏦','📈','🧾','🔧','🧹','👶','❤️','⛪','🎉'];
