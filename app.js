@@ -246,9 +246,10 @@ function acaoSw(b){const sw=b.closest('.sw'),c=P().cats.find(x=>x.id===b.closest
 let confTf={};
 $('cats').addEventListener('click',e=>{
   const da=e.target.closest('[data-dadd]');if(da){if(todos())return;const c=P().cats.find(x=>x.id===da.dataset.dadd);if(!c)return;const w=da.closest('.cnw');if(w.querySelector('.dnew'))return;
-    const bx=document.createElement('span');bx.className='dnewb';bx.innerHTML='<input class="dnew" maxlength="40" placeholder="Subtítulo, ex.: Condomínio"><input class="dnew dnv" type="text" inputmode="numeric" data-brl="1" autocomplete="off" placeholder="R$ 0,00">';w.append(bx);const i=bx.firstChild,iv=bx.lastChild;i.focus();let ok=false;
+    const bx=document.createElement('span');bx.className='dnewb';bx.innerHTML='<input class="dnew" maxlength="40" placeholder="Subtítulo, ex.: Condomínio"><input class="dnew dnv" type="text" inputmode="numeric" data-brl="1" autocomplete="off" placeholder="R$ 0,00"><button type="button" class="dparc">💳 É parcelado</button>';w.append(bx);const i=bx.querySelector('.dnew'),iv=bx.querySelector('.dnv'),bp=bx.querySelector('.dparc');i.focus();let ok=false;
+    bp.addEventListener('pointerdown',()=>{bx.dataset.par='1'});bp.addEventListener('click',()=>{const nm=i.value.trim();ok=true;render();qAbreParc(nm,c.nome)});
     const fim=salva=>{if(ok)return;ok=true;const v=i.value.trim();if(salva&&v){setDl(c,[...dvl(c),{n:v,v:num(iv.value)}]);save()}render()};
-    bx.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();fim(true)}else if(ev.key==='Escape')fim(false)});bx.addEventListener('focusout',ev=>{if(!bx.contains(ev.relatedTarget))fim(true)});return}
+    bx.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();fim(true)}else if(ev.key==='Escape')fim(false)});bx.addEventListener('focusout',ev=>{if(bx.dataset.par||bx.contains(ev.relatedTarget))return;fim(true)});return}
   const dk=e.target.closest('[data-dspg]');if(dk){if(todos())return;const c=P().cats.find(x=>x.id===dk.closest('.card').dataset.c);if(!c)return;const nm=dvl(c)[+dk.dataset.dspg]?.n;if(nm==null)return;c.dpg=c.dpg||{};const l=c.dpg[mesAtual]=c.dpg[mesAtual]||[];const j=l.indexOf(nm);if(j<0)l.push(nm);else l.splice(j,1);if(!l.length)delete c.dpg[mesAtual];save();render();return}
   const dop=e.target.closest('[data-dsop]');if(dop){const rw=dop.closest('.dsr');const ab=!rw.classList.contains('open');rw.closest('.dsw').querySelectorAll('.dsr.open').forEach(x=>x.classList.remove('open'));rw.classList.toggle('open',ab);return}
   const dx=e.target.closest('[data-dsdel]');if(dx){if(todos())return;const c=P().cats.find(x=>x.id===dx.closest('.card').dataset.c);if(!c)return;const a=dvl(c);const rm=a.splice(+dx.dataset.dsdel,1)[0];if(rm&&c.dpg)for(const m in c.dpg){c.dpg[m]=c.dpg[m].filter(x=>x!==rm.n);if(!c.dpg[m].length)delete c.dpg[m]}setDl(c,a);save();render();toast('Subtítulo excluído.',false);return}
@@ -289,8 +290,9 @@ $('mDel').onclick=e=>{
 $('fSub').addEventListener('submit',e=>{e.preventDefault();const n=e.target.nome.value.trim();if(!n)return;
   const c=P().cats.find(x=>x.id===menuCat);
   /* título sem subitens: o item sem nome vira o primeiro subitem com o nome do título */
-  setDl(c,[...dvl(c),{n,v:num(e.target.elements.sval.value||'')}]);save();render();$('dSub').close()});
+  setDl(c,[...dvl(c),{n,v:num(e.target.elements.sval.value||'')}]);save();render();$('dSub').close();toast('Subtítulo salvo com sucesso!',false,2000)});
 $('xSub').onclick=()=>$('dSub').close();
+$('sParc').onclick=()=>{const nm=$('fSub').nome.value.trim(),pai=(P().cats.find(x=>x.id===menuCat)||{}).nome;$('dSub').close();qAbreParc(nm,pai)};
 
 // Novo título
 const FN=new Proxy({},{get:(_,k)=>$('fNew').querySelector(`[name="${k}"]`)});
@@ -305,13 +307,13 @@ $('fNew').addEventListener('submit',e=>{e.preventDefault();const f=FN,n=f.nome.v
     if(pn>0&&v>0){const k=novaCat(o,[]);k.parc={n:pn,valor:v,dia,inicio:mesHoje,pg:{}};if(ds.length)setDl(k,ds);p.cats.push(k);continue}
     let k=p.cats.find(c=>!c.parc&&!c.cart&&c.nome.trim().toLowerCase()===o.toLowerCase());if(!k){k=novaCat(o,[]);p.cats.push(k)}
     if(v>0){if(!k.fixa)fxIni(k);k.fixa=v;k.venc=parseInt(x.dia)?dia:k.venc;k.diaTipo=x.tipo||'vence'}if(ds.length)setDl(k,[...dvl(k),...ds])}
-  nq={};if(!n){save();render();$('dNew').close();toast(qs.length===1?'Despesa criada.':qs.length+' despesas criadas.',false);return}const t=tipoNew(),dd=v=>Math.min(31,Math.max(1,parseInt(v)||1));
+  nq={};if(!n){save();render();$('dNew').close();toast(qs.length===1?'Título salvo com sucesso!':qs.length+' títulos salvos com sucesso!',false,2000);return}const t=tipoNew(),dd=v=>Math.min(31,Math.max(1,parseInt(v)||1));
   if(t==='parc'){const ini=myG('nIni')||mesHoje,fim=myG('nFim');let qn=parseInt(f.pn.value);if(!(qn>0)&&fim&&difM(ini,fim)>=0)qn=difM(ini,fim)+1;const qv=num(f.pv.value);if(!(qn>0)||!(qv>0))return;
     const c=novaCat(n,[]);c.parc={n:qn,valor:qv,dia:dd(f.pd.value),inicio:ini,pg:{}};p.cats.push(c)}
   else if(t==='cart'){const c=novaCat(n,['Fatura']);c.cart={fecha:dd(f.cf.value),vence:dd(f.cv.value)};p.cats.push(c)}
   else p.cats.push(novaCat(n,[]));
   setDl(p.cats[p.cats.length-1],dLe($('newDs')).map(x=>t==='parc'?{n:x.n,v:0}:x));$('newDs').innerHTML='';
-  save();render();$('dNew').close()});
+  save();render();$('dNew').close();toast('Título salvo com sucesso!',false,2000)});
 /* títulos prontos para escolher ao criar */
 const SUGS=[['Casa',['Aluguel','Apartamento','Água','Luz','Gás','Internet']],['Transporte',['Gasolina','Financiamento','Consórcio']],
  ['Contas e cartões',['Cartão','Plano de celular','Assinatura/streaming']],['Cuidados pessoais',['Dentista','Corte de cabelo','Academia']],
@@ -398,7 +400,7 @@ const zap=d=>{const t=(d.tel||'').replace(/\D/g,''),n=t?(t.length<=11?'55'+t:t):
 
 /* desfazer e aviso na parte de baixo */
 let toastT;
-function toast(msg,undo){$('toastT').textContent=msg;$('toastU').hidden=!undo;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,5000)}
+function toast(msg,undo,ms){$('toastT').textContent=msg;$('toastU').hidden=!undo;$('toast').hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>$('toast').hidden=true,ms||5000)}
 function desfazer(){if(!pilha.length){toast('Nada para desfazer',false);return}
   ultimo=pilha.pop();st=JSON.parse(ultimo);try{localStorage.setItem(KEY,ultimo)}catch(e){}render();toast('Desfeito',false)}
 $('toastU').onclick=()=>{$('toast').hidden=true;desfazer()};
@@ -545,7 +547,7 @@ $('fAj').addEventListener('submit',e=>{e.preventDefault();const f=e.target,c=P0(
   const fx=num(fv(f,'fixv').value);if(fv(f,'fixa').checked&&fx>0){if(!c.fixa)fxIni(c);c.fixa=fx}else{delete c.fixa;delete c.fixaDe}
   c.orc=num(fv(f,'orc').value)||0;c.nota=fv(f,'nota').value.trim();
   c.comp=c.comp||{};if(ajComp)c.comp[mesAtual]=ajComp;else delete c.comp[mesAtual];
-  save();render();$('dAj').close()});
+  save();render();$('dAj').close();toast('Título salvo com sucesso!',false,2000)});
 $('xAj').onclick=()=>$('dAj').close();$('xImg').onclick=()=>$('dImg').close();
 $('mAj').onclick=()=>{$('dMenu').close();abrirAj(menuCat)};
 
@@ -786,17 +788,18 @@ let qPar=false;const qSetP=v=>{qPar=v;$('qParc').hidden=!v;$('qDs').classList.to
 document.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>{qSetP(b.dataset.qp==='1');if(qPar)$('qTp').focus()});
 const qLimpa=()=>{['qT','qV','qD','qN'].forEach(i=>$(i).value='');myS('qIni','');myS('qFim','');$('qPInfo').textContent='';dEd($('qDs'),['']);qSetP(false)};$('qDa').onclick=()=>dLin($('qDs')).focus();
 $('qBtn').onclick=()=>{qLimpa();$('qForm').hidden=false;$('qBtn').hidden=true;$('qT').focus()};
+const qAbreParc=(nm,pai)=>{qLimpa();$('qForm').hidden=false;$('qBtn').hidden=true;qSetP(true);$('qT').value=nm||'';const tp=[...$('qTp').options].map(o=>o.value).find(t=>(pai||'').toLowerCase().includes(t.toLowerCase()));if(tp)$('qTp').value=tp;$('qForm').scrollIntoView({block:'start',behavior:'smooth'});(nm?$('qN'):$('qT')).focus();toast('Agora coloque as parcelas desse parcelado.',false,2500)};
 $('qX').onclick=()=>{$('qForm').hidden=true;$('qBtn').hidden=false;qLimpa()};
 $('qOk').onclick=()=>{let n=$('qT').value.trim();if(!n&&qPar&&$('qTp').value!=='Outro')n=$('qTp').value;if(!n){toast('Escreva o título.',false);$('qT').focus();return}
   if(qPar){if(todos()){toast('Escolha um perfil primeiro.',false);return}const p=P();if(!p)return;const ini=myG('qIni')||mesHoje,fim=myG('qFim');let qn=parseInt($('qN').value);if(!(qn>0)&&fim&&difM(ini,fim)>=0)qn=difM(ini,fim)+1;const qv=num($('qV').value),dr=parseInt($('qD').value);
     if(!(qn>0)){toast('Coloque o total de parcelas ou o mês e ano em que termina.',false);$('qN').focus();return}if(!(qv>0)){toast('Coloque o valor da parcela.',false);$('qV').focus();return}
     const k=novaCat(n,[]);k.parc={n:qn,valor:qv,dia:dr?Math.min(31,Math.max(1,dr)):1,inicio:ini,pg:{},tipo:$('qTp').value};const sb=dLe($('qDs')).map(x=>({n:x.n.trim(),v:0})).filter(x=>x.n);if(sb.length)setDl(k,sb);
-    p.cats.push(k);save();render();qLimpa();$('qT').focus();toast('Parcelado adicionado. Veja no Painel.',false);return}
+    p.cats.push(k);save();render();qLimpa();$('qT').focus();toast('Título salvo com sucesso! Está em Parcelados, no Painel.',false,2500);return}
   if(todos()){toast('Escolha um perfil primeiro.',false);return}const p=P();if(!p)return;
   const dr=parseInt($('qD').value),sb=dLe($('qDs')).map(x=>({n:x.n.trim(),v:x.v})).filter(x=>x.n),v=num($('qV').value)||dsSoma(sb);
   let k=p.cats.find(c=>!c.parc&&!c.cart&&c.nome.trim().toLowerCase()===n.toLowerCase());if(!k){k=novaCat(n,[]);p.cats.push(k)}
   if(v>0){if(!k.fixa)fxIni(k);k.fixa=v;if(dr)k.venc=Math.min(31,Math.max(1,dr));k.diaTipo=k.diaTipo||'vence'}
-  if(sb.length)setDl(k,[...dvl(k),...sb]);save();render();qLimpa();$('qT').focus();toast('Despesa adicionada.',false)};
+  if(sb.length)setDl(k,[...dvl(k),...sb]);save();render();qLimpa();$('qT').focus();toast('Título salvo com sucesso!',false,2000)};
 /* perguntas do salário, toda vez que abre a aba */
 const SX=['Comissão','Hora extra','Vendas','Bico'];let sq=null;
 const PS=()=>P()||P0();const achaR=n=>PS().rendas.find(z=>(z.nome||'').trim().toLowerCase()===n.toLowerCase());

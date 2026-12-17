@@ -436,3 +436,7 @@ body.escuro #nMulti .obin{border-color:#3a423d}body.escuro #nMulti .obin input,b
 #tut .tchips{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;padding-top:6px}#tut .tchips span{padding:6px 12px;border:1px solid #ccc;border-radius:999px;font-size:14px;background:#fff;color:#222}#tut .tchips span.on{background:#222;color:#fff;border-color:#222}#tut .tchips b{margin-left:4px}
 #tut .tsubs{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:8px;font-size:13px;color:#777}#tut .tsubs .tpl{display:inline-grid;place-items:center;width:24px;height:24px;border:1px solid #ccc;border-radius:50%;color:#222;background:#fff;animation:tPulso 1.8s ease-in-out infinite}
 #tut.g7 .tchips span:nth-child(3){animation:tPulso 1.8s ease-in-out infinite}#tut.g7 .tdedo{top:48px;left:auto;right:30%}
+
+.dparc{margin-top:6px;font:inherit;font-size:14px;padding:6px 10px;border:1px solid #c7c7c7;border-radius:8px;background:#fff;color:#1a1a1a;white-space:nowrap}
+body.escuro .dparc{background:#1f2420;color:#eee;border-color:#3a423c}
+.sparc{width:100%;text-align:left;padding:10px 12px;border-radius:10px;border:1px dashed #9cc3a9;background:#f3faf5;color:#1a3a26;font:inherit;font-size:14px;font-weight:600}body.escuro .sparc{background:#1c2620;color:#cfe8d6;border-color:#3a5a46}

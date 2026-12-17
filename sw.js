@@ -1,4 +1,4 @@
-const C='minhas-financas-v4';
+const C='minhas-financas-v5';
 /* Só guarda arquivos públicos: os da própria página, o Firebase da gstatic e as fontes.
    Pedidos ao Firestore e ao login do Google nunca passam pelo cache (são dados da pessoa). */
 const PROPRIOS=['./','index.html','style.css','app.js','nuvem.js','firebase-config.js','manifest.webmanifest','icon.svg'];
