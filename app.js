@@ -697,7 +697,7 @@ function ofereceInst(){if(cfg.instOf||ehApp())return;cfg.instOf=true;saveCfg();c
 $('instBOk').onclick=async()=>{$('instB').hidden=true;if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$('cIns').hidden=true};
 $('instBNao').onclick=()=>{$('instB').hidden=true};
 addEventListener('appinstalled',()=>{$('instB').hidden=true;instEv=null;$('cIns').hidden=true;toast('Pronto! O Minhas finanças está na tela do celular.')});
-try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
+try{if('serviceWorker' in navigator&&location.protocol==='https:'){const tinha=!!navigator.serviceWorker.controller;let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha&&!rec){rec=true;location.reload()}});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}}catch(e){}
 
 /* tela de senha */
 let erros=0,espera=0;
