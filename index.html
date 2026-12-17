@@ -372,6 +372,15 @@ body.escuro .card .tfb{background:#1f2622;color:#e7ece8;border-color:#3a4a40}
 
 .xfecha{width:40px;height:40px;min-height:40px;border-radius:50%;border:1px solid #d6e9dc;background:#fff;font-size:18px;line-height:1;display:grid;place-items:center;padding:0;color:#3c4a41;flex:none}
 body.escuro .xfecha{background:#1f2622;color:#e7ece8;border-color:#3a4a40}
+
+nav.abas{display:grid!important;grid-template-columns:repeat(4,1fr);gap:8px!important;background:transparent!important;padding:0!important;border-radius:0!important;margin:4px 0}
+nav.abas a{display:flex!important;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:64px!important;padding:6px 4px!important;border-radius:16px!important;border:1.5px solid #e0ebe3!important;background:#fff!important;color:#355e43!important;font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.05)!important;transition:background .2s,color .2s,transform .1s}
+nav.abas a:active{transform:scale(.97)}
+nav.abas .ni{font-size:22px;line-height:1}
+nav.abas .nt{font-size:13px;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+nav.abas a[aria-current]{background:#1e8e3e!important;border-color:#1e8e3e!important;color:#fff!important;box-shadow:0 4px 12px rgba(30,142,62,.3)!important}
+body.escuro nav.abas a{background:#1f2622!important;border-color:#33433a!important;color:#cfe8d6!important}
+body.escuro nav.abas a[aria-current]{background:#1e8e3e!important;color:#fff!important}
 </style>
 </head>
 <body>
@@ -410,11 +419,11 @@ body.escuro .xfecha{background:#1f2622;color:#e7ece8;border-color:#3a4a40}
     <div class="kpis"><div><span>Gastos</span><b id="kG"></b></div><div><span>Salário</span><b id="kS"></b></div><div id="kDb"><span>Sobra</span><b id="kD"></b></div></div>
   </header>
   <div class="progbar">
-    <nav aria-label="Seções">
-      <a href="#despesas" data-s="despesas">💸 Despesas</a>
-      <a href="#devedores" data-s="devedores">🤝 Devedores</a>
-      <a href="#salario" data-s="salario">💰 Salário</a>
-      <a href="#painel" data-s="painel">📈 Painel</a>
+    <nav class="abas" aria-label="Seções">
+      <a href="#despesas" data-s="despesas"><span class="ni" aria-hidden="true">💸</span><span class="nt">Despesas</span></a>
+      <a href="#devedores" data-s="devedores"><span class="ni" aria-hidden="true">🤝</span><span class="nt">Devedores</span></a>
+      <a href="#salario" data-s="salario"><span class="ni" aria-hidden="true">💰</span><span class="nt">Salário</span></a>
+      <a href="#painel" data-s="painel"><span class="ni" aria-hidden="true">📈</span><span class="nt">Painel</span></a>
     </nav>
   </div>
   <div class="perfis" id="perfis" role="group" aria-label="Perfis"></div>
