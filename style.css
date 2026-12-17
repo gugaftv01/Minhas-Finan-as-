@@ -489,11 +489,35 @@ body.escuro .ajnmb{background:#1d2226;border-color:#333b40;color:#e6ece8}body.es
   .cal{gap:6px}.cd{min-height:96px;padding:6px 5px}.cd .cn{font-size:14px}.cd small{font-size:12px;padding:2px 4px}
   .cd:hover{border-color:#1e8e3e;background:#f1faf4}.cli:hover{border-color:#1e8e3e}
   .grid{grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
-  .qadd{max-width:720px}
-  nav.abas{max-width:720px;margin:6px auto}
   nav.abas a:hover{border-color:#1e8e3e}
   dialog{width:min(560px,calc(100% - 48px))}
   .instb{left:auto;right:24px;bottom:24px;max-width:420px}
 }
 @media(min-width:1300px){.wrap{max-width:1280px}.grid{grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}}
 body.escuro .cd:hover{background:#1d3326}
+
+/* Setinha dos subtítulos */
+.dlt{flex-basis:100%;display:flex;align-items:center;gap:8px;width:100%;padding:9px 10px;border:1px solid #d6e9dc;border-radius:10px;background:#f6fbf7;font:inherit;text-align:left;cursor:pointer;grid-column:1/-1}
+.dlt .dltn{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.dlt .dltv{color:#137333;font-weight:600}
+.dlt .sta,.dsab{display:inline-block;transition:transform .15s;color:#1e8e3e}.dlt[aria-expanded="true"] .sta,.dsab[aria-expanded="true"]{transform:rotate(90deg)}
+.dlin>.dlb{display:contents}.dlin>.dlb[hidden]{display:none}
+.dsab{border:0;background:transparent;font-size:16px;padding:4px 6px;cursor:pointer;min-width:30px;min-height:30px}
+.dsed{display:grid;gap:8px;padding:8px;margin:2px 0 6px;border:1px dashed #b7dcc3;border-radius:10px}.dsea{display:flex;gap:8px;justify-content:space-between}
+body.escuro .dlt{background:#1d2226;border-color:#333b40;color:#e6ece8}body.escuro .dlt .dltv{color:#8ee0a6}body.escuro .dsed{border-color:#3a4a40}
+
+/* Computador: tudo maior (celular igual) */
+@media(min-width:900px){
+  body{font-size:17px}
+  .topo{padding:22px 26px 20px}.topo h1{font-size:28px}.kpis b{font-size:22px}.kpis div{padding:12px 14px}
+  nav.abas{gap:12px!important}nav.abas a{min-height:84px!important;border-radius:18px!important}nav.abas .ni{font-size:28px}nav.abas .nt{font-size:16px}
+  .qbtn{width:100%;min-height:64px;font-size:20px;border-radius:16px}
+  .qform{padding:22px;gap:14px}.qform label{font-size:15px}
+  input,select,textarea,button{font-size:16px}input,select{min-height:46px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(340px,1fr));gap:18px}
+  .card .tt{font-size:23px;padding:16px 12px}.card .ct{font-size:19px;padding:12px 14px}
+  .dsr{font-size:16px;padding:8px 4px}.dsv{font-size:16px}
+  .pc{padding:20px;border-radius:18px}.pc h3{font-size:19px}.pc .lin{font-size:16px;padding:8px 0}
+  .ctot b{font-size:19px}.cli{padding:12px 14px}
+  dialog{width:min(680px,calc(100% - 48px));padding:28px 28px 22px}dialog h2{font-size:22px}
+  .dlin .dval{width:150px;flex:0 0 150px}.dlt{padding:12px 14px}
+}
