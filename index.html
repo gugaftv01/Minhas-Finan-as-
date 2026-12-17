@@ -363,6 +363,12 @@ body.escuro .card.pago{background:#173a24;border-color:#34a853}
 @keyframes tArr{0%,10%{transform:none}55%,75%{transform:translateX(-190px)}100%{transform:none}}
 @media (prefers-reduced-motion:reduce){#tut .tdedo,#tut .tcard{animation:none!important}#tut.g2 .tcard{transform:translateX(-190px)}}
 #tut .tok{min-height:48px;border-radius:12px;background:#1e8e3e;color:#fff;border:0;font-size:16px;font-weight:600}
+
+.card .tf{display:flex;justify-content:flex-end;gap:6px;padding:6px 10px 10px;border-top:1px solid rgba(0,0,0,.06)}
+.card .tfb{min-height:32px;padding:0 10px;border-radius:999px;border:1px solid #d6e9dc;background:#fff;font-size:12px;color:#3c4a41;white-space:nowrap}
+.card .tfb.del{color:#b3261e;border-color:#f1c9c5}
+.card .tfb.del.conf{background:#d93025;color:#fff;border-color:#d93025}
+body.escuro .card .tfb{background:#1f2622;color:#e7ece8;border-color:#3a4a40}
 </style>
 </head>
 <body>
@@ -558,8 +564,7 @@ body.escuro .card.pago{background:#173a24;border-color:#34a853}
     <div><h3>Aparência</h3><label class="ckb"><input type="checkbox" id="cEsc"> Modo escuro</label></div>
     <div id="cNuvem"><h3>Conta Google</h3><p id="nvTxt">Entre com o Google para guardar seus dados na nuvem e abrir em qualquer aparelho.</p>
       <div class="row2"><button type="button" class="pri" id="nvEntrar">Entrar com Google</button><button type="button" id="nvSair" hidden>Sair</button></div></div>
-    <div><h3>Primeiro acesso</h3><p>As perguntas que aparecem para quem abre a página pela primeira vez.</p>
-      <div class="row2"><button type="button" id="cRefaz">Refazer as perguntas</button><button type="button" id="cTeste">Ver como novo usuário (teste)</button></div></div>
+    <div><button type="button" id="cRefaz">Refazer as perguntas</button><button type="button" id="cTeste" hidden>Teste</button></div>
     <div><h3>Backup</h3><p>Salva tudo num arquivo, para guardar ou passar para outro aparelho.</p>
       <div class="row2"><button type="button" id="cBk">💾 Baixar backup</button><label class="btn" style="display:inline-flex;align-items:center">📂 Restaurar backup<input type="file" id="cRs" accept="application/json,.json" hidden></label></div>
       <div id="cRsOk" class="row2" hidden style="margin-top:8px"><span id="cRsTxt"></span><button type="button" class="pri" id="cRsSim">Trocar meus dados</button><button type="button" id="cRsNao">Cancelar</button></div></div>
@@ -882,7 +887,12 @@ function acaoSw(b){const sw=b.closest('.sw'),c=P().cats.find(x=>x.id===b.closest
   else{c.subs=c.subs.filter(x=>x.id!==sw.dataset.s);if(!c.subs.length)c.subs.push({id:uid(),nome:'',gastos:[]})}
   save();render()}
 
+let confTf={};
 $('cats').addEventListener('click',e=>{
+  const te=e.target.closest('[data-tfed]');if(te){const ed=te.closest('.card').querySelector('[data-e="cn"]');if(ed)editar(ed);return}
+  const td=e.target.closest('[data-tfdel]');if(td){const id=td.dataset.tfdel;
+    if(!confTf[id]||Date.now()-confTf[id]>3000){confTf[id]=Date.now();td.textContent='Toque de novo para excluir';td.classList.add('conf');setTimeout(()=>{if(td.isConnected){td.textContent='🗑️ Excluir';td.classList.remove('conf')}},3000);return}
+    const p=P();p.cats=p.cats.filter(c=>c.id!==id);save();render();toast('Título excluído.',false);return}
   if(lpFeito){lpFeito=false;e.preventDefault();return}
   const act=e.target.closest('[data-act]');if(act){acaoSw(act);return}
   if(swClique){swClique=false;return}
@@ -1045,11 +1055,14 @@ let simSt={};
 const contaMes=c=>{const v=tCat(c);return{v,pg:v>0&&pagaC(c,mesAtual)}};
 const atrasada=c=>{const d=venceDia(c);if(!d||c.cart)return false;const{v,pg}=contaMes(c);if(!(v>0)||pg)return false;if(mesAtual<mesHoje)return true;return mesAtual===mesHoje&&d<new Date().getDate()};
 function ordemV(cs){const k=c=>{const{v,pg}=contaMes(c),d=venceDia(c);return pg?3e3+(d||99):(d?(atrasada(c)?0:1e3)+d:2e3)};return cs.map((c,i)=>[c,i]).sort((a,b)=>k(a[0])-k(b[0])||a[1]-b[1]).map(x=>x[0])}
-function renderGrade(p){const el=$('grade');if(!el)return;if(todos()){el.innerHTML='';return}
+function renderGrade(p){const el=$('grade')||document.createElement('div');if(todos()){el.innerHTML='';return}
   let t=0,pg=0,na=0,qa=0;for(const c of p.cats){const x=contaMes(c);t+=x.v;if(x.pg)pg+=x.v;if(atrasada(c)){na++;qa+=x.v}}
   el.innerHTML=`<table class="xl"><thead><tr><th></th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><th>1</th><td>Total do mês</td><td>Pago</td><td>Falta pagar</td></tr><tr><th>2</th><td>${brl(t)}</td><td class="ok">${brl(pg)}</td><td class="fp">${brl(t-pg)}</td></tr>${na?`<tr><th>3</th><td class="atr" colspan="2">Atrasadas (${na})</td><td class="atr">${brl(qa)}</td></tr>`:''}</tbody></table>`;
   for(const cd of document.querySelectorAll('#cats .card[data-c]')){const c=p.cats.find(x=>x.id===cd.dataset.c);if(c&&atrasada(c)){cd.classList.add('atr');const ct=cd.querySelector('.swc.ct')||cd.querySelector('.ct');if(ct&&!ct.querySelector('.tagatr'))ct.insertAdjacentHTML('beforeend','<span class="tagatr">Atrasada</span>')}}}
-function renderExtra(){const p=P0();if(!p)return;renderGrade(P0());
+function ferramentas(){if(todos())return;for(const cd of document.querySelectorAll('#cats .card[data-c]')){if(cd.querySelector('.tf'))continue;
+  const n=esc((P().cats.find(x=>x.id===cd.dataset.c)||{}).nome||'');
+  cd.insertAdjacentHTML('beforeend',`<div class="tf"><button type="button" class="tfb" data-tfed="${cd.dataset.c}" aria-label="Editar ${n}">✏️ Editar</button><button type="button" class="tfb del" data-tfdel="${cd.dataset.c}" aria-label="Excluir ${n}">🗑️ Excluir</button></div>`)}}
+function renderExtra(){const p=P0();if(!p)return;renderGrade(P0());ferramentas();
   document.body.classList.toggle('escuro',!!cfg.escuro);
   const avl=avisos();$('avisos').innerHTML=mesAtual===mesHoje?avHtml(avl):'';
   const tp=new Map();for(const x of avMes(p)){const k=x.tipo||'Outro';tp.set(k,(tp.get(k)||0)+x.valor)}
