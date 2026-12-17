@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'; script-src 'self' 'unsafe-inline' https://www.gstatic.com https://apis.google.com">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Minhas finanças</title>
 <meta name="claude:search" content="Protótipo de controle de finanças pessoais em página branca no estilo de planilha, com um perfil por pessoa e uma visão Todos que soma os perfis. A pessoa toca num nome ou valor para digitar direto, segura um título para adicionar subtítulo ou excluir, vê o total geral, o salário e a diferença do mês, acompanha quem lhe deve dinheiro e cadastra as rendas de cada um (salário, comissão, bico) com o jeito de receber: dia fixo, duas vezes no mês, toda semana ou sem data certa.">
@@ -1351,7 +1351,7 @@ let dlNs;try{window.claude?.use?.('downloads').then(n=>dlNs=n).catch(()=>{})}cat
 async function baixar(nome,txt,tipo,ok){
   if(dlNs){try{await dlNs.save({filename:nome,data:txt});toast(ok,false)}catch(e){toast(e&&e.code==='declined'?'Download cancelado':'Não deu para baixar aqui. Abra a página no navegador.',false)}return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([txt],{type:tipo}));a.download=nome;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);toast(ok,false)}
-function csv(){const p=P0(),q=v=>`"${String(v??'').replace(/"/g,'""')}"`,n=v=>(+v||0).toFixed(2).replace('.',',');
+function csv(){const p=P0(),q=v=>{let t=String(v??'');if(/^[=+@\t\r]|^-[^\d]/.test(t))t="'"+t;return `"${t.replace(/"/g,'""')}"`},n=v=>(+v||0).toFixed(2).replace('.',',');
   const L=[['Tipo','Título','Subtítulo','Valor (R$)','Vencimento','Situação']];
   for(const c of p.cats){if(c.parc){const v=parcMes(c);if(v)L.push(['Despesa',c.nome,`Parcela ${parcIdx(c)} de ${c.parc.n}`,n(v),c.parc.dia,parcPaga(c,mesAtual)?'Paga':'A pagar'])}
     else for(const sb of c.subs){const v=tSubC(c,sb);if(v)L.push(['Despesa',c.nome,sb.nome,n(v),venceDia(c)||'',venceDia(c)?(pagaC(c,mesAtual)?'Paga':'A pagar'):''])}}
@@ -1523,7 +1523,7 @@ function abrirTut(){const p=P0();if(!p||p.tutVisto)return;let i=0;const el=$('tu
   $('tutOk').onclick=()=>{if(i<TUT.length-1){i++;mostra();return}el.hidden=true;p.tutVisto=true;save()};
   mostra();el.hidden=false;$('tutOk').focus()}
 window.mfOnbAuto=()=>{if(!cfg.onb&&vazioP(P0()))setTimeout(()=>abrirOnb('novo'),$('intro')?2900:200)};
-window.mfLimpar=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem('minhas-financas-cfg');localStorage.removeItem('minhas-financas-perfis-guardados')}catch(e){}};
+window.mfLimpar=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem('minhas-financas-cfg');localStorage.removeItem('minhas-financas-perfis-guardados');localStorage.removeItem('mf-dono')}catch(e){}};
 
 $('newX').onclick=()=>{$('fNew').reset();$('dNew').close()};
 $('ajX').onclick=()=>$('dAj').close();
@@ -1624,6 +1624,10 @@ else{
   A.onAuthStateChanged(auth,async u=>{pronto=false;ref=null;$('nvSair').hidden=!u;
     if(!u){$('gate').hidden=false;$('gateEntrar').disabled=false;gmsg('');return}
     if(quem&&quem!==u.uid){window.mfLimpar();location.reload();return}quem=u.uid;
+    /* aparelho com dados de outra conta: limpa antes, para não mandar os dados de uma pessoa para a conta de outra */
+    let dono=null;try{dono=localStorage.getItem('mf-dono')}catch(e){}
+    if(dono&&dono!==u.uid){window.mfLimpar();try{localStorage.setItem('mf-dono',u.uid)}catch(e){}location.reload();return}
+    try{localStorage.setItem('mf-dono',u.uid)}catch(e){}
     $('gateEntrar').disabled=true;gmsg('Abrindo suas contas...');
     ref=F.doc(db,'usuarios',u.uid);
     try{const d=await F.getDoc(ref);
