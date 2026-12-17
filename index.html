@@ -338,6 +338,8 @@ body.escuro table.xl{background:#1b231e}body.escuro table.xl th,body.escuro tabl
 .card.pago{background:#e6f4ea;border-color:#34a853;box-shadow:0 0 0 1.5px #34a853 inset,0 3px 10px rgba(0,0,0,.07)}
 .card.pago .corpo .v{color:#0b5d22}
 body.escuro .card.pago{background:#173a24;border-color:#34a853}
+
+#dOnb .obq button{white-space:normal!important;overflow-wrap:anywhere;word-break:normal;height:auto!important;line-height:1.25;min-width:0;display:flex;align-items:center}
 </style>
 </head>
 <body>
@@ -1253,9 +1255,9 @@ function obResumo(){const c=obCalc(),renda=comMes(mesHoje,()=>c.rendas.reduce((a
   return{renda,contas:cont,n:c.contas.length+c.parcs.filter(ativa).length,poup:c.poup,vr:c.rendas.some(r=>r.freq==='variavel'),carts:c.carts.length,devs:c.devs.reduce((a,d)=>a+num(d.valor),0)}}
 function obFreq(){for(const b of $('onbC').querySelectorAll('[data-fq]')){const f=b.querySelector('select[data-p$=".freq"]').value;for(const l of b.querySelectorAll('.obf'))l.hidden=!l.dataset.f.split(' ').includes(f)}}
 function desenhaOnb(){$('onbPular').hidden=ob.modo==='novo';$('onbPular').textContent=ob.modo==='teste'?'Fechar':'Pular';const s=ob.passo,C=$('onbC'),r=ob.r,FQ=[['mensal','Todo mês'],['quinzenal','Duas vezes no mês'],['semanal','Toda semana'],['variavel','Sem data certa']];
-  $('onbT').textContent=OB_T[s];$('onbDots').innerHTML=OB_T.map((_,i)=>`<i class="${i===s?'on':''}"></i>`).join('');
-  $('onbVolta').hidden=s===0;$('onbVai').textContent=s===10?(ob.modo==='teste'?'Fechar o teste':'Concluir'):'Próximo';
-  let h=`<p class="obn">${s<10?`Pergunta ${s+1} de 10`:''}</p>`;
+  $('onbT').textContent=OB_T[s];$('onbDots').innerHTML=OB_T.slice(0,3).map((_,i)=>`<i class="${i===s?'on':''}"></i>`).join('');
+  $('onbVolta').hidden=s===0;$('onbVai').textContent=s===2?(ob.modo==='teste'?'Fechar o teste':'Concluir'):'Próximo';
+  let h=`<p class="obn">${s<3?`Pergunta ${s+1} de 3`:''}</p>`;
   if(s===0)h+=`<p>Vamos montar sua página em poucos passos. Dá para mudar tudo depois.</p>${ob.modo==='teste'?'<p><b>Modo teste: nada do que você responder vai ser salvo.</b></p>':''}${oF('Seu nome','nome','text',' placeholder="Ex.: Maria" autocomplete="given-name"')}`;
   if(s===1)h+=oSingle('obj','Outro');
   if(s===2)h+=oSingle('div','Outro');
@@ -1280,8 +1282,8 @@ function fimOnb(){if(ob.modo==='teste'){$('dOnb').close();toast('Teste terminado
   for(const x of c.carts){if(p.cats.some(y=>y.cart&&y.nome.toLowerCase()===x.nome.toLowerCase()))continue;const k=novaCat(x.nome,['Fatura']);k.cart={fecha:x.fecha||1,vence:x.vence||10};p.cats.push(k)}
   for(const d of c.devs){const n=parseInt(d.n)||0,v=num(d.valor);p.devs.unshift({id:uid(),nome:d.nome.trim(),valor:v,desc:d.parc&&n>1?`Parcelado em ${n}x de ${brl(v/n)}`:'',tel:'',data:hoje(),pago:false})}
   cfg.onb=true;saveCfg();save();mesAtual=mesHoje;ano=+mesHoje.slice(0,4);$('dOnb').close();location.hash='#despesas';rota();render();
-  const x=comMes(mesHoje,()=>({g:gastoMes(p),s:salMes(p)}));toast(`Pronto! Contas ${brl(x.g)}, renda ${brl(x.s)}, ${x.s-x.g<0?'falta':'sobra'} ${brl(Math.abs(x.s-x.g))}`,true)}
-$('onbVai').onclick=()=>{if(ob.passo===10){fimOnb();return}ob.passo++;desenhaOnb();$('onbC').scrollTop=0};
+  toast(`Pronto${p.nome&&p.nome!=='Eu'?', '+p.nome:''}! Agora é só lançar suas contas.`,false)}
+$('onbVai').onclick=()=>{if(ob.passo>=2){fimOnb();return}ob.passo++;desenhaOnb();$('onbC').scrollTop=0};
 $('onbVolta').onclick=()=>{ob.passo=Math.max(0,ob.passo-1);desenhaOnb()};
 $('onbPular').onclick=()=>{if(ob&&ob.modo!=='novo')$('dOnb').close()};
 $('dOnb').addEventListener('cancel',e=>{if(ob&&ob.modo==='novo')e.preventDefault()});
