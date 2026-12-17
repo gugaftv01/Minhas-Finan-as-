@@ -585,3 +585,5 @@ html,body{overflow-x:hidden}
  .ctot{gap:6px}.ctot div{padding:7px 7px}.ctot b{font-size:clamp(12.5px,3.8vw,15px);letter-spacing:-.2px}.ctot small{font-size:11px}
  .wrap{padding-bottom:120px}
 }
+.dsw .sw+.sw .swc.dsr{border-top:1px dashed rgba(0,0,0,.08)}body.dark .dsw .sw+.sw .swc.dsr{border-top-color:rgba(255,255,255,.08)}.dsw .swc.dsr{background:var(--bg)}
+.adia{padding:6px 12px;display:flex;flex-direction:column;gap:4px}.adl{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;color:#8a5a00;background:#fff4df;border-radius:8px;padding:6px 8px}.adl span{min-width:0}.adl.en{color:#1b5e8a;background:#e6f2fb}.adb{flex-shrink:0;min-height:0;padding:4px 10px;font-size:12px;border-radius:999px;border:1px solid currentColor;background:transparent;color:inherit}body.escuro .adl{background:#3a2f1a;color:#f2c879}body.escuro .adl.en{background:#1b2f3d;color:#9cd0f5}
