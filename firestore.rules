@@ -2,8 +2,18 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
     // Cada pessoa só lê e grava o próprio documento. Ninguém vê os dados dos outros.
+    // Ao gravar, o documento só pode ter os dois campos que a página usa:
+    // "dados" (texto com tudo o que a pessoa lançou) e "atualizado" (número da hora).
     match /usuarios/{uid} {
-      allow read, write: if request.auth != null && request.auth.uid == uid;
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['dados', 'atualizado'])
+        && request.resource.data.dados is string
+        && request.resource.data.atualizado is number;
+    }
+    // Qualquer outro caminho fica fechado.
+    match /{document=**} {
+      allow read, write: if false;
     }
   }
 }

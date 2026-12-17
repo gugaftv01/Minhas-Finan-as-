@@ -3,6 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Minhas finanças</title>
 <meta name="claude:search" content="Protótipo de controle de finanças pessoais em página branca no estilo de planilha, com um perfil por pessoa e uma visão Todos que soma os perfis. A pessoa toca num nome ou valor para digitar direto, segura um título para adicionar subtítulo ou excluir, vê o total geral, o salário e a diferença do mês, acompanha quem lhe deve dinheiro e cadastra as rendas de cada um (salário, comissão, bico) com o jeito de receber: dia fixo, duas vezes no mês, toda semana ou sem data certa.">
 <meta name="theme-color" content="#1e8e3e">
@@ -1210,7 +1212,7 @@ function renderPainel(p,avl){
      const tp=new Map();for(const x of ps)tp.set(x.tipo,(tp.get(x.tipo)||0)+x.v);
      let h=lin('Por mês','<b>'+brl(mes)+'</b>')+lin('Falta pagar no total',brl(falta))+(sal>0?lin('Do seu salário',pct(f)+'%'):'')+
        (sal>0?`<div class="prog${f>.3?' over':''}"><i style="width:${pct(f)}%"></i></div>`:'')+
-       ps.map(x=>`<div class="pcl"><div class="lin"><span><b>${esc(x.nome)}</b>${x.tipo!==x.nome&&x.tipo!=='Outro'?' <small>'+x.tipo+'</small>':''}</span><span>${brl(x.v)}/mês</span></div><small>Paga ${x.pagas} de ${x.n} · faltam ${x.rest} (${brl(x.falta)}) · termina em ${mesNome(x.fim)}</small><div class="prog"><i style="width:${pct(x.pagas/x.n)}%"></i></div></div>`).join('')+
+       ps.map(x=>`<div class="pcl"><div class="lin"><span><b>${esc(x.nome)}</b>${x.tipo!==x.nome&&x.tipo!=='Outro'?' <small>'+esc(x.tipo)+'</small>':''}</span><span>${brl(x.v)}/mês</span></div><small>Paga ${x.pagas} de ${x.n} · faltam ${x.rest} (${brl(x.falta)}) · termina em ${mesNome(x.fim)}</small><div class="prog"><i style="width:${pct(x.pagas/x.n)}%"></i></div></div>`).join('')+
        (tp.size>1?'<p><small>'+[...tp].map(([k,v])=>esc(k)+': '+brl(v)).join(' · ')+'</small></p>':'')+
        `<p>💡 ${esc(prim.nome)} é o primeiro a acabar, em ${mesNome(prim.fim)}. Aí sobram ${brl(prim.v)} por mês.</p>`+
        (ps.length>1?`<p>💡 O que mais pesa no total é ${esc(maior.nome)}: faltam ${brl(maior.falta)}.</p>`:'')+
@@ -1283,7 +1285,7 @@ $('ajCores').innerHTML=COR_CL.map((c,i)=>`<label><input type="radio" name="cor" 
 const reduzir=fl=>new Promise((ok,er)=>{const u=URL.createObjectURL(fl),im=new Image();
   im.onload=()=>{const s=Math.min(1,900/Math.max(im.width,im.height)),cv=document.createElement('canvas');cv.width=Math.round(im.width*s);cv.height=Math.round(im.height*s);cv.getContext('2d').drawImage(im,0,0,cv.width,cv.height);URL.revokeObjectURL(u);ok(cv.toDataURL('image/jpeg',.6))};
   im.onerror=()=>{URL.revokeObjectURL(u);er()};im.src=u});
-function mostraComp(){$('ajComp').innerHTML=ajComp?`<img src="${ajComp}" alt="Comprovante" style="max-width:120px;border-radius:6px;display:block;margin-bottom:6px"><button type="button" class="del" id="ajTira">Tirar comprovante</button>`:'<small>Nenhum comprovante neste mês.</small>'}
+function mostraComp(){$('ajComp').innerHTML=ajComp?`<img src="${esc(ajComp)}" alt="Comprovante" style="max-width:120px;border-radius:6px;display:block;margin-bottom:6px"><button type="button" class="del" id="ajTira">Tirar comprovante</button>`:'<small>Nenhum comprovante neste mês.</small>'}
 function abrirAj(id){const p=P0(),c=p.cats.find(x=>x.id===id);if(!c)return;ajId=id;const f=$('fAj');f.reset();$('ajT').textContent='Ajustes de '+c.nome;
   fv(f,'nm').value=c.nome||'';dEd($('ajDs'),dvl(c));fv(f,'ic').value=c.ic||'';const r=f.querySelector(`input[name="cor"][value="${kc(c,p.cats.indexOf(c))}"]`);if(r)r.checked=true;
   fv(f,'venc').value=c.venc||'';$('ajVencL').hidden=!!(c.parc||c.cart);$('ajFixa').hidden=!!c.parc;
@@ -1382,8 +1384,10 @@ $('cBio').onclick=async()=>{try{const c=await navigator.credentials.create({publ
   catch(_){$('cPinMsg').textContent='Não deu para ligar a digital aqui. Na página publicada no seu próprio site deve funcionar.'}};
 $('cBk').onclick=()=>{baixar(`minhas-financas-backup-${hoje()}.json`,JSON.stringify({app:'minhas-financas',v:3,data:st}),'application/json','Backup baixado')};
 let rsDados=null;
+/* backup vindo de arquivo: troca < > " por sinais parecidos e ignora chaves perigosas, para um arquivo montado não virar código na página */
+const limpaBk=v=>Array.isArray(v)?v.map(limpaBk):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).filter(([k])=>!['__proto__','constructor','prototype'].includes(k)).map(([k,x])=>[limpaBk(k),limpaBk(x)])):typeof v==='string'?v.replace(/[<>"]/g,c=>({'<':'‹','>':'›','"':'”'}[c])):v;
 $('cRs').onchange=async e=>{const fl=e.target.files[0];e.target.value='';if(!fl)return;
-  try{const j=JSON.parse(await fl.text()),d=j&&j.app==='minhas-financas'?j.data:j;if(!d||!Array.isArray(d.perfis)||!d.perfis.length)throw 0;
+  try{const j=limpaBk(JSON.parse(await fl.text())),d=j&&j.app==='minhas-financas'?j.data:j;if(!d||!Array.isArray(d.perfis)||!d.perfis.length)throw 0;
     rsDados=d;const p=d.perfis[0];$('cRsTxt').textContent=`Backup com ${(p.cats||[]).length} títulos e ${(p.devs||[]).length} devedores. Isso troca os dados de agora.`;$('cRsOk').hidden=false}
   catch(_){toast('Esse arquivo não é um backup da página',false)}};
 $('cRsSim').onclick=()=>{if(!rsDados)return;const eu=rsDados.perfis[0];
