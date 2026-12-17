@@ -459,11 +459,27 @@ function renderExtra(){const p=P0();if(!p)return;renderGrade(P0());ferramentas()
   $('porTipo').innerHTML=tp.size?`<div class="pc"><h3>Rendas extras por tipo</h3>${[...tp].sort((a,b)=>b[1]-a[1]).map(([k,v])=>`<div class="lin"><span>${esc(k)}</span><span>${brl(v)}</span></div>`).join('')}</div>`:'';
   renderPainel(p,avl)}
 
+let calDia=null;
 function renderPainel(p,avl){
   const cards=[],card=(t,h,cl='')=>cards.push(`<div class="pc ${cl}"><h3>${t}</h3>${h}</div>`);
   const lin=(a,b,c='')=>`<div class="lin ${c}"><span>${a}</span><span>${b}</span></div>`;
   const pct=f=>Math.min(100,Math.max(0,Math.round(f*100)));
   $('painelTxt').textContent='Resumo de '+mesNome(mesAtual)+'. Troque o mês lá em cima.';
+  {const Lp=p&&p.cats?[p]:st.perfis,y=+mesAtual.slice(0,4),mo=+mesAtual.slice(5,7),nd=new Date(y,mo,0).getDate(),d0=new Date(y,mo-1,1).getDay(),hj=mesAtual===mesHoje?new Date().getDate():0;
+   const it=[],sem=[];for(const pp of Lp)for(const c of pp.cats){const v=c.parc?parcMes(c):tCat(c);if(!(v>0))continue;const d=Math.min(nd,venceDia(c)||0),pg=pagaC(c,mesAtual)||tOk(c);(d?it:sem).push({c,v,d,pg})}
+   const tot=[...it,...sem].reduce((a,x)=>a+x.v,0),pago=[...it,...sem].filter(x=>x.pg).reduce((a,x)=>a+x.v,0);
+   if(calDia>nd)calDia=null;
+   let g='<div class="cal">'+['D','S','T','Q','Q','S','S'].map(x=>`<b class="cw">${x}</b>`).join('')+'<i></i>'.repeat(d0);
+   for(let d=1;d<=nd;d++){const xs=it.filter(x=>x.d===d),aberto=xs.some(x=>!x.pg),atr=aberto&&(mesAtual<mesHoje||(hj&&d<hj));
+     g+=`<button type="button" class="cd${d===hj?' hj':''}${d===calDia?' sel':''}${xs.length?(aberto?(atr?' atr':' ab'):' ok'):''}" data-cald="${d}" aria-label="Dia ${d}${xs.length?', '+xs.length+' conta'+(xs.length>1?'s':''):''}"><span class="cn">${d}</span>${xs.slice(0,2).map(x=>`<small class="${x.pg?'p':''}">${esc(x.c.nome)}</small>`).join('')}${xs.length>2?`<small>+${xs.length-2}</small>`:''}</button>`}
+   g+='</div>';
+   const lx=x=>`<button type="button" class="cli${x.pg?' p':''}" data-calpg="${x.c.id}"><span>${x.pg?'✅':'⭕'} ${esc(x.c.nome)}</span><b>${brl(x.v)}</b></button>`;
+   if(calDia){const xs=it.filter(x=>x.d===calDia);g+=`<div class="cdet"><h4>Dia ${calDia}</h4>${xs.length?xs.map(lx).join('')+'<small class="cdica">Toque na conta para marcar como paga.</small>':'<p>Nada vence neste dia.</p>'}`;
+     const op=Lp.flatMap(pp=>pp.cats).filter(c=>!c.parc||parcMes(c)>0);if(op.length)g+=`<label class="cpor">Pôr uma conta neste dia<select data-calpor="${calDia}"><option value="">Escolha a conta</option>${op.map(c=>`<option value="${c.id}">${esc(c.nome)}${venceDia(c)?' (dia '+venceDia(c)+')':''}</option>`).join('')}</select></label>`;g+='</div>'}
+   else g+='<small class="cdica">Toque num dia para ver as contas ou pôr uma conta nele.</small>';
+   if(sem.length)g+=`<div class="csem"><h4>Sem dia de vencimento</h4>${sem.map(lx).join('')}<small class="cdica">Toque num dia do calendário e escolha a conta para pôr o vencimento.</small></div>`;
+   g+=`<div class="ctot"><div><small>Falta pagar</small><b class="${tot-pago>0?'f':''}">${brl(tot-pago)}</b></div><div><small>Já pago</small><b>${brl(pago)}</b></div><div><small>Total do mês</small><b>${brl(tot)}</b></div></div>`;
+   card('📅 '+mesNome(mesAtual),g,'pcal')}
   {const Lp=p&&p.cats?[p]:st.perfis,tipoP=n=>{n=(n||'').toLowerCase();return /financ/.test(n)?'Financiamento':/cons[oó]rc/.test(n)?'Consórcio':/empr[eé]st/.test(n)?'Empréstimo':/cart/.test(n)?'Cartão':'Outro'};
    const ps=Lp.flatMap(pp=>pp.cats.flatMap(c=>dvl(c).filter(x=>x.p&&x.v>0).map(x=>{const q=x.p,kh=difM(q.inicio,mesHoje)+1,pg=!!(c.dpg&&(c.dpg[mesHoje]||[]).includes(x.n)),pagas=Math.min(q.n,Math.max(0,kh-1+(kh>=1&&kh<=q.n&&pg?1:0))),rest=q.n-pagas;
      return {c,nome:x.n,tipo:q.tipo||tipoP(x.n),v:x.v,n:q.n,pagas,rest,falta:rest*x.v,fim:addM(q.inicio,q.n-1),ativo:rest>0}}))).concat(Lp.flatMap(pp=>pp.cats.filter(c=>c.parc).map(c=>{const q=c.parc,kh=difM(q.inicio,mesHoje)+1,pagas=Math.min(q.n,Math.max(0,kh-1+(kh>=1&&kh<=q.n&&parcPaga(c,mesHoje)?1:0))),rest=q.n-pagas;
@@ -538,7 +554,12 @@ $('painel').addEventListener('submit',e=>{e.preventDefault();const f=e.target,p=
   else if(f.dataset.meta){const x=p.metas.find(m=>m.id===f.dataset.meta);if(!x)return;const antes=x.guardado>=x.alvo;x.guardado=Math.max(0,x.guardado+num(fv(f,'v').value));save();render();if(!antes&&x.guardado>=x.alvo)toast('🎉 Meta batida: '+x.nome,true);return}
   else if(f.id==='fRes')p.reserva=Math.max(0,num(fv(f,'v').value));else return;save();render()});
 $('painel').addEventListener('change',e=>{const f=e.target.form;if(!f||f.id!=='fSim')return;simSt={c:fv(f,'c').value,k:parseInt(fv(f,'k').value)||1,t:num(fv(f,'t').value)};render()});
-$('painel').addEventListener('click',e=>{const id=e.target.dataset?.delmeta;if(!id)return;const p=P0();p.metas=p.metas.filter(m=>m.id!==id);save();render()});
+$('painel').addEventListener('change',e=>{const s=e.target.closest('[data-calpor]');if(!s||!s.value)return;const d=+s.dataset.calpor,c=st.perfis.flatMap(pp=>pp.cats).find(x=>x.id===s.value);if(!c)return;
+  if(c.parc)c.parc.dia=d;else if(c.cart)c.cart.vence=d;else c.venc=d;save();render();toast(c.nome+' vence dia '+d+'.',false)});
+$('painel').addEventListener('click',e=>{const cd=e.target.closest('[data-cald]');if(cd){const d=+cd.dataset.cald;calDia=calDia===d?null:d;render();return}
+  const cp=e.target.closest('[data-calpg]');if(cp){const c=st.perfis.flatMap(pp=>pp.cats).find(x=>x.id===cp.dataset.calpg);if(!c)return;
+    if(c.parc){c.parc.pg[mesAtual]=!parcPaga(c,mesAtual);save();render();festaSe(c,mesAtual)}else{c.pg=c.pg||{};c.pg[mesAtual]=!c.pg[mesAtual];if(c.pg[mesAtual]&&c.descs)c.dpg=Object.assign(c.dpg||{},{[mesAtual]:dvl(c).map(x=>x.n)});else if(c.dpg)delete c.dpg[mesAtual];save();render()}return}
+  const id=e.target.dataset?.delmeta;if(!id)return;const p=P0();p.metas=p.metas.filter(m=>m.id!==id);save();render()});
 
 /* ajustes do título: ícone, cor, vencimento, conta fixa, limite, notas, comprovante */
 let ajId=null,ajComp=null;
