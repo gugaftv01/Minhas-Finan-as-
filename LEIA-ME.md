@@ -21,3 +21,11 @@ e os dados ficam na nuvem. Cada pessoa só vê os próprios dados.
 ## Onde ficam os dados
 
 Cada pessoa tem um documento `usuarios/{código}` no Firestore com tudo o que lançou.
+
+## Arquivos
+
+- `index.html`: a estrutura da página.
+- `style.css`: o visual.
+- `app.js`: o funcionamento da página.
+- `nuvem.js`: o login Google e o salvamento no Firebase.
+- `sw.js`: guarda os arquivos no aparelho para abrir rápido, mesmo com a internet lenta.
