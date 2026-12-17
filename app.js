@@ -326,6 +326,7 @@ $('mSub').onclick=()=>{$('dMenu').close();$('fSub').reset();$('sN').value='';myS
 $('mDel').onclick=e=>{
   if(Date.now()-confC>3000){confC=Date.now();e.target.textContent='Toque de novo para excluir';setTimeout(()=>e.target.textContent='Excluir título',3000);return}
   const p=P();p.cats=p.cats.filter(c=>c.id!==menuCat);save();$('dMenu').close();render()};
+$('sX').onclick=()=>$('dSub').close();
 $('fSub').addEventListener('submit',e=>{e.preventDefault();const n=e.target.nome.value.trim();if(!n)return;
   const c=P().cats.find(x=>x.id===menuCat);
   /* título sem subitens: o item sem nome vira o primeiro subitem com o nome do título */
@@ -869,12 +870,12 @@ $('qOk').onclick=()=>{let n=$('qT').value.trim();if(!n&&qPar&&$('qTp').value!=='
   if(qPar){if(todos()){toast('Escolha um perfil primeiro.',false);return}const p=P();if(!p)return;const ini=myG('qIni')||mesHoje,fim=myG('qFim');let qn=parseInt($('qN').value);if(!(qn>0)&&fim&&difM(ini,fim)>=0)qn=difM(ini,fim)+1;const qv=num($('qV').value),dr=parseInt($('qD').value);
     if(!(qn>0)){toast('Coloque o total de parcelas ou o mês e ano em que termina.',false);$('qN').focus();return}if(!(qv>0)){toast('Coloque o valor da parcela.',false);$('qV').focus();return}
     const k=novaCat(n,[]);k.parc={n:qn,valor:qv,dia:dr?Math.min(31,Math.max(1,dr)):1,inicio:ini,pg:{},tipo:$('qTp').value};const sb=dLe($('qDs')).map(x=>({n:x.n.trim(),v:0})).filter(x=>x.n);if(sb.length)setDl(k,sb);
-    p.cats.push(k);save();render();qLimpa();$('qT').focus();toast('Título salvo com sucesso! Está em Parcelados, no Painel.',false,2500);return}
+    p.cats.push(k);save();render();qLimpa();$('qForm').hidden=true;$('qBtn').hidden=false;toast('Título salvo com sucesso! Está em Parcelados, no Painel.',false,2500);return}
   if(todos()){toast('Escolha um perfil primeiro.',false);return}const p=P();if(!p)return;
   const own=vpDe($('qDs')),dr=parseInt($('qD').value),sb=dLe($('qDs')).map(x=>Object.assign(x,{n:x.n.trim()})).filter(x=>x.n),v=num($('qV').value)||dsSoma(sb);
   let k=p.cats.find(c=>!c.parc&&!c.cart&&c.nome.trim().toLowerCase()===n.toLowerCase());if(!k){k=novaCat(n,[]);p.cats.push(k)}if(!k.ic)k.ic=icAuto(n);
   if(v>0){if(!k.fixa)fxIni(k);k.fixa=v;if(dr)k.venc=Math.min(31,Math.max(1,dr));k.diaTipo=k.diaTipo||'vence'}
-  if(qEd===k.id){setDl(k,sb)}else if(sb.length){const a=dvl(k);for(const x of sb){const o=a.find(y=>y.n.toLowerCase()===x.n.toLowerCase());if(o){if(x.v>0)o.v=x.v;if(x.p)o.p=x.p}else a.push(x)}setDl(k,a)}if(own>0){k.vp=own;if(!k.fixa)fxIni(k);setDl(k,dvl(k))}else if(qEd===k.id&&k.vp){const ov=k.vp;delete k.vp;if(!dvl(k).length&&k.fixa===ov)delete k.fixa;else setDl(k,dvl(k))}save();render();qLimpa();$('qT').focus();toast('Título salvo com sucesso!',false,2000)};
+  if(qEd===k.id){setDl(k,sb)}else if(sb.length){const a=dvl(k);for(const x of sb){const o=a.find(y=>y.n.toLowerCase()===x.n.toLowerCase());if(o){if(x.v>0)o.v=x.v;if(x.p)o.p=x.p}else a.push(x)}setDl(k,a)}if(own>0){k.vp=own;if(!k.fixa)fxIni(k);setDl(k,dvl(k))}else if(qEd===k.id&&k.vp){const ov=k.vp;delete k.vp;if(!dvl(k).length&&k.fixa===ov)delete k.fixa;else setDl(k,dvl(k))}save();render();qLimpa();$('qForm').hidden=true;$('qBtn').hidden=false;toast('Título salvo com sucesso!',false,2000)};
 /* perguntas do salário, toda vez que abre a aba */
 const SX=['Comissão','Hora extra','Vendas','Bico'];let sq=null;
 const PS=()=>P()||P0();const achaR=n=>PS().rendas.find(z=>(z.nome||'').trim().toLowerCase()===n.toLowerCase());
