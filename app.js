@@ -655,8 +655,18 @@ $('cRsSim').onclick=()=>{if(!rsDados)return;const eu=rsDados.perfis[0];
   for(const k of ['cats','devs','recs','rendas','prevs','metas'])eu[k]=eu[k]||[];st={perfis:[eu],sel:eu.id};rsDados=null;save();$('cRsOk').hidden=true;$('dCfg').close();render();toast('Backup restaurado',true)};
 $('cRsNao').onclick=()=>{rsDados=null;$('cRsOk').hidden=true};
 $('xCfg').onclick=()=>$('dCfg').close();
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('cIns').hidden=false});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('cIns').hidden=false;if(!$('instB').hidden){$('instBD').textContent='Abre como um aplicativo, com o ícone da carteira.';$('instBOk').hidden=false;$('instBNao').textContent='Agora não'}});
 $('cIns').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$('cIns').hidden=true};
+const ehApp=()=>!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+const ehIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function ofereceInst(){if(cfg.instOf||ehApp())return;cfg.instOf=true;saveCfg();const b=$('instB');
+  if(instEv){$('instBD').textContent='Abre como um aplicativo, com o ícone da carteira.';$('instBOk').hidden=false}
+  else if(ehIOS()){$('instBD').textContent='No iPhone: toque em Compartilhar (o quadrado com a seta) e depois em "Adicionar à Tela de Início".';$('instBOk').hidden=true}
+  else{$('instBD').textContent='No Android: toque no menu ⋮ do navegador e depois em "Adicionar à tela inicial". Também fica em Configurações.';$('instBOk').hidden=true}
+  $('instBNao').textContent=$('instBOk').hidden?'Entendi':'Agora não';b.hidden=false}
+$('instBOk').onclick=async()=>{$('instB').hidden=true;if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$('cIns').hidden=true};
+$('instBNao').onclick=()=>{$('instB').hidden=true};
+addEventListener('appinstalled',()=>{$('instB').hidden=true;instEv=null;$('cIns').hidden=true;toast('Pronto! O Minhas finanças está na tela do celular.')});
 try{if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
 /* tela de senha */
@@ -778,9 +788,9 @@ const TUT=[
  ['Parcelados no Painel','Toque em ✏️ Editar no título e, no subtítulo, responda Sim em É parcelado. Escolha o nome, as parcelas e o mês e ano em que começou. O término sai sozinho. No Painel, o card Parcelados mostra quanto falta, quando acaba e quanto pesa no salário.','g1','<div class="tsubs"><span>💳 Financiamento · faltam 12</span></div><div class="tdedo" aria-hidden="true">👆</div>'],
  ['Arraste pra esquerda','Arraste um título ou subtítulo pra esquerda para mandar pro mês que vem ou apagar.','g2',TD_CARD],
  ['Navegue pelas abas','Em Despesas ficam suas contas, em Devedores quem te deve, em Salário o que você recebe e no Painel o resumo.','g6','<div class="tabs"><span>💸<i>Despesas</i></span><span>🤝<i>Devedores</i></span><span>💰<i>Salário</i></span><span>📈<i>Painel</i></span></div><div class="tdedo" aria-hidden="true">👆</div>']];
-function abrirTut(){const p=P0();if(!p||p.tutVisto)return;let i=0;const el=$('tut');
+function abrirTut(){const p=P0();if(!p||p.tutVisto){setTimeout(ofereceInst,600);return}let i=0;const el=$('tut');
   const mostra=()=>{const t=TUT[i];el.className=t[2];$('tutDemo').innerHTML=t[3];$('tutN').textContent=(i+1)+' de '+TUT.length;$('tutT').textContent=t[0];$('tutD').textContent=t[1];$('tutOk').textContent=i<TUT.length-1?'Próximo':'Entendi'};
-  $('tutOk').onclick=()=>{if(i<TUT.length-1){i++;mostra();return}el.hidden=true;p.tutVisto=true;save()};
+  $('tutOk').onclick=()=>{if(i<TUT.length-1){i++;mostra();return}el.hidden=true;p.tutVisto=true;save();setTimeout(ofereceInst,500)};
   mostra();el.hidden=false;$('tutOk').focus()}
 window.mfOnbAuto=()=>{if(!cfg.onb&&vazioP(P0()))setTimeout(()=>abrirOnb('novo'),$('intro')?2900:200)};
 window.mfLimpar=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem('minhas-financas-cfg');localStorage.removeItem('minhas-financas-perfis-guardados')}catch(e){}};
