@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=23">
+<link rel="stylesheet" href="style.css?v=24">
 </head>
 <body>
 
@@ -67,6 +67,7 @@
       <div class="qform" id="qForm" hidden>
         <div class="qhead"><b>Nova despesa</b><button type="button" class="xfecha" id="qX" aria-label="Fechar">✕</button></div>
         <label>Título<input id="qT" maxlength="60" placeholder="Ex.: Apartamento" list="qTl" autocomplete="off"></label><datalist id="qTl"></datalist>
+        <label>Valor do título <small class="opc">(opcional)</small><input id="qTv" type="text" inputmode="numeric" data-brl="1" autocomplete="off" placeholder="R$ 0,00"></label>
         <div style="display:grid;gap:6px"><span style="font-size:13px">Subtítulos (opcional)</span><div id="qDs" class="dbox"></div><button type="button" class="dmais" id="qDa"><span class="dmi">⤵</span> Criar novo subtítulo</button></div>
         <div class="qparc" id="qParc" hidden>
           <label>Tipo<select id="qTp"><option>Financiamento</option><option>Consórcio</option><option>Empréstimo</option><option>Cartão</option><option>Outro</option></select></label>
@@ -159,6 +160,7 @@
     <div class="dh" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="ajT">Ajustes do título</h2><button type="button" class="xfecha" id="ajX" aria-label="Fechar sem salvar">✕</button></div>
     <div class="passo" style="background:transparent;border:0;padding:0">
       <button type="button" class="ajnmb" id="ajNmB" aria-expanded="false" aria-controls="ajNmL"><span class="sta" aria-hidden="true">▸</span> <b id="ajNmT"></b><small>mudar o nome</small></button><label id="ajNmL" hidden>Nome do título<input name="nm" maxlength="60"></label>
+      <label>Valor do título <small class="opc">(opcional)</small><input id="ajVp" type="text" inputmode="numeric" data-brl="1" autocomplete="off" placeholder="R$ 0,00"></label>
       <div style="display:grid;gap:6px"><span>Subtítulos</span><div id="ajDs" class="dbox"></div><button type="button" class="dmais" id="ajDa"><span class="dmi">⤵</span> Criar novo subtítulo</button></div>
       <div class="icw"><label>Ícone<input name="ic" maxlength="8" placeholder="Ex.: 🏠"></label><button type="button" class="icab" id="icAb">😀 Ver todos os ícones</button><div class="icp" id="icP" hidden></div></div>
       <div><div class="lbl" style="margin-bottom:6px">Cor</div><div class="cores" id="ajCores"></div></div>
@@ -329,7 +331,7 @@
   </form>
 </dialog>
 
-<script src="app.js?v=23" defer></script>
+<script src="app.js?v=24" defer></script>
 <script type="module" src="nuvem.js"></script>
 </body>
 </html>
