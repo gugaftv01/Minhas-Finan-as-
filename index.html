@@ -67,7 +67,7 @@
       <div class="qform" id="qForm" hidden>
         <div class="qhead"><b>Nova despesa</b><button type="button" class="xfecha" id="qX" aria-label="Fechar">✕</button></div>
         <label>Título<input id="qT" maxlength="60" placeholder="Ex.: Apartamento" list="qTl" autocomplete="off"></label><datalist id="qTl"></datalist>
-        <div style="display:grid;gap:6px"><span style="font-size:13px">Subtítulos (opcional)</span><div id="qDs" class="dbox"></div><button type="button" class="dmais" id="qDa">+ Subtítulo</button></div>
+        <div style="display:grid;gap:6px"><span style="font-size:13px">Subtítulos (opcional)</span><div id="qDs" class="dbox"></div><button type="button" class="dmais" id="qDa"><span class="dmi">⤵</span> Criar novo subtítulo</button></div>
         <div class="qparc" id="qParc" hidden>
           <label>Tipo<select id="qTp"><option>Financiamento</option><option>Consórcio</option><option>Empréstimo</option><option>Cartão</option><option>Outro</option></select></label>
           <div class="qrow"><label>Total de parcelas<input id="qN" type="number" step="1" min="1" inputmode="numeric" placeholder="48"></label></div>
@@ -159,7 +159,7 @@
     <div class="dh" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="ajT">Ajustes do título</h2><button type="button" class="xfecha" id="ajX" aria-label="Fechar sem salvar">✕</button></div>
     <div class="passo" style="background:transparent;border:0;padding:0">
       <button type="button" class="ajnmb" id="ajNmB" aria-expanded="false" aria-controls="ajNmL"><span class="sta" aria-hidden="true">▸</span> <b id="ajNmT"></b><small>mudar o nome</small></button><label id="ajNmL" hidden>Nome do título<input name="nm" maxlength="60"></label>
-      <div style="display:grid;gap:6px"><span>Subtítulos</span><div id="ajDs" class="dbox"></div><button type="button" class="dmais" id="ajDa">+ Subtítulo</button></div>
+      <div style="display:grid;gap:6px"><span>Subtítulos</span><div id="ajDs" class="dbox"></div><button type="button" class="dmais" id="ajDa"><span class="dmi">⤵</span> Criar novo subtítulo</button></div>
       <label>Ícone<input name="ic" maxlength="8" placeholder="Ex.: 🏠"></label>
       <div><div class="lbl" style="margin-bottom:6px">Cor</div><div class="cores" id="ajCores"></div></div>
       <div><div class="lbl" style="margin-bottom:6px">Comprovante de <span id="ajMes"></span></div><div id="ajComp"></div><input type="file" name="comp" accept="image/*" style="margin-top:6px"></div>
@@ -297,7 +297,7 @@
       <div class="lbl" style="display:grid;gap:6px">Escolha várias de uma vez<span style="font-weight:400;font-size:13px;color:#777">Toque nas despesas e já coloque o valor de cada uma.</span><div id="nMulti"></div></div>
       <div class="lbl" style="font-size:13px;color:#777">Ou crie uma com o nome que quiser:</div>
       <label class="lbl" style="display:grid;gap:4px">Nome da despesa<input name="nome" placeholder="Ex.: Mercado"></label>
-      <div class="lbl" style="display:grid;gap:6px">Subtítulos (opcional)<div id="newDs" class="dbox"></div><button type="button" class="dmais" id="newDa">+ Subtítulo</button></div>
+      <div class="lbl" style="display:grid;gap:6px">Subtítulos (opcional)<div id="newDs" class="dbox"></div><button type="button" class="dmais" id="newDa"><span class="dmi">⤵</span> Criar novo subtítulo</button></div>
       <div class="tipo" role="radiogroup" aria-label="Tipo de despesa"><label><input type="radio" name="tipo" value="comum" checked><span>Comum</span></label><label><input type="radio" name="tipo" value="parc"><span>Parcelado</span></label><label><input type="radio" name="tipo" value="cart"><span>Cartão de crédito</span></label></div>
       <div class="passo" data-t="parc" hidden>
         <p>Financiamento, empréstimo, consórcio ou compra parcelada. Eu lanço todas as parcelas, nos meses que já passaram e nos que vêm.</p>

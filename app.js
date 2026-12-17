@@ -263,7 +263,7 @@ $('cats').addEventListener('click',e=>{
   const dk=e.target.closest('[data-dspg]');if(dk){if(todos())return;const c=P().cats.find(x=>x.id===dk.closest('.card').dataset.c);if(!c)return;const nm=dvl(c)[+dk.dataset.dspg]?.n;if(nm==null)return;c.dpg=c.dpg||{};const l=c.dpg[mesAtual]=c.dpg[mesAtual]||[];const j=l.indexOf(nm);if(j<0)l.push(nm);else l.splice(j,1);if(!l.length)delete c.dpg[mesAtual];save();render();return}
   const ab=e.target.closest('[data-dsab]');if(ab){if(todos())return;const cd=ab.closest('.card'),c=P().cats.find(x=>x.id===cd.dataset.c);if(!c)return;const row=ab.closest('.dsr'),nx=row.nextElementSibling;
     if(nx&&nx.classList.contains('dsed')){nx.remove();ab.setAttribute('aria-expanded','false');return}
-    const ix=+ab.dataset.dsab,a=dvl(c);if(!a[ix])return;const ed=document.createElement('div');ed.className='dsed';ed.innerHTML='<div class="dbox"></div><div class="dsea"><button type="button" class="dmais" data-dsnovo>+ Subtítulo</button><button type="button" class="pri" data-dssal>Salvar</button></div>';
+    const ix=+ab.dataset.dsab,a=dvl(c);if(!a[ix])return;const ed=document.createElement('div');ed.className='dsed';ed.innerHTML='<div class="dbox"></div><div class="dsea"><button type="button" class="dmais" data-dsnovo><span class="dmi">⤵</span> Criar novo subtítulo</button><button type="button" class="pri" data-dssal>Salvar</button></div>';
     const bx=ed.querySelector('.dbox');dLin(bx,a[ix]);const t=bx.querySelector('.dlt'),b=bx.querySelector('.dlb');b.hidden=false;t.setAttribute('aria-expanded','true');row.after(ed);ab.setAttribute('aria-expanded','true');
     ed.querySelector('[data-dsnovo]').onclick=()=>dLin(bx).focus();
     ed.querySelector('[data-dssal]').onclick=()=>{const nv=dLe(bx).filter(x=>x.n.trim());const b2=dvl(c);b2.splice(ix,1,...nv);const old=a[ix].n;if(c.dpg&&!nv.some(x=>x.n===old))for(const m in c.dpg)c.dpg[m]=c.dpg[m].filter(n=>n!==old);setDl(c,b2);save();render();toast('Subtítulo salvo com sucesso!',false,2000)};return}
@@ -395,10 +395,11 @@ $('fAv').addEventListener('submit',e=>{e.preventDefault();if(todos())return;cons
   P().recs.push({id:uid(),mes:mesAtual,valor:num(f.valor.value),desc:f.desc.value.trim(),tipo:f.tipo.value,data:dataLanc()});save();f.reset();render()});
 $('avs').addEventListener('click',e=>{const id=e.target.dataset.delav;if(!id)return;const[p]=acha('recs',id);if(p)p.recs=p.recs.filter(r=>r.id!==id);save();render()});
 /* abertura: toca uma vez por sessão */
+function monta(){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=document.body;b.classList.add('monta');setTimeout(()=>b.classList.remove('monta'),1700)}
 {const it=$('intro');let visto=false;try{visto=sessionStorage.getItem('mf-intro')==='1'}catch(e){}
   if(!visto){it.hidden=false;try{sessionStorage.setItem('mf-intro','1')}catch(e){}
-    let t;const fim=()=>{clearTimeout(t);it.classList.add('sai');setTimeout(()=>it.remove(),450)};
-    t=setTimeout(fim,2700)}else it.remove()}
+    let t;const fim=()=>{clearTimeout(t);it.classList.add('sai');monta();setTimeout(()=>it.remove(),450)};
+    t=setTimeout(fim,2700)}else{it.remove();monta()}}
 
 /* ===== painel e ferramentas ===== */
 const fv=(f,n)=>f.elements.namedItem(n);

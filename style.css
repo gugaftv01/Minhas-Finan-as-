@@ -521,3 +521,16 @@ body.escuro .dlt{background:#1d2226;border-color:#333b40;color:#e6ece8}body.escu
   dialog{width:min(680px,calc(100% - 48px));padding:28px 28px 22px}dialog h2{font-size:22px}
   .dlin .dval{width:150px;flex:0 0 150px}.dlt{padding:12px 14px}
 }
+
+/* Entrada: cada parte aparece pulando, só na abertura */
+@keyframes pula{0%{opacity:0;transform:translateY(16px) scale(.96)}60%{opacity:1;transform:translateY(-4px) scale(1.01)}100%{opacity:1;transform:none}}
+.monta .tl,.monta .kpis>div:nth-child(1),.monta .kpis>div:nth-child(2),.monta .kpis>div:nth-child(3),.monta nav.abas a:nth-child(1),.monta nav.abas a:nth-child(2),.monta nav.abas a:nth-child(3),.monta nav.abas a:nth-child(4),.monta #perfis,.monta #meses,.monta .qadd,.monta .pcol1,.monta .pcol2,.monta .hero,.monta #cats>:nth-child(1),.monta #cats>:nth-child(2),.monta #cats>:nth-child(3),.monta #cats>:nth-child(4),.monta #cats>:nth-child(5),.monta #cats>:nth-child(6){animation:pula .46s cubic-bezier(.3,1.4,.5,1) both}
+.monta .tl{animation-delay:0ms}.monta .kpis>div:nth-child(1){animation-delay:90ms}.monta .kpis>div:nth-child(2){animation-delay:160ms}.monta .kpis>div:nth-child(3){animation-delay:230ms}.monta nav.abas a:nth-child(1){animation-delay:310ms}.monta nav.abas a:nth-child(2){animation-delay:370ms}.monta nav.abas a:nth-child(3){animation-delay:430ms}.monta nav.abas a:nth-child(4){animation-delay:490ms}.monta #perfis{animation-delay:560ms}.monta #meses{animation-delay:620ms}.monta .qadd{animation-delay:690ms}.monta .pcol1{animation-delay:760ms}.monta .pcol2{animation-delay:840ms}.monta .hero{animation-delay:690ms}.monta #cats>:nth-child(1){animation-delay:760ms}.monta #cats>:nth-child(2){animation-delay:820ms}.monta #cats>:nth-child(3){animation-delay:880ms}.monta #cats>:nth-child(4){animation-delay:940ms}.monta #cats>:nth-child(5){animation-delay:1000ms}.monta #cats>:nth-child(6){animation-delay:1060ms}
+@media(prefers-reduced-motion:reduce){.monta *{animation:none!important}}
+/* Criar novo subtítulo: botão de ação em pílula, diferente das linhas */
+.dmais{justify-self:start;display:inline-flex;align-items:center;gap:8px;margin-top:4px;padding:9px 16px 9px 12px;border-radius:999px;border:1.5px dashed #2f6fed;background:#eef4ff;color:#1f5ad6;font-weight:700;font-size:14px;box-shadow:0 3px 10px rgba(47,111,237,.18);cursor:pointer;width:auto}
+.dmais .dmi{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:#2f6fed;color:#fff;font-size:14px;animation:dmf 1.8s ease-in-out infinite}
+@keyframes dmf{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
+.dmais:active{transform:scale(.97)}
+body.escuro .dmais{background:#16264a;color:#9cc0ff;border-color:#5b8cff}
+@media(prefers-reduced-motion:reduce){.dmais .dmi{animation:none}}
