@@ -111,13 +111,13 @@ function render(){
       if(c.parc){const q=c.parc,k=parcIdx(c),ok=k>=1&&k<=q.n,pg=ok&&parcPaga(c,mesAtual),fim=addM(q.inicio,q.n-1);
         const lp=`<div class="parc">${ok?`<span class="n">Parcela ${k} de ${q.n} · vence dia ${q.dia}</span><button type="button" class="pgb${pg?' on':''}" data-pg="${c.id}" aria-pressed="${pg}">${pg?'✓ Paga':'A pagar'}</button>`:`<span class="n">${k<1?'Começa em '+mesNome(q.inicio):'🎉 Quitado em '+mesNome(fim)}</span>`}</div><div class="info">${q.n}× de ${brl(q.valor)}, de ${mesNome(q.inicio)} a ${mesNome(fim)}</div>`;
         const mt=ok?`Parcela ${k} de ${q.n} · vence dia ${q.dia}`:(k<1?'Começa em '+mesNome(q.inicio):'🎉 Quitado em '+mesNome(fim));
-        return `<div class="card cp k${kc(c,i)}${pg?' pago':''}" data-c="${c.id}">${swRow('cat','','ct',`${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}${nmC(c)}`,c.nome)}${dsH(c)}<div class="corpo"><span class="v">${brl(tCat(c))}</span>${ok?`<button type="button" class="pgb${pg?' on':''}" data-pg="${c.id}" aria-pressed="${pg}">${pg?'✓ Paga':'A pagar'}</button>`:''}</div><div class="mt">${mt} · ${q.n}× de ${brl(q.valor)}</div>${pLinha(q.inicio,q.n,k,pg)}${extras(c,1)}</div>`}
+        return `<div class="card cp k${kc(c,i)}${pg?' pago':''}" data-c="${c.id}">${swRow('cat','','ct',`${tck(c)}${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}${nmC(c)}`,c.nome)}${dsH(c)}<div class="corpo"><span class="v">${brl(tCat(c))}</span>${ok?`<button type="button" class="pgb${pg?' on':''}" data-pg="${c.id}" aria-pressed="${pg}">${pg?'✓ Paga':'A pagar'}</button>`:''}</div><div class="mt">${mt} · ${q.n}× de ${brl(q.valor)}</div>${pLinha(q.inicio,q.n,k,pg)}${extras(c,1)}</div>`}
       const info=c.cart?`<div class="info">Fatura fecha dia ${c.cart.fecha} e vence dia ${c.cart.vence}</div>`:'';
       const linhas=info+(nom.length?nom.map(sb=>swRow('sub',sb.id,'sub',`<span class="ed" data-e="sn" data-s="${sb.id}" tabindex="0">${esc(sb.nome)}</span><span class="ed val" data-e="sv" data-s="${sb.id}" tabindex="0">${brl(tSubC(c,sb))}</span>`,sb.nome)).join('')
         :swRow('sub',c.subs[0].id,'sub',`<span class="n">Valor</span><span class="ed val" data-e="sv" data-s="${c.subs[0].id}" tabindex="0">${brl(tSubC(c,c.subs[0]))}</span>`,c.nome));
       if(!nom.length){const vd=venceDia(c),pg=pagaC(c,mesAtual)&&tCat(c)>0,mt=[c.cart?`Fecha dia ${c.cart.fecha} · vence dia ${c.cart.vence}`:vd?(c.diaTipo==='paga'?'Paga dia ':'Vence dia ')+vd:'',c.fixa?'Conta fixa':''].filter(Boolean).join(' · ');
-        return `<div class="card cp k${kc(c,i)}${pg?' pago':''}" data-c="${c.id}">${swRow('cat','','ct',`${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}${nmC(c)}`,c.nome)}${dsH(c)}<div class="corpo"><span class="ed val v" data-e="sv" data-s="${c.subs[0].id}" tabindex="0">${brl(tSubC(c,c.subs[0]))}</span>${vd&&!c.cart?`<button type="button" class="pgb${pg?' on':''}" data-pgc="${c.id}" aria-pressed="${pg}">${pg?'✓ Paga':'A pagar'}</button>`:''}</div>${mt?`<div class="mt">${mt}</div>`:''}${extras(c,1)}</div>`}
-      return `<div class="card k${kc(c,i)}${tCat(c)>0&&pagaC(c,mesAtual)?' pago':''}" data-c="${c.id}">${swRow('cat','','ct',`${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}${nmC(c)}`,c.nome)}${linhas}${dsH(c)}${extras(c)}<span class="ctot"><span class="n">Total</span><span class="v">${brl(tCat(c))}</span></span></div>`}).join('')
+        return `<div class="card cp k${kc(c,i)}${pg?' pago':''}" data-c="${c.id}">${swRow('cat','','ct',`${tck(c)}${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}${nmC(c)}`,c.nome)}${dsH(c)}<div class="corpo"><span class="ed val v" data-e="sv" data-s="${c.subs[0].id}" tabindex="0">${brl(tSubC(c,c.subs[0]))}</span>${vd&&!c.cart&&c.parc?`<button type="button" class="pgb${pg?' on':''}" data-pgc="${c.id}" aria-pressed="${pg}">${pg?'✓ Paga':'A pagar'}</button>`:''}</div>${mt?`<div class="mt">${mt}</div>`:''}${extras(c,1)}</div>`}
+      return `<div class="card k${kc(c,i)}${tCat(c)>0&&pagaC(c,mesAtual)?' pago':''}" data-c="${c.id}">${swRow('cat','','ct',`${tck(c)}${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}${nmC(c)}`,c.nome)}${linhas}${dsH(c)}${extras(c)}<span class="ctot"><span class="n">Total</span><span class="v">${brl(tCat(c))}</span></span></div>`}).join('')
 ;
   }
   const sal=L.reduce((a,p)=>a+salMes(p),0);const dif=sal-geral;
@@ -188,7 +188,9 @@ const dsSoma=a=>a.reduce((t,x)=>t+(+x.v||0),0);
 const setDl=(c,a)=>{a=a.map(x=>typeof x==='string'||x==null?{n:String(x||'').trim(),v:0}:Object.assign({n:String(x.n||'').trim(),v:+x.v||0},x.p?{p:x.p}:{})).filter(x=>x.n);delete c.desc;
   if(a.length)c.descs=a.map(x=>x.v>0||x.p?x:x.n);else delete c.descs;
   const t=dsSoma(a)+(+c.vp||0);if(t>0&&!c.parc&&!c.cart){if(!c.fixa)fxIni(c);c.fixa=Math.round(t*100)/100}};
-const tOk=c=>{const a=dvlM(c);if(a.length)return a.every(x=>dPg(c,x.n));return !c.cart&&tCat(c)>0&&pagaC(c,mesAtual)};
+const tPg=c=>c.parc?pagaC(c,mesAtual):dvlM(c).length?tOk(c):pagaC(c,mesAtual);
+const tck=c=>{if(c.parc||c.cart||todos()||!(tCat(c)>0))return'';const pg=tPg(c);return`<button type="button" class="dck tck" data-pgc="${c.id}" aria-pressed="${pg}" aria-label="${pg?'Desmarcar':'Marcar'} ${esc(c.nome)} como pago">${pg?'✓':''}</button>`};
+const tOk=c=>{const a=dvlM(c);if(a.length)return a.every(x=>dPg(c,x.n))&&(!(c.vp>0)||pagaC(c,mesAtual));return !c.cart&&tCat(c)>0&&pagaC(c,mesAtual)};
 const mCurto=m=>m?MESES[+m.slice(5,7)-1].slice(0,3).toLowerCase()+'/'+m.slice(2,4):'',pLinha=(ini,n,k,pg)=>`<small class="pln">${mCurto(ini)} → ${mCurto(addM(ini,n-1))} · ${k>n?'quitado':'faltam '+Math.max(0,n-Math.max(k,1)+(pg&&k>=1?0:1))}</small>`;
 const pBadge=(k,n)=>k<1?'<span class="pbadge fut">começa depois</span>':k>n?'<span class="pbadge ok">quitado</span>':`<span class="pbadge" aria-label="Parcela ${k} de ${n}">${k}/${n}</span>`;
 const nmC=c=>`<span class="cnw"><span class="cnl"><span class="ed" data-e="cn" tabindex="0">${esc(c.nome)}</span>${c.parc?pBadge(difM(c.parc.inicio,mesAtual)+1,c.parc.n):''}${tOk(c)?'<span class="tok" aria-label="Tudo pago"> ✅</span>':''}</span></span>`;
@@ -262,7 +264,7 @@ $('cats').addEventListener('click',e=>{
     bp.addEventListener('pointerdown',()=>{bx.dataset.par='1'});bp.addEventListener('click',()=>{const nm=i.value.trim();ok=true;render();qAbreParc(nm,c.nome)});
     const fim=salva=>{if(ok)return;ok=true;const v=i.value.trim();if(salva&&v){setDl(c,[...dvl(c),{n:v,v:num(iv.value)}]);save()}render()};
     bx.addEventListener('keydown',ev=>{if(ev.key==='Enter'){ev.preventDefault();fim(true)}else if(ev.key==='Escape')fim(false)});bx.addEventListener('focusout',ev=>{if(bx.dataset.par||bx.contains(ev.relatedTarget))return;fim(true)});return}
-  const dk=e.target.closest('[data-dspg]');if(dk){if(todos())return;const c=P().cats.find(x=>x.id===dk.closest('.card').dataset.c);if(!c)return;const nm=dvl(c)[+dk.dataset.dspg]?.n;if(nm==null)return;c.dpg=c.dpg||{};const l=c.dpg[mesAtual]=c.dpg[mesAtual]||[];const j=l.indexOf(nm);if(j<0)l.push(nm);else l.splice(j,1);if(!l.length)delete c.dpg[mesAtual];save();render();return}
+  const dk=e.target.closest('[data-dspg]');if(dk){if(todos())return;const c=P().cats.find(x=>x.id===dk.closest('.card').dataset.c);if(!c)return;const nm=dvl(c)[+dk.dataset.dspg]?.n;if(nm==null)return;c.dpg=c.dpg||{};const l=c.dpg[mesAtual]=c.dpg[mesAtual]||[];const j=l.indexOf(nm);if(j<0)l.push(nm);else{l.splice(j,1);if(c.pg&&!(c.vp>0))delete c.pg[mesAtual]}if(!l.length)delete c.dpg[mesAtual];save();render();return}
   const ab=e.target.closest('[data-dsab]');if(ab){if(todos())return;const cd=ab.closest('.card'),c=P().cats.find(x=>x.id===cd.dataset.c);if(!c)return;const row=ab.closest('.dsr'),nx=row.nextElementSibling;
     if(nx&&nx.classList.contains('dsed')){nx.remove();ab.setAttribute('aria-expanded','false');return}
     const ix=+ab.dataset.dsab,a=dvl(c);if(!a[ix])return;const ed=document.createElement('div');ed.className='dsed';ed.innerHTML='<div class="dbox"></div><div class="dsea"><button type="button" class="dmais" data-dsnovo><span class="dmi">⤵</span> Criar novo subtítulo</button><button type="button" class="pri" data-dssal>Salvar</button></div>';
@@ -285,7 +287,7 @@ $('cats').addEventListener('click',e=>{
   if(swClique){swClique=false;return}
   if(e.target.closest('.sw.aberto')){fecharSw();return}
   const pgb=e.target.closest('[data-pg]');if(pgb){const c=P().cats.find(x=>x.id===pgb.dataset.pg);if(c&&c.parc){c.parc.pg[mesAtual]=!parcPaga(c,mesAtual);save();render();festaSe(c,mesAtual)}return}
-  const pgc=e.target.closest('[data-pgc]');if(pgc){const c=P().cats.find(x=>x.id===pgc.dataset.pgc);if(c){c.pg=c.pg||{};c.pg[mesAtual]=!c.pg[mesAtual];save();render()}return}
+  const pgc=e.target.closest('[data-pgc]');if(pgc){e.stopPropagation();const c=P().cats.find(x=>x.id===pgc.dataset.pgc);if(c){const on=!tPg(c);c.pg=c.pg||{};if(on)c.pg[mesAtual]=true;else delete c.pg[mesAtual];if(on&&c.descs)c.dpg=Object.assign(c.dpg||{},{[mesAtual]:dvl(c).map(x=>x.n)});else if(!on&&c.dpg)delete c.dpg[mesAtual];save();render();if(on)toast(c.nome+' marcado como pago',false,1200)}return}
   const cp=e.target.closest('[data-comp]');if(cp){const c=P().cats.find(x=>x.id===cp.dataset.comp);if(c?.comp?.[mesAtual]){$('imgV').src=c.comp[mesAtual];$('dImg').showModal()}return}
   const ed=e.target.closest('.ed');if(ed)editar(ed)});
 $('cats').addEventListener('keydown',e=>{const ed=e.target.closest?.('.ed');if(ed&&e.target===ed&&(e.key==='Enter'||e.key===' ')){e.preventDefault();editar(ed)}
@@ -479,7 +481,7 @@ function renderPainel(p,avl){
   const pct=f=>Math.min(100,Math.max(0,Math.round(f*100)));
   $('painelTxt').textContent='Resumo de '+mesNome(mesAtual)+'. Troque o mês lá em cima.';
   {const Lp=p&&p.cats?[p]:st.perfis,y=+mesAtual.slice(0,4),mo=+mesAtual.slice(5,7),nd=new Date(y,mo,0).getDate(),d0=new Date(y,mo-1,1).getDay(),hj=mesAtual===mesHoje?new Date().getDate():0;
-   const it=[],sem=[];for(const pp of Lp)for(const c of pp.cats){const v=c.parc?parcMes(c):tCat(c);if(!(v>0))continue;const d=Math.min(nd,venceDia(c)||0),pg=pagaC(c,mesAtual)||tOk(c);(d?it:sem).push({c,v,d,pg})}
+   const it=[],sem=[];for(const pp of Lp)for(const c of pp.cats){const v=c.parc?parcMes(c):tCat(c);if(!(v>0))continue;const d=Math.min(nd,venceDia(c)||0),pg=tPg(c);(d?it:sem).push({c,v,d,pg})}
    const tot=[...it,...sem].reduce((a,x)=>a+x.v,0),pago=[...it,...sem].filter(x=>x.pg).reduce((a,x)=>a+x.v,0);
    if(calDia>nd)calDia=null;
    let g='<div class="cal">'+['D','S','T','Q','Q','S','S'].map(x=>`<b class="cw">${x}</b>`).join('')+'<i></i>'.repeat(d0);

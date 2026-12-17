@@ -568,3 +568,5 @@ body.escuro .dlq{background:#1d221f;color:#e7ece8}
 @media(prefers-reduced-motion:reduce){.monta .tl h1 .lt,.monta .tl .logo,.monta .kpis>div{animation:none!important}}
 
 .opc{font-weight:400;color:#777;font-size:12px}.dsr.dvp{opacity:.85}.dsr.dvp .dsn{font-style:italic}.dsvp{margin-left:auto;font-weight:600;white-space:nowrap}
+
+.tck{margin-right:8px;vertical-align:middle;display:inline-grid;cursor:pointer}.tck[aria-pressed="true"]{background:#1f8a4c!important;border-color:#1f8a4c!important;color:#fff}
