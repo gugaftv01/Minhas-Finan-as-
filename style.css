@@ -751,3 +751,9 @@ body.escuro .dlab{color:#b9c4bc}body.escuro[class*="tz-"] .dlab{color:var(--zt2)
 
 /* dia de vencimento do subtítulo na lista */
 .dsn .dsd{display:block;font-size:12.5px;font-weight:600;opacity:.85}
+
+/* Gastos e Salário do topo são tocáveis */
+.kpis>.kgo{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
+.kpis>.kgo:active{transform:scale(.96)}
+.kpis>.kgo:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(hover:hover){.kpis>.kgo:hover{filter:brightness(1.08)}}

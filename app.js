@@ -1037,6 +1037,9 @@ window.contaKpis=()=>{['kG','kS','kD'].forEach((id,j)=>{const el=$(id);if(!el)re
    if(p>=LIM){window.mfSairInativo();return}
    if(p>=LIM-AV&&!avisou){avisou=true;toast('Você vai sair da conta em 1 minuto por falta de uso. Toque na tela para continuar.',false,AV)}};
  setInterval(checa,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checa()})}
+/* resumo do topo: Gastos desce até as despesas, Salário abre a aba Salário, Sobra só mostra */
+{const ks=document.querySelectorAll('.kpis>div'),vai=i=>{if(i===0){if(location.hash&&location.hash!=='#despesas')location.hash='#despesas';rota();setTimeout(()=>{const el=$('cats');if(el)el.scrollIntoView({block:'start',behavior:'smooth'})},60)}else if(i===1){location.hash='#salario';rota();scrollTo({top:0,behavior:'smooth'})}};
+ [0,1].forEach(i=>{const k=ks[i];if(!k)return;k.classList.add('kgo');k.setAttribute('role','button');k.tabIndex=0;k.setAttribute('aria-label',i?'Abrir a aba Salário':'Ver a lista de despesas');k.addEventListener('click',()=>vai(i));k.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();vai(i)}})})}
 rota();render();
 /* seletor de ícones: todos os emojis do sistema, carregados só quando abre */
 {const TOP=['🏠','🏢','🚗','⛽','💡','💧','🔥','📶','📱','🛒','🍔','🍕','☕','💊','🏥','🎓','📚','👕','💇','🐶','🐱','🎮','🎬','✈️','🚌','🏋️','⚽','🎁','💳','💰','💵','🏦','📈','🧾','🔧','🧹','👶','❤️','⛪','🎉'];
