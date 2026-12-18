@@ -717,3 +717,12 @@ body.tour-build .tour-vis{visibility:visible!important;animation:tourSurge .45s 
 @keyframes tourSurge{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 body.tour-build #tour .tz{box-shadow:0 0 0 9999px rgba(10,20,14,.45)}
 @media(prefers-reduced-motion:reduce){body.tour-build .tour-vis{animation:none}}
+
+/* balões do tour: letra maior e título em destaque */
+#tour .tb{width:min(94vw,460px);padding:18px 20px;border-radius:18px}
+#tour .tn{font-size:13px;letter-spacing:.06em;text-transform:uppercase}
+#tour h2{margin:4px 0 8px;font-size:24px;font-weight:800;line-height:1.2;color:#14713a}
+#tour .td{margin:0 0 16px;font-size:17px;line-height:1.5}
+body.escuro #tour h2{color:#8ee0a6}
+body[class*="tz-"] #tour h2{color:var(--zac,#8ee0a6)}
+@media(max-width:380px){#tour h2{font-size:21px}#tour .td{font-size:16px}#tour .tb{padding:16px}}

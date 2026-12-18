@@ -15,9 +15,13 @@ else{
   const entrar=()=>{gmsg('Abrindo o Google...');A.signInWithPopup(auth,prov).catch(e=>{if(['auth/popup-blocked','auth/operation-not-supported-in-environment','auth/cancelled-popup-request'].includes(e.code))A.signInWithRedirect(auth,prov);else if(e.code==='auth/popup-closed-by-user')gmsg('Toque em Entrar com Google para continuar.');else gmsg('Não consegui entrar: '+e.message)})};
   $('gateEntrar').onclick=entrar;
   $('nvSair').onclick=async()=>{clearTimeout(tm);if(ref&&pronto)try{await F.setDoc(ref,{dados:window.mfDados(),atualizado:Date.now()})}catch(e){}await A.signOut(auth);window.mfLimpar();location.reload()};
+  /* sai sozinho depois de 30 minutos sem uso; salva antes e mostra o aviso na tela de entrar */
+  window.mfSairInativo=async()=>{if(!auth.currentUser)return;clearTimeout(tm);if(ref&&pronto)try{await F.setDoc(ref,{dados:window.mfDados(),atualizado:Date.now()})}catch(e){}
+    try{sessionStorage.removeItem('mf-intro');sessionStorage.setItem('mf-saiu','1')}catch(e){}await A.signOut(auth);window.mfLimpar();location.reload()};
   A.getRedirectResult(auth).catch(e=>gmsg('Não consegui entrar: '+e.message));
   A.onAuthStateChanged(auth,async u=>{pronto=false;ref=null;$('nvSair').hidden=!u;
-    if(!u){$('gate').hidden=false;$('gateEntrar').disabled=false;gmsg('');return}
+    if(!u){$('gate').hidden=false;$('gateEntrar').disabled=false;let sa=false;try{sa=sessionStorage.getItem('mf-saiu')==='1';sessionStorage.removeItem('mf-saiu')}catch(e){}gmsg(sa?'Você saiu da conta porque ficou 30 minutos sem usar. Toque em Entrar para voltar.':'');return}
+    if(navigator.onLine&&window.mfExpirou&&window.mfExpirou()){window.mfSairInativo();return}window.mfAtivo&&window.mfAtivo();
     if(quem&&quem!==u.uid){window.mfLimpar();location.reload();return}quem=u.uid;
     $('gateEntrar').disabled=true;gmsg('Abrindo suas contas...');
     ref=F.doc(db,'usuarios',u.uid);

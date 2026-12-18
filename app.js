@@ -417,11 +417,14 @@ $('fAv').addEventListener('submit',e=>{e.preventDefault();if(todos())return;cons
   P().recs.push({id:uid(),mes:mesAtual,valor:num(f.valor.value),desc:f.desc.value.trim(),tipo:f.tipo.value,data:dataLanc()});save();f.reset();render()});
 $('avs').addEventListener('click',e=>{const id=e.target.dataset.delav;if(!id)return;const[p]=acha('recs',id);if(p)p.recs=p.recs.filter(r=>r.id!==id);save();render()});
 /* abertura: toca uma vez por sessão */
-function monta(){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=document.body;{const h=document.querySelector('.tl h1');if(h&&!h.dataset.sp){h.dataset.sp=1;h.setAttribute('aria-label',h.textContent);h.innerHTML=[...h.textContent].map((c,i)=>`<span class="lt" aria-hidden="true" style="--i:${i}">${c===' '?'&nbsp;':c}</span>`).join('')}}b.classList.add('monta');if(window.contaKpis)setTimeout(contaKpis,0);setTimeout(()=>b.classList.remove('monta'),1700)}
+function monta(){if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches)return;const b=document.body;{const h=document.querySelector('.tl h1');if(h&&!h.dataset.sp){h.dataset.sp=1;h.setAttribute('aria-label',h.textContent);h.innerHTML=[...h.textContent].map((c,i)=>`<span class="lt" aria-hidden="true" style="--i:${i}">${c===' '?'&nbsp;':c}</span>`).join('')}}b.classList.remove('monta');void b.offsetWidth;b.classList.add('monta');if(window.contaKpis)setTimeout(contaKpis,0);setTimeout(()=>b.classList.remove('monta'),1700)}
+let montaT=0,introOn=false,montaPend=false;
+/* a montagem roda toda vez que o site abre e toda vez que a pessoa entra na conta */
+window.mfMonta=()=>{if(introOn){montaPend=true;return}if(Date.now()-montaT<3000)return;montaT=Date.now();monta()};
 {const it=$('intro');let visto=false;try{visto=sessionStorage.getItem('mf-intro')==='1'}catch(e){}
-  if(!visto){it.hidden=false;try{sessionStorage.setItem('mf-intro','1')}catch(e){}
-    let t;const fim=()=>{clearTimeout(t);it.classList.add('sai');monta();setTimeout(()=>it.remove(),450)};
-    t=setTimeout(fim,2700)}else{it.remove();monta()}}
+  if(!visto){it.hidden=false;introOn=true;try{sessionStorage.setItem('mf-intro','1')}catch(e){}
+    let t;const fim=()=>{clearTimeout(t);it.classList.add('sai');introOn=false;if(montaPend||$('gate').hidden)mfMonta();setTimeout(()=>it.remove(),450)};
+    t=setTimeout(fim,2700)}else{it.remove();if($('gate').hidden)mfMonta()}}
 
 /* ===== painel e ferramentas ===== */
 const fv=(f,n)=>f.elements.namedItem(n);
@@ -868,12 +871,12 @@ const TUT=[
  ['Navegue pelas abas','Despesas são suas contas, Devedores quem te deve, Salário o que você recebe e Painel o resumo.','g6','<div class="tabs"><span>💸<i>Despesas</i></span><span>🤝<i>Devedores</i></span><span>💰<i>Salário</i></span><span>📈<i>Painel</i></span></div><div class="tdedo" aria-hidden="true">👆</div>']];
 /* tour de boas-vindas: cada parte da primeira tela aparece de uma vez, devagar, com Pular e Prosseguir */
 const TOUR=[
- ['.topo','Minhas finanças','Aqui em cima você vê quanto gastou, seu salário e quanto sobra no mês.'],
- ['nav.abas','As abas','Despesas são suas contas, Devedores quem te deve, Salário o que você recebe e Painel o resumo do mês.'],
- ['#perfis','Perfil','Separe as contas por pessoa, como você e a família. Em Organizar você muda a ordem das contas.'],
- ['#meses','As datas','Toque num mês para ver as contas dele. As setas mudam o ano.'],
- ['#qAdd','Nova despesa','Toque aqui para criar uma conta. Escreva o nome e escolha Criar subtítulo ou Valor.'],
- ['.tourex','Exemplo de despesa','Assim fica uma despesa. Toque na bolinha quando pagar, e em ✏️ Editar para mudar nome ou valor. Este exemplo some quando o tour acaba.']];
+ ['.topo','Minhas finanças','Este é o resumo do seu mês. Gastos é tudo o que você tem para pagar, Salário é o que entra e Sobra é o que fica com você depois das contas.'],
+ ['nav.abas','As abas','Use as abas para trocar de tela. Despesas mostra suas contas, Devedores quem te deve dinheiro, Salário o que você recebe e Painel o resumo do mês.'],
+ ['#perfis','Perfil','Cada perfil guarda contas separadas, por exemplo as suas e as da sua família. Em Organizar você escolhe a ordem em que as contas aparecem.'],
+ ['#meses','As datas','Toque num mês para ver só as contas dele. Use as setas para ir para o ano anterior ou para o próximo.'],
+ ['#qAdd','Nova despesa','Toque aqui para cadastrar uma conta, como luz ou aluguel. Escreva o nome e escolha Valor, para uma conta só, ou Criar subtítulo, para dividir a conta em partes.'],
+ ['.tourex','Exemplo de despesa','Assim fica uma conta cadastrada. Toque na bolinha quando pagar e em ✏️ Editar para mudar o nome ou o valor. Este exemplo some quando o tour acabar.']];
 function abrirTut(forca){const p=P0();if(!p||(p.tutVisto&&!forca)){setTimeout(ofereceInst,600);return}
   if(location.hash&&location.hash!=='#despesas'){location.hash='#despesas'}rota();
   const ex=document.createElement('div');ex.className='card k1 tourex';ex.setAttribute('aria-hidden','true');
@@ -895,7 +898,7 @@ function abrirTut(forca){const p=P0();if(!p||(p.tutVisto&&!forca)){setTimeout(of
   const fim=()=>{clearTimeout(tm);document.body.classList.remove('tour-build');document.querySelectorAll('.tour-vis').forEach(x=>x.classList.remove('tour-vis'));removeEventListener('resize',poe);removeEventListener('scroll',poe,true);document.querySelectorAll('.tour-on').forEach(x=>x.classList.remove('tour-on'));ov.remove();ex.remove();p.tutVisto=true;save();scrollTo({top:0});setTimeout(ofereceInst,500)};
   ov.querySelector('.tpr').onclick=()=>{i++;if(i>=TOUR.length)fim();else mostra()};ov.querySelector('.tpu').onclick=fim;
   addEventListener('resize',poe);addEventListener('scroll',poe,true);mostra()}
-window.mfOnbAuto=nm=>{const p=P0();if(p&&nm&&(!p.nome||p.nome==='Eu')){p.nome=String(nm).trim().split(/\s+/).slice(0,2).join(' ');save();render()}
+window.mfOnbAuto=nm=>{window.mfMonta&&mfMonta();const p=P0();if(p&&nm&&(!p.nome||p.nome==='Eu')){p.nome=String(nm).trim().split(/\s+/).slice(0,2).join(' ');save();render()}
   if(!cfg.onb){cfg.onb=true;saveCfg();setTimeout(abrirTut,$('intro')?2900:300)}};
 window.mfLimpar=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem('minhas-financas-cfg');localStorage.removeItem('minhas-financas-perfis-guardados')}catch(e){}};
 
@@ -1010,6 +1013,18 @@ nDraw();
 /* abertura: valores de gastos, salário e sobra contam de 0 até o valor */
 window.contaKpis=()=>{['kG','kS','kD'].forEach((id,j)=>{const el=$(id);if(!el)return;const fim=el.textContent,alvoN=num(fim);if(!(Math.abs(alvoN)>0))return;let ult=brl(0);el.textContent=ult;const t0=performance.now()+250+j*90,D=800;
   const f=t=>{if(el.textContent!==ult)return;const k=Math.min(1,Math.max(0,(t-t0)/D)),e=1-Math.pow(1-k,3);ult=k>=1?fim:brl(alvoN*e);el.textContent=ult;if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f)})};
+/* sai da conta depois de 30 minutos sem mexer; qualquer toque, tecla ou rolagem renova o tempo */
+{const LIM=30*60e3,AV=60e3,le=()=>{try{return +localStorage.getItem('mf-ult')||0}catch(e){return 0}};
+ let ult=le()||Date.now(),avisou=false;
+ const grava=n=>{ult=n;try{localStorage.setItem('mf-ult',n)}catch(e){}};
+ const marca=()=>{const n=Date.now();if(n-ult<5000&&!avisou)return;grava(n);if(avisou){avisou=false;toast('Tudo certo, você continua conectado.',false,1800)}};
+ ['pointerdown','keydown','touchstart','wheel','scroll','input'].forEach(t=>addEventListener(t,marca,{passive:true,capture:true}));
+ window.mfExpirou=()=>{const u=le();return u>0&&Date.now()-u>=LIM};
+ window.mfAtivo=()=>{avisou=false;grava(Date.now())};
+ const checa=()=>{if(!window.mfSairInativo||!navigator.onLine)return;const p=Date.now()-Math.max(ult,le());
+   if(p>=LIM){window.mfSairInativo();return}
+   if(p>=LIM-AV&&!avisou){avisou=true;toast('Você vai sair da conta em 1 minuto por falta de uso. Toque na tela para continuar.',false,AV)}};
+ setInterval(checa,10000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)checa()})}
 rota();render();
 /* seletor de ícones: todos os emojis do sistema, carregados só quando abre */
 {const TOP=['🏠','🏢','🚗','⛽','💡','💧','🔥','📶','📱','🛒','🍔','🍕','☕','💊','🏥','🎓','📚','👕','💇','🐶','🐱','🎮','🎬','✈️','🚌','🏋️','⚽','🎁','💳','💰','💵','🏦','📈','🧾','🔧','🧹','👶','❤️','⛪','🎉'];
