@@ -1,7 +1,7 @@
 {
 const KEY='minhas-financas-v3';
 /* versão dos arquivos (igual à do index.html e do sw.js) e avisos de atraso na lista desligados por enquanto */
-const VER='46',MOSTRA_ATR=false;
+const VER='47',MOSTRA_ATR=false;
 /* títulos iniciais: vazio, as perguntas do primeiro acesso montam tudo */
 const PADRAO=[];
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -798,13 +798,13 @@ $('fIns').onclick=async()=>{fecharFab();if(ehApp()){toast('O app já está na te
 function navInst(){const ua=navigator.userAgent,ios=ehIOS(),ipad=/ipad/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/android/i.test(ua);
   const tela='Adicionar à Tela de Início',fim='Depois toque em Adicionar, no canto de cima.';
   const lista=(i,o)=>{const m=['Copiar','Adicionar aos Favoritos',tela,'Imprimir'];return{m:m,i:2,...o}};
-  if(/FBAN|FBAV|Instagram|Line\/|WhatsApp|TikTok/i.test(ua))return{n:'este app',P:[{s:'dir',t:'Abra no navegador',d:'Você está dentro de outro app. Toque nos três pontinhos, no canto de cima, e escolha abrir no '+(ios?'Safari':'Chrome')+'. Depois toque de novo em Adicionar app na tela inicial.'}]};
+  if(/FBAN|FBAV|Instagram|Line\/|WhatsApp|TikTok/i.test(ua))return{n:'este app',P:[{s:'dir',t:'Abra no navegador',d:ios?'Você está dentro de outro app. Toque em Compartilhar ou no ícone do navegador, no canto de cima, e escolha abrir no Safari ou no Chrome. Depois toque de novo em Adicionar app na tela inicial.':'Você está dentro de outro app. Toque nos três pontinhos, no canto de cima, e escolha abrir no Chrome. Depois toque de novo em Adicionar app na tela inicial.'}]};
   if(ios){
     if(/CriOS/i.test(ua))return{n:'Chrome no iPhone',P:[{s:'dir',t:'Toque em Compartilhar',d:'É o quadrado com a seta para cima, dentro da barra de endereço, no lado direito. Se a barra estiver embaixo, ele fica lá.'},lista(0,{t:'Toque em "'+tela+'"',d:'Role a lista para baixo se não aparecer. '+fim})]};
-    if(/EdgiOS/i.test(ua))return{n:'Edge no iPhone',P:[{s:'baixo',t:'Toque nos três pontinhos ···',d:'No meio da barra de baixo do Edge.'},{t:'Toque em Compartilhar',d:'É o quadrado com a seta para cima.',m:['Nova guia','Favoritos','Compartilhar','Configurações'],i:2},lista(0,{t:'Toque em "'+tela+'"',d:'Role a lista para baixo se não aparecer. '+fim})]};
-    if(/FxiOS/i.test(ua))return{n:'Firefox no iPhone',P:[{s:'baixodir',t:'Toque no menu ☰',d:'As três linhas no canto de baixo, à direita.'},{t:'Toque em Compartilhar',d:'É o quadrado com a seta para cima.',m:['Favoritos','Histórico','Compartilhar','Configurações'],i:2},lista(0,{t:'Toque em "'+tela+'"',d:'Role a lista para baixo se não aparecer. '+fim})]};
+    if(/EdgiOS/i.test(ua))return{n:'Edge no iPhone',P:[{s:'dir',t:'Toque em Compartilhar',d:'É o quadrado com a seta para cima, na barra de endereço, no lado direito.'},lista(0,{t:'Toque em "'+tela+'"',d:'Role a lista para baixo se não aparecer. '+fim})]};
+    if(/FxiOS/i.test(ua))return{n:'Firefox no iPhone',P:[{s:'dir',t:'Toque em Compartilhar',d:'É o quadrado com a seta para cima, na barra de endereço, no lado direito.'},lista(0,{t:'Toque em "'+tela+'"',d:'Role a lista para baixo se não aparecer. '+fim})]};
     if(/OPiOS|OPT\/|DuckDuckGo|GSA\//i.test(ua))return{n:'este navegador',P:[{s:'dir',t:'Toque em Compartilhar',d:'É o quadrado com a seta para cima, no menu do navegador.'},lista(0,{t:'Toque em "'+tela+'"',d:'Se não aparecer, abra o site no Safari e faça por lá. '+fim})]};
-    return{n:ipad?'Safari no iPad':'Safari no iPhone',P:[{s:ipad?'dir':'baixodir',t:'Toque em Compartilhar',d:ipad?'É o quadrado com a seta para cima, no canto de cima, à direita.':'É o quadrado com a seta para cima. Nos iPhones mais novos, ele fica dentro dos três pontinhos ···, do lado do endereço.'},lista(0,{t:'Toque em "'+tela+'"',d:'Role a lista para baixo se não aparecer. Deixe ligado "Abrir como app Web". '+fim})]}}
+    return{n:ipad?'Safari no iPad':'Safari no iPhone',P:[{s:ipad?'dir':'baixo',t:'Toque em Compartilhar',d:ipad?'É o quadrado com a seta para cima, no canto de cima, à direita.':'É o quadrado com a seta para cima, na barra de baixo do Safari.'},lista(0,{t:'Toque em "'+tela+'"',d:'Role a lista para baixo se não aparecer. Deixe ligado "Abrir como app Web". '+fim})]}}
   if(and){
     if(/SamsungBrowser/i.test(ua))return{n:'Samsung Internet',P:[{s:'baixodir',t:'Toque no menu ☰',d:'As três linhas no canto de baixo, à direita.'},{t:'Toque em "Adicionar página a"',d:'Fica na lista do menu.',m:['Favoritos','Histórico','Adicionar página a','Configurações'],i:2},{t:'Toque em "Tela inicial"',d:'Depois toque em Adicionar.',m:['Favoritos','Acesso rápido','Tela inicial'],i:2}]};
     if(/EdgA/i.test(ua))return{n:'Edge no Android',P:[{s:'baixo',t:'Toque no menu ☰',d:'As três linhas no meio da barra de baixo do Edge.'},{t:'Toque em "Adicionar ao telefone"',d:'Depois toque em Instalar ou Adicionar.',m:['Favoritos','Histórico','Adicionar ao telefone','Configurações'],i:2}]};
