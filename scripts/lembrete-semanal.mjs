@@ -40,13 +40,13 @@ const html = nome => `<!doctype html><html lang="pt-BR"><body style="margin:0;ba
 <div style="max-width:480px;margin:0 auto;padding:24px 16px">
 <div style="background:#fff;border-radius:16px;padding:24px">
 <table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px"><tr><td style="vertical-align:middle"><img src="${SITE.replace(/\/$/, '')}/icon-192.png" width="40" height="40" alt="" style="display:block;border-radius:10px;border:0"></td><td style="vertical-align:middle;padding-left:10px;font-size:15px;color:#2e7d5b;font-weight:bold">Minhas finanças</td></tr></table>
-<h1 style="margin:0 0 12px;font-size:22px">Bora deixar as finanças em dia?</h1>
-<p style="margin:0 0 20px;font-size:16px;line-height:1.5">Oi${nome ? ' ' + esc(nome) : ''}! Tire 5 minutinhos hoje para anotar seus gastos da semana e ver quanto ainda sobra no mês.</p>
+<h1 style="margin:0 0 12px;font-size:22px">🔔 Bora deixar as finanças em dia?</h1>
+<p style="margin:0 0 20px;font-size:16px;line-height:1.5">Oi${nome ? ' ' + esc(nome) : ''}! 5 minutinhos pra anotar seus gastos da semana.</p>
 <a href="${SITE}" style="display:inline-block;background:#2e7d5b;color:#fff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px">Abrir Minhas finanças</a>
 </div>
-<p style="font-size:12px;color:#5c6b64;line-height:1.5;margin:16px 4px 0">Você recebe este e-mail porque ligou o lembrete semanal no Minhas finanças.<br><a href="${SAIR}" style="color:#5c6b64">Não quero mais receber</a></p>
+<p style="font-size:12px;color:#5c6b64;line-height:1.5;margin:16px 4px 0">Você ligou este lembrete no Minhas finanças. <a href="${SAIR}" style="color:#5c6b64">Não quero mais receber</a></p>
 </div></body></html>`;
-const texto = nome => `Oi${nome ? ' ' + nome : ''}! Tire 5 minutinhos hoje para anotar seus gastos da semana.\n\nAbrir Minhas finanças: ${SITE}\n\nNão quero mais receber: ${SAIR}`;
+const texto = nome => `Oi${nome ? ' ' + nome : ''}! 5 minutinhos pra anotar seus gastos da semana.\n\nAbrir Minhas finanças: ${SITE}\n\nNão quero mais receber: ${SAIR}`;
 
 let ok = 0, falhou = 0;
 for (const p of pessoas) {
@@ -57,7 +57,7 @@ for (const p of pessoas) {
       body: JSON.stringify({
         sender: { name: 'Minhas finanças', email: LEMBRETE_REMETENTE },
         to: [{ email: p.email }],
-        subject: 'Bora deixar as finanças em dia?',
+        subject: '🔔 Bora deixar as finanças em dia?',
         htmlContent: html(p.nome),
         textContent: texto(p.nome),
         headers: { 'List-Unsubscribe': `<${SAIR}>` },
