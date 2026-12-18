@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=42">
+<link rel="stylesheet" href="style.css?v=43">
 </head>
 <body>
 
@@ -149,7 +149,8 @@
 <button type="button" class="fab" id="fab" aria-label="Mais opções" aria-haspopup="menu" aria-expanded="false">+</button>
 <div class="fabmenu" id="fabMenu" role="menu" hidden>
   <button type="button" role="menuitem" id="fNovo">📝 Nova despesa</button>
-  <button type="button" role="menuitem" id="fOff">📲 Salvar para usar sem internet</button>
+  <button type="button" role="menuitem" id="fOff">🦖 Salvar para usar sem internet</button>
+  <button type="button" role="menuitem" id="fIns">📲 Adicionar app na tela inicial</button>
   <button type="button" role="menuitem" id="fRap" hidden>⚡ Lançamento rápido</button>
   <button type="button" role="menuitem" id="fDividir" hidden>➗ Dividir conta</button>
   <button type="button" role="menuitem" id="fBus" hidden>🔎 Buscar</button>
@@ -230,15 +231,15 @@
     <div><button type="button" id="cRefaz">Ver o tutorial de novo</button><button type="button" id="cTeste" hidden>Teste</button></div>
     <div><h3>Usar sem internet</h3><p>O site fica guardado no celular e abre mesmo sem internet. O que você mudar sem internet fica salvo aqui e vai para a nuvem sozinho quando a internet voltar.</p>
       <p class="offst" id="offSt" role="status"></p>
-      <button type="button" class="pri" id="offBx">📲 Deixar pronto para usar sem internet</button>
+      <button type="button" class="pri" id="offBx">🦖 Deixar pronto para usar sem internet</button>
       <details class="offmais"><summary>Cópia em arquivo (opcional)</summary><p>Para passar os dados para outro aparelho sem a conta Google.</p>
       <div class="row2"><button type="button" id="cBk">💾 Salvar cópia</button><label class="btn" style="display:inline-flex;align-items:center">📂 Abrir cópia<input type="file" id="cRs" accept="application/json,.json" hidden></label></div>
       <div id="cRsOk" class="row2" hidden style="margin-top:8px"><span id="cRsTxt"></span><button type="button" class="pri" id="cRsSim">Trocar meus dados</button><button type="button" id="cRsNao">Cancelar</button></div></details></div>
-    <div><h3>Senha ou digital</h3><p id="cPinTxt"></p>
+    <div hidden><h3>Senha ou digital</h3><p id="cPinTxt"></p>
       <form id="fPin" class="row2"><input name="a" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" placeholder="Nova senha (4 a 8 números)" aria-label="Nova senha" autocomplete="new-password" required style="width:200px"><input name="b" type="password" inputmode="numeric" maxlength="8" placeholder="Repita" aria-label="Repita a senha" autocomplete="new-password" required style="width:110px"><button class="pri">Salvar senha</button></form>
       <div class="row2" style="margin-top:8px"><button type="button" id="cBio" hidden>👆 Usar digital ou rosto</button><button type="button" class="del" id="cPinOff" hidden>Tirar senha</button></div>
       <small id="cPinMsg" role="status"></small></div>
-    <div><h3>Instalar no celular</h3><p id="cInsTxt">No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início". No Android: menu ⋮ e "Instalar app" ou "Adicionar à tela inicial".</p><button type="button" class="pri" id="cIns" hidden>📲 Instalar agora</button></div>
+    <div><h3>Instalar no celular</h3><p id="cInsTxt">No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início". No Android: menu ⋮ e "Instalar app" ou "Adicionar à tela inicial". No computador: ícone de instalar na barra de endereço do Chrome ou do Edge.</p><button type="button" class="pri" id="cIns" hidden>📲 Instalar agora</button></div>
   </div>
 </dialog>
 
@@ -352,7 +353,7 @@
   </form>
 </dialog>
 
-<script src="app.js?v=42" defer></script>
+<script src="app.js?v=43" defer></script>
 <script type="module" src="nuvem.js"></script>
 </body>
 </html>

@@ -1,5 +1,7 @@
 {
 const KEY='minhas-financas-v3';
+/* versão dos arquivos (igual à do index.html e do sw.js) e avisos de atraso na lista desligados por enquanto */
+const VER='43',MOSTRA_ATR=false;
 /* títulos iniciais: vazio, as perguntas do primeiro acesso montam tudo */
 const PADRAO=[];
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -124,6 +126,7 @@ function render(){
 ;
   }
   const sal=L.reduce((a,p)=>a+salMes(p),0);const dif=sal-geral;
+  
   tot.k={g:geral,s:sal,d:dif};
   heroi('hD','Gastos de '+mesNome(mesAtual),geral,sal?geral/sal:0,sal?`${Math.round(geral/sal*100)}% do salário do mês já foi gasto`:'Cadastre o salário para ver quanto já foi gasto');
   const salL=L.some(p=>p.rendas.length||p.recs.length)?'Salário':'Salário (cadastre na aba Salário)';
@@ -391,10 +394,13 @@ function relatorio(){
   const rs=L.flatMap(p=>p.rendas.filter(r=>rMes(r)>0).map(r=>[p,r])),avs=L.flatMap(p=>avMes(p).map(x=>[p,x]));
   let h=`<p class="lbl" style="margin:0 0 10px">${todos()?'Todos os perfis':esc(P().nome)} · ${mesNome(mesAtual)}</p><div class="rel">`;
   h+=`<h3>Resultado do mês</h3><div class="tb">${linha('Despesas',brl(desp))}${linha('Salário',brl(sal))}${linha('Diferença',brl(dif),dif<0?'neg':'pos')}</div>`;
-  h+=`<h3>Despesas por título</h3><div class="tb">${gr.size?[...gr.values()].sort((a,b)=>b.v-a.v).map(x=>linha(esc(x.n),brl(x.v))).join('')+linha('Total',brl(desp),'f'):linha('Nenhum título ainda','')}</div>`;
+  {const yA=mesAtual.slice(0,4);let dA=0,sA=0;for(let i=1;i<=12;i++)comMes(yA+'-'+String(i).padStart(2,'0'),()=>{dA+=L.reduce((a,p)=>a+p.cats.reduce((b,c)=>b+tCat(c),0),0);sA+=L.reduce((a,p)=>a+salMes(p),0)});const rA=sA-dA,fut=yA+'-12'>mesHoje;
+   h+=`<h3>Resultado do ano ${yA}</h3><div class="tb">${linha('Despesas',brl(dA))}${linha('Salário',brl(sA))}${linha('Diferença',brl(rA),rA<0?'neg':'pos')}</div>${fut?'<small>Os meses que ainda vão chegar entram como previsão.</small>':''}`}
+  {const pc=v=>(v/desp*100).toLocaleString('pt-BR',{maximumFractionDigits:v/desp<.1?1:0})+'%',gs=[...gr.values()].filter(x=>x.v>0).sort((a,b)=>b.v-a.v);
+   h+=`<h3>Para onde meu dinheiro está indo</h3><div class="tb">${linha('Salário do mês',brl(sal),'f')}</div><p class="lbl relsub">O que você gasta (parte de cada um no total)</p><div class="tb">${gs.length&&desp>0?gs.map(x=>linha(esc(x.n),`${brl(x.v)} · <b>${pc(x.v)}</b>`)).join('')+linha('Total gasto',brl(desp),'f'):linha('Nenhuma despesa neste mês','')}</div>`}
   if(todos()&&st.perfis.length>1)h+=`<h3>Por perfil</h3><div class="tb">${st.perfis.map(p=>{const d=p.cats.reduce((b,c)=>b+tCat(c),0),s=salMes(p);return linha(`${esc(p.nome)}<br><small>Gastou ${brl(d)} · salário ${brl(s)}</small>`,brl(s-d),s-d<0?'neg':'pos')}).join('')}</div>`;
-  h+=`<h3>Devedores em aberto</h3><div class="tb">${abertos.length?abertos.map(([p,d])=>linha(`${esc(d.nome)}${todos()?` <small>(${esc(p.nome)})</small>`:''}`,brl(faltaD(d)))).join('')+linha('Total a receber',brl(abertos.reduce((a,[,d])=>a+faltaD(d),0)),'f'):linha('Ninguém deve nada','')}</div>`;
-  h+=`<h3>Salário</h3><div class="tb">${rs.length||avs.length?rs.map(([p,r])=>linha(`${esc(r.nome)}${todos()?` <small>(${esc(p.nome)})</small>`:''}<br><small>${quando(r)}</small>`,brl(rMes(r)))).join('')+avs.map(([p,x])=>linha(`${esc(x.desc||'Salário')}${todos()?` <small>(${esc(p.nome)})</small>`:''}<br><small>Entrada avulsa</small>`,brl(x.valor))).join('')+linha('Total',brl(sal),'f'):linha('Nenhuma renda neste mês','')}</div></div>`;
+  h+='</div>';if(0)h+=`<h3>Devedores em aberto</h3><div class="tb">${abertos.length?abertos.map(([p,d])=>linha(`${esc(d.nome)}${todos()?` <small>(${esc(p.nome)})</small>`:''}`,brl(faltaD(d)))).join('')+linha('Total a receber',brl(abertos.reduce((a,[,d])=>a+faltaD(d),0)),'f'):linha('Ninguém deve nada','')}</div>`;
+  if(0)h+=`<h3>Salário</h3><div class="tb">${rs.length||avs.length?rs.map(([p,r])=>linha(`${esc(r.nome)}${todos()?` <small>(${esc(p.nome)})</small>`:''}<br><small>${quando(r)}</small>`,brl(rMes(r)))).join('')+avs.map(([p,x])=>linha(`${esc(x.desc||'Salário')}${todos()?` <small>(${esc(p.nome)})</small>`:''}<br><small>Entrada avulsa</small>`,brl(x.valor))).join('')+linha('Total',brl(sal),'f'):linha('Nenhuma renda neste mês','')}</div></div>`;
   $('rel').innerHTML=h}
 $('xNew').onclick=()=>$('dNew').close();
 
@@ -487,12 +493,16 @@ const diasAtr=c=>{const d0=venceDia(c),own=d0&&!antesCriar(c,d0)?d0:0,sa=subAtr(
 const antesCriar=(c,d)=>!!(c.criado&&c.criado.slice(0,7)===mesAtual&&d<+c.criado.slice(8,10));
 const subAtr=c=>{if(c.cart||(c.desde&&mesAtual<c.desde)||mesAtual>mesHoje||pagaC(c,mesAtual))return 0;const hd=new Date().getDate();let mn=0;
   for(const x of dvl(c)){if(!x.d||!(x.v>0)||(x.p&&x.p.inicio&&!pAtivo(x.p,mesAtual))||adFora(c,x.n)||dPg(c,x.n)||antesCriar(c,x.d))continue;if(mesAtual<mesHoje||x.d<hd){if(!mn||x.d<mn)mn=x.d}}return mn};
+const subsAtr=c=>{if(c.cart||(c.desde&&mesAtual<c.desde)||mesAtual>mesHoje||pagaC(c,mesAtual))return[];const hd=new Date().getDate(),[y,m]=mesAtual.split('-').map(Number),h=new Date();h.setHours(0,0,0,0);
+  return dvl(c).map((x,i)=>({x,i})).filter(({x})=>x.d&&x.v>0&&!(x.p&&x.p.inicio&&!pAtivo(x.p,mesAtual))&&!adFora(c,x.n)&&!dPg(c,x.n)&&!antesCriar(c,x.d)&&(mesAtual<mesHoje||x.d<hd)).map(({x,i})=>({i,da:Math.max(1,Math.round((h-new Date(y,m-1,Math.min(x.d,new Date(y,m,0).getDate())))/864e5))}))};
 const atrasada=c=>{const d=venceDia(c);if(d&&!c.cart&&!(c.desde&&mesAtual<c.desde)&&!antesCriar(c,d)){const{v,pg}=contaMes(c);if(v>0&&!pg&&(mesAtual<mesHoje||(mesAtual===mesHoje&&d<new Date().getDate())))return true}return !!subAtr(c)};
 function ordemV(cs){if(!todos()&&P()&&P().ordem==='manual')return cs;const k=c=>{const{v,pg}=contaMes(c),d=venceDia(c);return pg?3e3+(d||99):(d?(atrasada(c)?0:1e3)+d:2e3)};return cs.map((c,i)=>[c,i]).sort((a,b)=>k(a[0])-k(b[0])||a[1]-b[1]).map(x=>x[0])}
 function renderGrade(p){const el=$('grade')||document.createElement('div');if(todos()){el.innerHTML='';return}
   let t=0,pg=0,na=0,qa=0;for(const c of p.cats){const x=contaMes(c);t+=x.v;if(x.pg)pg+=x.v;if(atrasada(c)){na++;qa+=x.v}}
   el.innerHTML=`<table class="xl"><thead><tr><th></th><th>A</th><th>B</th><th>C</th></tr></thead><tbody><tr><th>1</th><td>Total do mês</td><td>Pago</td><td>Falta pagar</td></tr><tr><th>2</th><td>${brl(t)}</td><td class="ok">${brl(pg)}</td><td class="fp">${brl(t-pg)}</td></tr>${na?`<tr><th>3</th><td class="atr" colspan="2">Atrasadas (${na})</td><td class="atr">${brl(qa)}</td></tr>`:''}</tbody></table>`;
-  for(const cd of document.querySelectorAll('#cats .card[data-c]')){const c=p.cats.find(x=>x.id===cd.dataset.c);if(c&&atrasada(c)){const da=diasAtr(c),mu=da>7;cd.classList.add('atr');if(mu)cd.classList.add('muito');const ct=cd.querySelector('.swc.ct')||cd.querySelector('.ct');if(ct&&!ct.querySelector('.tagatr'))ct.insertAdjacentHTML('beforeend',mu?`<span class="tagatr mu">Muito atrasada · ${da} dias</span>`:'<span class="tagatr" title="Atrasada"><span aria-hidden="true">🔔</span> Atrasada</span>')}}}
+  if(MOSTRA_ATR)for(const cd of document.querySelectorAll('#cats .card[data-c]')){const c=p.cats.find(x=>x.id===cd.dataset.c);if(c&&atrasada(c)){const sl=subsAtr(c);if(sl.length){cd.classList.add('atr','muito');const ct=cd.querySelector('.swc.ct')||cd.querySelector('.ct');if(ct&&!ct.querySelector('.tagatr'))ct.insertAdjacentHTML('beforeend','<span class="tagatr mu" title="Atrasada"><span aria-hidden="true">🔔</span> Atrasada</span>');
+    for(const s of sl){const dr=cd.querySelector(`[data-dspg="${s.i}"]`)?.closest('.dsr'),dn=dr?.querySelector('.dsn');if(dn&&!dr.querySelector('.tagatr'))dn.insertAdjacentHTML('afterend',s.da>7?`<span class="tagatr mu">Muito atrasada · ${s.da} dias</span>`:`<span class="tagatr">Atrasada · ${s.da} ${s.da===1?'dia':'dias'}</span>`)}continue}
+    const da=diasAtr(c),mu=da>7;cd.classList.add('atr');if(mu)cd.classList.add('muito');const ct=cd.querySelector('.swc.ct')||cd.querySelector('.ct');if(ct&&!ct.querySelector('.tagatr'))ct.insertAdjacentHTML('beforeend',mu?`<span class="tagatr mu">Muito atrasada · ${da} dias</span>`:'<span class="tagatr" title="Atrasada"><span aria-hidden="true">🔔</span> Atrasada</span>')}}}
 function ferramentas(){if(todos())return;for(const cd of document.querySelectorAll('#cats .card[data-c]')){if(cd.querySelector('.tf'))continue;
   const n=esc((P().cats.find(x=>x.id===cd.dataset.c)||{}).nome||'');
   cd.insertAdjacentHTML('beforeend',`<div class="tf"><button type="button" class="tfb" data-tfed="${cd.dataset.c}" aria-label="Editar ${n}">✏️ Editar</button><button type="button" class="tfb del" data-tfdel="${cd.dataset.c}" aria-label="Excluir ${n}">🗑️ Excluir</button></div>`)}}
@@ -732,8 +742,8 @@ $('cBio').onclick=async()=>{try{const c=await navigator.credentials.create({publ
 const offSt=()=>{const e=$('offSt');if(!e)return;const ok=localStorage.getItem('mf-off')==='1';e.textContent=(navigator.onLine?'🟢 Com internet: tudo é salvo na nuvem na hora.':'🟠 Sem internet agora: suas mudanças ficam neste aparelho e sobem sozinhas quando a internet voltar.')+(ok?' O site já está guardado para abrir sem internet.':'')};
 window.mfOff=offSt;addEventListener('online',offSt);addEventListener('offline',offSt);
 $('offBx').onclick=async()=>{const b=$('offBx');b.disabled=true;try{if(!('serviceWorker' in navigator)||!('caches' in window))throw 0;await navigator.serviceWorker.ready;
-  const ks=await caches.keys(),c=await caches.open(ks.find(k=>k.startsWith('minhas-financas-'))||'minhas-financas-v38');
-  await c.addAll(['./','index.html','style.css?v=38','app.js?v=38','nuvem.js','firebase-config.js','manifest.webmanifest','icon.svg','icon-192.png']);
+  const ks=await caches.keys(),c=await caches.open(ks.find(k=>k.startsWith('minhas-financas-'))||'minhas-financas-v'+VER);
+  await c.addAll(['./','index.html',`style.css?v=${VER}`,`app.js?v=${VER}`,'icones.js?v=1','emojis.js?v=1','nuvem.js','firebase-config.js','manifest.webmanifest','icon.svg','icon-192.png']);
   localStorage.setItem('mf-off','1');toast('Pronto! O site já abre sem internet.',false,2500)}catch(e){toast(navigator.onLine?'Não deu para guardar agora. Tente de novo.':'Conecte à internet uma vez para guardar o site.',false)}b.disabled=false;offSt()};
 $('cBk').onclick=()=>{baixar(`minhas-financas-backup-${hoje()}.json`,JSON.stringify({app:'minhas-financas',v:3,data:st}),'application/json','Cópia salva')};
 let rsDados=null;
@@ -751,10 +761,13 @@ addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('cIns')
 $('cIns').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$('cIns').hidden=true};
 const ehApp=()=>!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 const ehIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+const ehPC=()=>!ehIOS()&&!/android|mobi/i.test(navigator.userAgent);
+const instTit=()=>ehPC()?'Instale no computador':'Coloque na tela do celular';
+const instTxt=()=>ehIOS()?'No iPhone ou iPad, pelo Safari: 1) toque em Compartilhar (o quadrado com a seta para cima, embaixo ou no topo da tela); 2) role e toque em "Adicionar à Tela de Início"; 3) toque em Adicionar. O ícone aparece junto dos seus apps.':ehPC()?(/safari/i.test(navigator.userAgent)&&!/chrome|chromium|edg/i.test(navigator.userAgent)?'No Mac: no menu Arquivo do Safari, escolha "Adicionar ao Dock".':'No computador: clique no ícone de instalar no fim da barra de endereço, ou no menu ⋮ e em "Instalar Minhas finanças". Funciona no Chrome e no Edge.'):'No Android: toque no menu ⋮ do navegador e depois em "Instalar app" ou "Adicionar à tela inicial".';
 function ofereceInst(){if(cfg.instOf||ehApp())return;cfg.instOf=true;saveCfg();const b=$('instB');
   if(instEv){$('instBD').textContent='Abre como um aplicativo, com o ícone da carteira.';$('instBOk').hidden=false}
   else if(ehIOS()){$('instBD').textContent='No iPhone: toque em Compartilhar (o quadrado com a seta) e depois em "Adicionar à Tela de Início".';$('instBOk').hidden=true}
-  else{$('instBD').textContent='No Android: toque no menu ⋮ do navegador e depois em "Adicionar à tela inicial". Também fica em Configurações.';$('instBOk').hidden=true}
+  else{$('instBD').textContent=instTxt();$('instBOk').hidden=true}
   $('instBNao').textContent=$('instBOk').hidden?'Entendi':'Agora não';b.hidden=false}
 $('instBOk').onclick=async()=>{$('instB').hidden=true;if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$('cIns').hidden=true};
 $('instBNao').onclick=()=>{$('instB').hidden=true};
@@ -764,7 +777,7 @@ try{if('serviceWorker' in navigator&&location.protocol==='https:'){const tinha=!
 /* tela de senha */
 let erros=0,espera=0;
 const abreLock=()=>{$('lock').hidden=true;erros=0;$('lockP').value='';$('lockMsg').textContent=''};
-if(cfg.pin){$('lock').hidden=false;$('lockBio').hidden=!cfg.cred;setTimeout(()=>$('lockP').focus(),50)}
+if(0&&cfg.pin){$('lock').hidden=false;$('lockBio').hidden=!cfg.cred;setTimeout(()=>$('lockP').focus(),50)}
 $('fLock').addEventListener('submit',async e=>{e.preventDefault();if(Date.now()<espera){$('lockMsg').textContent='Espere alguns segundos e tente de novo.';return}
   let ok=false;try{ok=await hashPin($('lockP').value,deB64(cfg.pin.salt))===cfg.pin.hash}catch(_){}
   if(ok)abreLock();else{erros++;$('lockP').value='';if(erros>=5){espera=Date.now()+30000;erros=0;$('lockMsg').textContent='Muitas tentativas. Espere 30 segundos.'}else $('lockMsg').textContent='Senha errada.'}});
@@ -778,6 +791,9 @@ $('fBus').onclick=()=>{fecharFab();$('busQ').value='';buscar();$('dBus').showMod
 $('fUndo').onclick=()=>{fecharFab();desfazer()};
 $('fCsv').onclick=()=>{fecharFab();csv()};
 $('fCfg').onclick=()=>{fecharFab();abrirCfg()};
+$('fIns').onclick=async()=>{fecharFab();if(ehApp()){toast('O app já está na tela inicial.',false);return}
+  if(instEv){instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$('cIns').hidden=true;return}
+  $('instBT').textContent=instTit();$('instBD').textContent=instTxt();$('instBOk').hidden=true;$('instBNao').textContent='Entendi';$('instB').hidden=false};
 
 /* primeiro acesso: 10 perguntas com respostas prontas */
 const vazioP=p=>!p.rendas.length&&!p.recs.length&&!p.devs.length&&!p.cats.some(c=>c.parc||c.fixa||c.subs.some(sb=>sb.gastos.length));
@@ -984,7 +1000,7 @@ $('salVai').onclick=()=>{if(sq.p===0){sq.p=1;desSal();return}if(sq.p===1&&sqSel(
   const sv=num(sq.sal);if(sv>0||achaR('Salário'))up('Salário',sv);
   for(const n of SX){const x=sq.ex[n];if(x&&x.sel&&x.ni){up(n,0);const y=achaR(n);if(y)y.ni=true}else if(x&&x.sel&&num(x.v)>0){up(n,num(x.v));const y=achaR(n);if(y)delete y.ni}else if(!(x&&x.sel))pf.rendas=pf.rendas.filter(z=>(z.nome||'').trim().toLowerCase()!==n.toLowerCase())}
   save();render();$('dSal').close();toast('Salário atualizado.',false)};
-document.querySelector('nav a[data-s="salario"]').addEventListener('click',()=>setTimeout(abrirSal,60));
+document.querySelector('nav a[data-s="salario"]').addEventListener('click',()=>setTimeout(()=>{const p=PS();if(!(p&&p.rendas.length))abrirSal()},60));
 /* dinheiro sempre em reais enquanto digita */
 const fmtBRL=n=>'R$ '+n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});
 const SEL_BRL='input[type="number"][step="0.01"]:not([name="t"]),#rapV';

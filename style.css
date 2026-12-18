@@ -749,11 +749,39 @@ body[class*="tz-"] #tour h2{color:var(--zac,#8ee0a6)}
 body.escuro .dlab{color:#b9c4bc}body.escuro[class*="tz-"] .dlab{color:var(--zt2)}
 @media(max-width:380px){#tour h2{font-size:21px}#tour .td{font-size:16px}#tour .tb{padding:16px}}
 
+/* avisos de atraso nos cartões: escondidos por enquanto */
+#cats .tagatr{display:none!important}
+#cats .card.atr:not(.pago),#cats .card.atr.muito:not(.pago){background:var(--bg)!important;border-color:rgba(0,0,0,.1)!important}
+/* aviso de atraso dentro do subtítulo */
+.dsr>.tagatr{flex:0 1 auto;margin:0;text-align:center;text-decoration:none;line-height:1.25}
 /* dia de vencimento do subtítulo na lista */
 .dsn .dsd{display:block;font-size:12.5px;font-weight:600;opacity:.85}
+
+/* menu do + em painel */
+.fabmenu{width:min(330px,calc(100vw - 36px));gap:2px;justify-items:stretch;padding:8px;background:#fff;border:1px solid #e0ebe3;border-radius:22px;box-shadow:0 18px 44px rgba(0,0,0,.22),0 2px 6px rgba(0,0,0,.06);transform-origin:bottom right;animation:fabIn .18s ease-out}
+.fabmenu button{display:flex;align-items:center;gap:12px;width:100%;min-height:52px;padding:8px 14px;border:0;border-radius:14px;background:transparent;box-shadow:none;color:#1f2a22;font-size:15px;font-weight:600;text-align:left;line-height:1.25;position:relative}
+.fabmenu button:hover,.fabmenu button:focus-visible{background:#eef7f0}
+.fabmenu #fNovo{background:#1e8e3e;color:#fff;margin-bottom:6px;box-shadow:0 4px 12px rgba(30,142,62,.3)}
+.fabmenu #fNovo:hover{background:#137333}
+.fabmenu #fCfg{margin-top:9px}
+.fabmenu #fCfg::before{content:'';position:absolute;left:14px;right:14px;top:-5px;height:1px;background:#e3ebe5}
+@keyframes fabIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){.fabmenu{animation:none}}
+body.escuro .fabmenu{background:#1b231e;border-color:#2f3d34}
+body.escuro .fabmenu button{background:transparent;color:#e7ece8}
+body.escuro .fabmenu button:hover{background:#24302a}
+body.escuro .fabmenu #fCfg::before{background:#2f3d34}
+body.escuro .fabmenu #fNovo{background:#1e8e3e;color:#fff}
+body.escuro[class*="tz-"] .fabmenu{background:var(--zsf);border-color:var(--zbd)}
+body.escuro[class*="tz-"] .fabmenu button:hover{background:var(--zfi)!important}
+body.escuro[class*="tz-"] .fabmenu #fNovo{background:var(--zso)!important;color:#fff!important}
+body.escuro[class*="tz-"] .fabmenu #fCfg::before{background:var(--zbd)}
 
 /* Gastos e Salário do topo são tocáveis */
 .kpis>.kgo{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}
 .kpis>.kgo:active{transform:scale(.96)}
 .kpis>.kgo:focus-visible{outline:2px solid #fff;outline-offset:2px}
 @media(hover:hover){.kpis>.kgo:hover{filter:brightness(1.08)}}
+
+/* relatório: subtítulo entre salário e gastos */
+.rel .relsub{margin:10px 2px 6px;font-size:13px;font-weight:600;opacity:.8}
