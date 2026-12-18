@@ -912,13 +912,13 @@ let sPar=false;const sSetP=v=>{sPar=v;$('sPar').hidden=!v;$('sVl').textContent=v
 document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{sSetP(b.dataset.sp==='1');if(b.dataset.sp==='0')b.closest('.qpq').hidden=true});
 document.querySelectorAll('[data-snm]').forEach(b=>b.onclick=()=>{$('fSub').nome.value=b.dataset.snm;$('sN').focus()});
 myLiga('sIni','sFim',$('sN'),$('sPInfo'));
-let qPar=false;const qSetP=v=>{qPar=v;$('qParc').hidden=!v;$('qDs').classList.toggle('semv',v);if(v&&!myG('qIni'))myS('qIni',mesHoje);document.querySelectorAll('[data-qp]').forEach(b=>b.classList.toggle('on',b.dataset.qp===(v?'1':'0')));$('qVl').firstChild.textContent=v?'Valor da parcela':'Valor por mês';if(v){$('qVr').hidden=false;$('qEsc').hidden=true;$('qSubA').hidden=true}else qModo(qMd)};
+let qPar=false;const qSetP=v=>{qPar=v;$('qParc').hidden=!v;$('qDs').classList.toggle('semv',v);if(v&&!myG('qIni'))myS('qIni',mesHoje);document.querySelectorAll('[data-qp]').forEach(b=>b.classList.toggle('on',b.dataset.qp===(v?'1':'0')));$('qVl').firstChild.textContent=v?'Valor da parcela':'Valor por mês';document.querySelectorAll('[data-qp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.qp===(v?'1':'0')));if(v){$('qVr').hidden=false;$('qPq').hidden=false;$('qEsc').hidden=true;$('qSubA').hidden=true}else qModo(qMd)};
 document.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>{qSetP(b.dataset.qp==='1');if(qPar)$('qTp').focus()});
 let qEd=null,qMd='';
 /* Nova despesa: depois do nome, escolher entre Criar subtítulo ou Valor */
-const qModo=m=>{qMd=m;const tem=!!$('qT').value.trim();$('qEsc').hidden=qPar||!(tem||m);$('qSubA').hidden=qPar||m!=='sub';$('qVr').hidden=!qPar&&m!=='val';
+const qModo=m=>{qMd=m;const tem=!!$('qT').value.trim();$('qEsc').hidden=qPar||!(tem||m);$('qSubA').hidden=qPar||m!=='sub';$('qVr').hidden=!qPar&&m!=='val';$('qPq').hidden=$('qVr').hidden||(!qPar&&!$('qD').value.trim());
   document.querySelectorAll('[data-qe]').forEach(b=>{b.classList.toggle('on',b.dataset.qe===m);b.setAttribute('aria-pressed',b.dataset.qe===m)})};
-const qLimpa=()=>{qEd=null;['qT','qTv','qV','qD','qN'].forEach(i=>$(i).value='');myS('qIni','');myS('qFim','');$('qPInfo').textContent='';dEd($('qDs'),[]);qSetP(false);qModo('')};$('qDa').onclick=()=>dLin($('qDs')).focus();
+const qLimpa=()=>{qEd=null;['qT','qTv','qV','qD','qN'].forEach(i=>$(i).value='');myS('qIni','');myS('qFim','');$('qPInfo').textContent='';dEd($('qDs'),[]);qSetP(false);qModo('')};$('qDa').onclick=()=>dLin($('qDs')).focus();$('qD').addEventListener('input',()=>{if(!qPar)$('qPq').hidden=$('qVr').hidden||!$('qD').value.trim()});
 $('qT').addEventListener('input',()=>{if(!qMd)qModo('')});
 document.querySelectorAll('[data-qe]').forEach(b=>b.onclick=()=>{const m=b.dataset.qe;if(m===qMd)return;
   if(m==='sub'){$('qV').value='';dEd($('qDs'),[]);qModo('sub');dLin($('qDs')).focus()}
