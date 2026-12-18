@@ -472,7 +472,8 @@ function festaSe(c,m){if(quitado(c)&&addM(c.parc.inicio,c.parc.n-1)===m)toast('�
 /* avisos de vencimento: só no mês de hoje */
 function avisos(){const p=P0();if(!p)return[];const d=+hoje().slice(8);
   return comMes(mesHoje,()=>p.cats.filter(c=>venceDia(c)&&temConta(c)&&!pagaC(c,mesHoje)).map(c=>({c,fal:venceDia(c)-d,v:tCat(c)})).filter(x=>x.fal<=5).sort((a,b)=>a.fal-b.fal))}
-const avHtml=l=>l.map(x=>`<div class="av${x.fal<0?' at':''}"><span>${x.c.ic?esc(x.c.ic)+' ':''}<b>${esc(x.c.nome)}</b> ${x.fal<0?`venceu dia ${venceDia(x.c)}`:x.fal===0?'vence hoje':`vence em ${x.fal} ${x.fal===1?'dia':'dias'} (dia ${venceDia(x.c)})`}${x.v?' · '+brl(x.v):''}</span><button type="button" data-pgav="${x.c.id}">Marcar paga</button></div>`).join('');
+const avMsg=x=>{const d=venceDia(x.c),a=-x.fal;return x.fal<0?`Venceu no dia ${d}, já são ${a} ${a===1?'dia':'dias'} de atraso. Pague o quanto antes para evitar multa e juros.`:x.fal===0?`Vence hoje, dia ${d}. Pague hoje para não atrasar.`:x.fal===1?`Vence amanhã, dia ${d}. Deixe o dinheiro separado.`:`Vence daqui a ${x.fal} dias, no dia ${d}.`};
+const avHtml=l=>l.map(x=>`<div class="av${x.fal<0?' at':''}"><span class="avt"><b>${x.c.ic?esc(x.c.ic)+' ':''}${esc(x.c.nome)}</b>${x.v?`<strong class="avv">${brl(x.v)}</strong>`:''}<small class="avx">${avMsg(x)}</small></span><button type="button" data-pgav="${x.c.id}">Marcar paga</button></div>`).join('');
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-pgav]');if(!b)return;const c=P0().cats.find(x=>x.id===b.dataset.pgav);if(!c)return;
   if(c.parc){c.parc.pg[mesHoje]=true;festaSe(c,mesHoje)}else{c.pg=c.pg||{};c.pg[mesHoje]=true}save();render();if(!quitado(c))toast(c.nome+' marcada como paga',true)});
 
