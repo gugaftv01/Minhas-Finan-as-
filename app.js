@@ -7,6 +7,7 @@ const hoje=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth(
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const brl=n=>(+n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const dataBR=s=>{const[y,m,d]=s.split('-');return d?`${d}/${m}/${y}`:`${m}/${y}`};
+const mesBarra=s=>{const[y,m]=s.split('-');return new Date(+y,+m-1,1).toLocaleDateString('pt-BR',{month:'long'})+'/'+y.slice(2)};
 const mesNome=s=>{const[y,m]=s.split('-');return new Date(+y,+m-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'})};
 const num=s=>{s=String(s).trim().replace(/\s|R\$/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)||0};
 const nzI=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
@@ -113,7 +114,7 @@ function render(){
       if(c.parc){const q=c.parc,k=parcIdx(c),ok=k>=1&&k<=q.n,pg=ok&&parcPaga(c,mesAtual),fim=addM(q.inicio,q.n-1);
         const lp=`<div class="parc">${ok?`<span class="n">Parcela ${k} de ${q.n} · vence dia ${q.dia}</span><span class="pgt${pg?' on':''}">${pg?'✓ Paga':'A pagar'}</span>`:`<span class="n">${k<1?'Começa em '+mesNome(q.inicio):'🎉 Quitado em '+mesNome(fim)}</span>`}</div><div class="info">${q.n}× de ${brl(q.valor)}, de ${mesNome(q.inicio)} a ${mesNome(fim)}</div>`;
         const mt=ok?`Parcela ${k} de ${q.n} · vence dia ${q.dia}`:(k<1?'Começa em '+mesNome(q.inicio):'🎉 Quitado em '+mesNome(fim));
-        return `<div class="card cp k${kc(c,i)}${pg?' pago':''}" data-c="${c.id}">${swRow('cat','','ct',`${tck(c)}${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}${nmC(c)}`,c.nome)}${adH(c)}${dsH(c)}<div class="corpo"><span class="v">${brl(tCat(c))}</span>${ok?`<span class="pgt${pg?' on':''}">${pg?'✓ Paga':'A pagar'}</span>`:''}</div><div class="mt">${mt} · ${q.n}× de ${brl(q.valor)}</div>${pLinha(q.inicio,q.n,k,pg)}${extras(c,1)}</div>`}
+        return `<div class="card cp k${kc(c,i)}${pg?' pago':''}" data-c="${c.id}">${swRow('cat','','ct',`${tck(c)}${c.ic?`<span class="ic" aria-hidden="true">${esc(c.ic)}</span>`:''}${nmC(c)}`,c.nome)}${adH(c)}${dsH(c)}<div class="corpo"><span class="ed val v" data-pva="1" tabindex="0" title="Mudar o valor">${brl(tCat(c))}</span>${ok?`<span class="pgt${pg?' on':''}">${pg?'✓ Paga':'A pagar'}</span>`:''}</div><div class="mt">${ok?mesBarra(mesAtual):mt}</div>${extras(c,1)}</div>`}
       const info=c.cart?`<div class="info">Fatura fecha dia ${c.cart.fecha} e vence dia ${c.cart.vence}</div>`:'';
       const linhas=info+(nom.length?nom.map(sb=>swRow('sub',sb.id,'sub',`<span class="ed" data-e="sn" data-s="${sb.id}" tabindex="0">${esc(sb.nome)}</span><span class="ed val" data-e="sv" data-s="${sb.id}" tabindex="0">${brl(tSubC(c,sb))}</span>`,sb.nome)).join('')
         :swRow('sub',c.subs[0].id,'sub',`<span class="n">Valor</span><span class="ed val" data-e="sv" data-s="${c.subs[0].id}" tabindex="0">${brl(tSubC(c,c.subs[0]))}</span>`,c.nome));
@@ -292,6 +293,7 @@ $('cats').addEventListener('click',e=>{
   const dop=e.target.closest('[data-dsop]');if(dop){const rw=dop.closest('.dsr');const ab=!rw.classList.contains('open');rw.closest('.dsw').querySelectorAll('.dsr.open').forEach(x=>x.classList.remove('open'));rw.classList.toggle('open',ab);return}
   const dx=e.target.closest('[data-dsdel]');if(dx){if(todos())return;const c=P().cats.find(x=>x.id===dx.closest('.card').dataset.c);if(!c)return;const a=dvl(c);const rm=a.splice(+dx.dataset.dsdel,1)[0];if(rm&&c.dpg)for(const m in c.dpg){c.dpg[m]=c.dpg[m].filter(x=>x!==rm.n);if(!c.dpg[m].length)delete c.dpg[m]}setDl(c,a);save();render();toast('Subtítulo excluído.',false);return}
   const dr=e.target.closest('[data-drm]');if(dr){if(todos())return;const c=P().cats.find(x=>x.id===dr.closest('.card').dataset.c);if(!c)return;const a=dvl(c);a.splice(+dr.dataset.drm,1);setDl(c,a);save();render();return}
+  const pva=e.target.closest('[data-pva]');if(pva){const cd=pva.closest('.card');if(cd&&!todos())abrirAj(cd.dataset.c);return}
   const te=e.target.closest('[data-tfed]');if(te){const cd=te.closest('.card');if(cd&&!todos())abrirAj(cd.dataset.c);return}
   const td=e.target.closest('[data-tfdel]');if(td){const id=td.dataset.tfdel;
     if(!confTf[id]||Date.now()-confTf[id]>3000){confTf[id]=Date.now();td.textContent='Toque de novo para excluir';td.classList.add('conf');setTimeout(()=>{if(td.isConnected){td.textContent='🗑️ Excluir';td.classList.remove('conf')}},3000);return}
