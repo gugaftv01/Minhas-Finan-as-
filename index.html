@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=38">
+<link rel="stylesheet" href="style.css?v=40">
 </head>
 <body>
 
@@ -149,6 +149,7 @@
 <button type="button" class="fab" id="fab" aria-label="Mais opções" aria-haspopup="menu" aria-expanded="false">+</button>
 <div class="fabmenu" id="fabMenu" role="menu" hidden>
   <button type="button" role="menuitem" id="fNovo">📝 Nova despesa</button>
+  <button type="button" role="menuitem" id="fOff">📲 Salvar para usar sem internet</button>
   <button type="button" role="menuitem" id="fRap" hidden>⚡ Lançamento rápido</button>
   <button type="button" role="menuitem" id="fDividir" hidden>➗ Dividir conta</button>
   <button type="button" role="menuitem" id="fBus" hidden>🔎 Buscar</button>
@@ -166,6 +167,7 @@
       <button type="button" class="ajnmb" id="ajNmB" aria-expanded="false" aria-controls="ajNmL"><span class="sta" aria-hidden="true">▸</span> <b id="ajNmT"></b><small>mudar o nome</small></button><label id="ajNmL" hidden>Nome do título<input name="nm" maxlength="60"></label>
       <input id="ajVp" type="hidden">
       <div class="ajvw" id="ajVw"><label id="ajVl"><span id="ajVlT">Valor</span><input id="ajV" type="text" inputmode="numeric" data-brl="1" autocomplete="off" placeholder="R$ 0,00"></label><small class="dhint" id="ajVh"></small></div>
+      <div class="ajvw"><label>Dia que vence<input id="ajDia" type="number" min="1" max="31" step="1" inputmode="numeric" autocomplete="off" placeholder="Ex.: 10"></label><small class="dhint">Aparece no cartão como "Vence dia" e entra nos avisos e no calendário.</small></div>
       <div style="display:grid;gap:6px"><span>Subtítulos <small class="dhint">Sem nome, o valor fica no próprio título.</small></span><div id="ajDs" class="dbox"></div><button type="button" class="dmais" id="ajDa"><span class="dmi">⤵</span> Criar novo subtítulo</button></div>
       <div class="icw"><label>Ícone<input name="ic" maxlength="8" placeholder="Ex.: 🏠"></label><button type="button" class="icab" id="icAb">😀 Ver todos os ícones</button><div class="icp" id="icP" hidden></div></div>
       <div><div class="lbl" style="margin-bottom:6px">Cor</div><div class="cores" id="ajCores"></div></div>
@@ -345,7 +347,7 @@
   </form>
 </dialog>
 
-<script src="app.js?v=38" defer></script>
+<script src="app.js?v=40" defer></script>
 <script type="module" src="nuvem.js"></script>
 </body>
 </html>

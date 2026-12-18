@@ -183,13 +183,13 @@ $('delPerfil').onclick=e=>{
 
 // Edição com um toque: nome do título, nome do subtítulo e valor do mês
 const catDe=el=>P()?.cats.find(c=>c.id===el.closest('[data-c]')?.dataset.c);
-const dvl=c=>(Array.isArray(c.descs)?c.descs:(c.desc?[c.desc]:[])).map(x=>typeof x==='string'?{n:x,v:0}:(x.p?{n:x.n,v:+x.v||0,p:x.p}:{n:x.n,v:+x.v||0}));
+const dvl=c=>(Array.isArray(c.descs)?c.descs:(c.desc?[c.desc]:[])).map(x=>typeof x==='string'?{n:x,v:0}:Object.assign({n:x.n,v:+x.v||0},x.p?{p:x.p}:{},x.d?{d:x.d}:{}));
 const dl=c=>dvl(c).map(x=>x.n);
 const dvR=v=>v>0?'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2}):'';
 const dsObj=(ns,vs)=>(ns||[]).map((n,i)=>({n:String(n||'').trim(),v:num((vs||[])[i]||'')})).filter(x=>x.n);
 const dsSoma=a=>a.reduce((t,x)=>t+(+x.v||0),0);
-const setDl=(c,a)=>{const t0=dsSoma(dvl(c))+(+c.vp||0);a=a.map(x=>typeof x==='string'||x==null?{n:String(x||'').trim(),v:0}:Object.assign({n:String(x.n||'').trim(),v:+x.v||0},x.p?{p:x.p}:{})).filter(x=>x.n);delete c.desc;
-  if(a.length)c.descs=a.map(x=>x.v>0||x.p?x:x.n);else delete c.descs;
+const setDl=(c,a)=>{const t0=dsSoma(dvl(c))+(+c.vp||0);a=a.map(x=>typeof x==='string'||x==null?{n:String(x||'').trim(),v:0}:Object.assign({n:String(x.n||'').trim(),v:+x.v||0},x.p?{p:x.p}:{},x.d?{d:x.d}:{})).filter(x=>x.n);delete c.desc;
+  if(a.length)c.descs=a.map(x=>x.v>0||x.p||x.d?x:x.n);else delete c.descs;
   const t=dsSoma(a)+(+c.vp||0);if(!c.parc&&!c.cart&&(t>0||t0>0)){if(!c.fixa&&t>0)fxIni(c);c.fixa=Math.round(t*100)/100}};
 const fPag=c=>{const t=tCat(c);if(!(t>0)||tPg(c))return 0;if(c.parc)return t;const a=dvlM(c);if(!a.length)return pagaC(c,mesAtual)?0:t;let pg=a.filter(x=>dPg(c,x.n)).reduce((s,x)=>s+(+x.v||0),0);if(c.vp>0&&pagaC(c,mesAtual))pg+=+c.vp;return Math.max(0,t-pg)};
 const tPg=c=>c.parc?pagaC(c,mesAtual):dvlM(c).length?tOk(c):pagaC(c,mesAtual);
@@ -202,11 +202,12 @@ const nmC=c=>`<span class="cnw"><span class="cnl"><span class="ed" data-e="cn" t
 const pAtivo=(q,m)=>{const k=difM(q.inicio,m)+1;return k>=1&&k<=q.n};const dvlM=c=>dvl(c).filter(x=>(!x.p||!x.p.inicio||pAtivo(x.p,mesAtual))&&!adFora(c,x.n));
 const parcVis=c=>!c.parc||pAtivo(c.parc,mesAtual);
 const dPg=(c,n)=>!!(c.dpg&&(c.dpg[mesAtual]||[]).includes(n));
-const dsH=c=>{const a=dvl(c);if(!dvlM(c).length)return'';const ro=todos();return`<div class="dsw">${c.vp>0&&!c.parc?`<div class="dsr dvp"><span class="dsn">Valor do título</span><span class="dsvp">${brl(c.vp)}</span></div>`:''}${a.map((x,i)=>{if(x.p&&x.p.inicio&&!pAtivo(x.p,mesAtual)||adFora(c,x.n))return'';const pg=dPg(c,x.n);const inn=`${ro?'':`<button type="button" class="dsab" data-dsab="${i}" aria-expanded="false" aria-label="Abrir edição de ${esc(x.n)}">▸</button>`}${ro?'':`<button type="button" class="dck" data-dspg="${i}" aria-pressed="${pg}" aria-label="${pg?'Desmarcar':'Marcar'} ${esc(x.n)} como pago">${pg?'✓':''}</button>`}<span class="dsn"${ro?'':` data-dsop="1"`}>${esc(x.n)}${x.p?pBadge(difM(x.p.inicio,mesAtual)+1,x.p.n)+pLinha(x.p.inicio,x.p.n,difM(x.p.inicio,mesAtual)+1,pg):''}</span><span class="dsv"${ro?'':` data-dsv="${i}" tabindex="0" role="button" aria-label="Mudar valor de ${esc(x.n)}"`}>${x.v>0?brl(x.v):(ro?'':'<span class="dsv0">+ valor</span>')}</span>${ro?'':`<button type="button" class="lx lxi" data-dsdel="${i}" aria-label="Excluir subtítulo ${esc(x.n)}">🗑️</button>`}`;return ro?`<div class="dsr${pg?' pg':''}">${inn}</div>`:swRow('ds',String(i),'dsr'+(pg?' pg':''),inn,x.n)}).join('')}</div>`};
+if(!window.__dlEnter){window.__dlEnter=1;document.addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;const t=e.target,l=t&&t.closest&&t.closest('.dlin');if(!l)return;const ord=['.dsub','.dven','.dval'];const i=ord.findIndex(s=>t.matches(s));if(i<0)return;e.preventDefault();const ns=l.nextElementSibling;const nx=i<2?l.querySelector(ord[i+1]):(ns&&ns.classList.contains('dlin')?ns.querySelector('.dsub'):null);if(nx&&!nx.closest('[hidden]')){nx.focus();try{nx.select()}catch(_){}}else t.blur()},true)}
+const dsH=c=>{const a=dvl(c);if(!dvlM(c).length)return'';const ro=todos();return`<div class="dsw">${c.vp>0&&!c.parc?`<div class="dsr dvp"><span class="dsn">Valor do título</span><span class="dsvp">${brl(c.vp)}</span></div>`:''}${a.map((x,i)=>{if(x.p&&x.p.inicio&&!pAtivo(x.p,mesAtual)||adFora(c,x.n))return'';const pg=dPg(c,x.n);const inn=`${ro?'':`<button type="button" class="dsab" data-dsab="${i}" aria-expanded="false" aria-label="Abrir edição de ${esc(x.n)}">▸</button>`}${ro?'':`<button type="button" class="dck" data-dspg="${i}" aria-pressed="${pg}" aria-label="${pg?'Desmarcar':'Marcar'} ${esc(x.n)} como pago">${pg?'✓':''}</button>`}<span class="dsn"${ro?'':` data-dsop="1"`}>${esc(x.n)}${x.p?pBadge(difM(x.p.inicio,mesAtual)+1,x.p.n)+`<small class="pln">${(s=>s.charAt(0).toUpperCase()+s.slice(1))(new Date(mesAtual+'-15T12:00').toLocaleDateString('pt-BR',{month:'long'}))}</small>`:(x.d?`<small class="pln dsd">Vence dia ${x.d}</small>`:'')}</span><span class="dsv"${ro?'':` data-dsv="${i}" tabindex="0" role="button" aria-label="Mudar valor de ${esc(x.n)}"`}>${x.v>0?brl(x.v):(ro?'':'<span class="dsv0">+ valor</span>')}</span>${ro?'':`<button type="button" class="lx lxi" data-dsdel="${i}" aria-label="Excluir subtítulo ${esc(x.n)}">🗑️</button>`}`;return ro?`<div class="dsr${pg?' pg':''}">${inn}</div>`:swRow('ds',String(i),'dsr'+(pg?' pg':''),inn,x.n)}).join('')}</div>`};
 const adH=c=>{const o=adSai(c,mesAtual),en=adEntra(c,mesAtual);if(!o.length&&!en.length)return'';const pm=mesNome(addM(mesAtual,1)).split(' ')[0],am=mesNome(addM(mesAtual,-1)).split(' ')[0],ro=todos();
   return`<div class="adia">${o.map(x=>`<div class="adl"><span>➡️ ${x.n==='*'?'Passou':esc(x.n)+' passou'} para ${pm} · ${brl(x.v)}</span>${ro?'':`<button type="button" class="adb" data-desf="${esc(x.n)}">Desfazer</button>`}</div>`).join('')}${en.map(x=>`<div class="adl en"><span>↩️ ${x.n==='*'?'Veio':esc(x.n)+' veio'} de ${am} · ${brl(x.v)}</span></div>`).join('')}</div>`};
 const PTIPOS=['Financiamento','Consórcio','Empréstimo','Cartão'],pTipo=n=>PTIPOS.find(t=>(n||'').toLowerCase().includes(t.toLowerCase().slice(0,5)))||'Outro';
-const dLin=(box,v='',val=0)=>{let pp=null;if(typeof v==='object'&&v){val=v.v;pp=v.p||null;v=v.n}const d=document.createElement('div');d.className='dlin';const novo=!String(v||'').trim();d.innerHTML=`<button type="button" class="dlt" aria-expanded="${novo}"><span class="sta" aria-hidden="true">▸</span><span class="dltn"></span><span class="dltv"></span></button><div class="dlb"${novo?'':' hidden'}><input class="dsub" maxlength="40" placeholder="Ex.: Condomínio" value="${esc(v)}"><div class="dlbx"><div class="dlbt">📦 Parcelado</div><input class="dval" type="text" inputmode="numeric" data-brl="1" autocomplete="off" placeholder="R$ 0,00" value="${esc(dvR(+val||0))}"><div class="dlq"><span>É parcelado?</span><span class="qch"><button type="button" data-lp="0">Não</button><button type="button" data-lp="1">Sim</button></span></div><div class="dlpf" hidden><label>Parcelas<input class="dlpn" type="number" min="1" step="1" inputmode="numeric" placeholder="36" value="${pp?pp.n:''}"></label><label>Começou em<input class="dlpi" type="month" value="${pp?pp.inicio:mesHoje}"></label><label>Termina em<input class="dlpf2" type="month" value="${pp?addM(pp.inicio,pp.n-1):''}"></label></div></div><button type="button" class="cdrm" aria-label="Tirar subtítulo">×</button></div>`;
+const dLin=(box,v='',val=0)=>{let pp=null,dd='';if(typeof v==='object'&&v){val=v.v;pp=v.p||null;dd=v.d||'';v=v.n}const d=document.createElement('div');d.className='dlin';const novo=!String(v||'').trim();d.innerHTML=`<button type="button" class="dlt" aria-expanded="${novo}"><span class="sta" aria-hidden="true">▸</span><span class="dltn"></span><span class="dltv"></span></button><div class="dlb"${novo?'':' hidden'}><div class="dlbx"><div class="dlbt">📦 Parcelado</div><input class="dsub" maxlength="40" placeholder="Ex.: Condomínio" value="${esc(v)}"><label class="dlab dlv"><span>Dia que vence</span><input class="dven" type="number" min="1" max="31" step="1" inputmode="numeric" autocomplete="off" placeholder="Ex.: ${new Date().getDate()}" aria-label="Dia do vencimento, de 1 a 31" value="${dd}"></label><label class="dlab dlva"><span>Valor</span><input class="dval" type="text" inputmode="numeric" data-brl="1" autocomplete="off" placeholder="R$ 0,00" value="${esc(dvR(+val||0))}"></label><div class="dlq"><span>É parcelado?</span><span class="qch"><button type="button" data-lp="0">Não</button><button type="button" data-lp="1">Sim</button></span></div><div class="dlpf" hidden><label>Parcelas<input class="dlpn" type="number" min="1" step="1" inputmode="numeric" placeholder="36" value="${pp?pp.n:''}"></label><label>Começou em<input class="dlpi" type="month" value="${pp?pp.inicio:mesHoje}"></label><label>Termina em<input class="dlpf2" type="month" value="${pp?addM(pp.inicio,pp.n-1):''}"></label></div></div><button type="button" class="cdrm" aria-label="Tirar subtítulo">×</button></div>`;
   {const tt=d.querySelector('.dlt'),bd=d.querySelector('.dlb'),sb=d.querySelector('.dsub'),vl=d.querySelector('.dval');const cab=()=>{d.querySelector('.dltn').textContent=sb.value.trim()||'Novo subtítulo';const n=num(vl.value);d.querySelector('.dltv').textContent=n>0?brl(n):'';d.querySelector('.dlq').hidden=d.dataset.nao==='1'||!(n>0||d.dataset.p==='1')};cab();sb.addEventListener('input',cab);vl.addEventListener('input',cab);
    if(novo)tt.hidden=true;tt.onclick=()=>{const ab=bd.hidden;bd.hidden=!ab;tt.setAttribute('aria-expanded',ab);if(ab)sb.focus()}}
   const setP=on=>{d.dataset.p=on?'1':'';d.classList.toggle('lp',!!on);if(on)d.querySelector('.dlq').hidden=false;d.querySelector('.dlpf').hidden=!on;d.querySelectorAll('[data-lp]').forEach(b=>b.classList.toggle('on',b.dataset.lp===(on?'1':'0')));d.querySelector('.dval').placeholder=on?'Parcela R$ 0,00':'R$ 0,00'};
@@ -215,7 +216,7 @@ const dLin=(box,v='',val=0)=>{let pp=null;if(typeof v==='object'&&v){val=v.v;pp=
   d.querySelector('.cdrm').onclick=()=>d.remove();box.append(d);return d.querySelector('.dsub')};
 const vpDe=box=>dLe(box).filter(x=>!x.n.trim()&&!x.p).reduce((t,x)=>t+(+x.v||0),0);const comVp=c=>c.vp>0?[{n:'',v:+c.vp},...dvl(c)]:dvl(c);
 const dEd=(box,list)=>{box.innerHTML='';list.forEach(v=>dLin(box,v))};
-const dLe=box=>[...box.querySelectorAll('.dlin')].map(l=>{const x={n:l.querySelector('.dsub').value,v:num((l.querySelector('.dval')||{}).value||'')};const ini=(l.querySelector('.dlpi')||{}).value||mesHoje,fi=(l.querySelector('.dlpf2')||{}).value;let pn=parseInt((l.querySelector('.dlpn')||{}).value);if(!(pn>0)&&fi&&difM(ini,fi)>=0)pn=difM(ini,fi)+1;if(l.dataset.p&&pn>0)x.p={n:pn,inicio:ini,tipo:pTipo(x.n)};return x});
+const dLe=box=>[...box.querySelectorAll('.dlin')].map(l=>{const x={n:l.querySelector('.dsub').value,v:num((l.querySelector('.dval')||{}).value||'')};const ini=(l.querySelector('.dlpi')||{}).value||mesHoje,fi=(l.querySelector('.dlpf2')||{}).value;let pn=parseInt((l.querySelector('.dlpn')||{}).value);if(!(pn>0)&&fi&&difM(ini,fi)>=0)pn=difM(ini,fi)+1;const dv=parseInt((l.querySelector('.dven')||{}).value);if(dv>=1&&dv<=31)x.d=dv;if(l.dataset.p&&pn>0)x.p={n:pn,inicio:ini,tipo:pTipo(x.n)};return x});
 function editar(el){
   if(todos()||el.querySelector('input'))return;
   const c=catDe(el);if(!c)return;const tipo=el.dataset.e;const sb=c.subs.find(x=>x.id===el.dataset.s);
@@ -378,7 +379,8 @@ const fecharFab=()=>{$('fabMenu').hidden=true;$('fab').setAttribute('aria-expand
 $('fab').onclick=e=>{e.stopPropagation();const ab=$('fabMenu').hidden;$('fabMenu').hidden=!ab;$('fab').setAttribute('aria-expanded',String(ab));if(ab)$('fNovo').focus()};
 document.addEventListener('click',e=>{if(!e.target.closest('#fabMenu,#fab'))fecharFab()});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('fabMenu').hidden){fecharFab();$('fab').focus()}});
-$('fNovo').onclick=()=>{fecharFab();novoTitulo()};
+$('fOff').onclick=()=>{$('fCfg').click();setTimeout(()=>{const b=$('offBx');if(!b)return;b.scrollIntoView({block:'center',behavior:'smooth'});b.click()},60)};
+$('fNovo').onclick=()=>{fecharFab();if(location.hash&&location.hash!=='#despesas'){location.hash='#despesas'}rota();qLimpa();$('qForm').hidden=false;$('qBtn').hidden=true;$('qForm').scrollIntoView({block:'start',behavior:'smooth'});$('qT').focus({preventScroll:true})};
 $('fRel').onclick=()=>{fecharFab();relatorio();$('dRel').showModal()};
 $('xRel').onclick=()=>$('dRel').close();
 function relatorio(){
@@ -471,10 +473,11 @@ function festaSe(c,m){if(quitado(c)&&addM(c.parc.inicio,c.parc.n-1)===m)toast('�
 
 /* avisos de vencimento: só no mês de hoje */
 function avisos(){const p=P0();if(!p)return[];const d=+hoje().slice(8);
-  return comMes(mesHoje,()=>p.cats.filter(c=>venceDia(c)&&temConta(c)&&!pagaC(c,mesHoje)).map(c=>({c,fal:venceDia(c)-d,v:tCat(c)})).filter(x=>x.fal<=5).sort((a,b)=>a.fal-b.fal))}
-const avMsg=x=>{const d=venceDia(x.c),a=-x.fal;return x.fal<0?`Venceu no dia ${d}, já são ${a} ${a===1?'dia':'dias'} de atraso. Pague o quanto antes para evitar multa e juros.`:x.fal===0?`Vence hoje, dia ${d}. Pague hoje para não atrasar.`:x.fal===1?`Vence amanhã, dia ${d}. Deixe o dinheiro separado.`:`Vence daqui a ${x.fal} dias, no dia ${d}.`};
-const avHtml=l=>l.map(x=>`<div class="av${x.fal<0?' at':''}"><span class="avt"><b>${x.c.ic?esc(x.c.ic)+' ':''}${esc(x.c.nome)}</b>${x.v?`<strong class="avv">${brl(x.v)}</strong>`:''}<small class="avx">${avMsg(x)}</small></span><button type="button" data-pgav="${x.c.id}">Marcar paga</button></div>`).join('');
+  return comMes(mesHoje,()=>p.cats.filter(c=>venceDia(c)&&temConta(c)&&!pagaC(c,mesHoje)).map(c=>({c,fal:venceDia(c)-d,v:tCat(c)})).concat(p.cats.flatMap(c=>dvl(c).filter(x=>x.d&&!(x.p&&x.p.inicio&&!pAtivo(x.p,mesHoje))&&!adFora(c,x.n)&&!dPg(c,x.n)).map(x=>({c,s:x.n,dd:x.d,fal:x.d-d,v:x.v})))).filter(x=>x.fal<=5).sort((a,b)=>a.fal-b.fal))}
+const avMsg=x=>{const d=x.dd||venceDia(x.c),a=-x.fal;return x.fal<0?`Venceu no dia ${d}, já são ${a} ${a===1?'dia':'dias'} de atraso. Pague o quanto antes para evitar multa e juros.`:x.fal===0?`Vence hoje, dia ${d}. Pague hoje para não atrasar.`:x.fal===1?`Vence amanhã, dia ${d}. Deixe o dinheiro separado.`:`Vence daqui a ${x.fal} dias, no dia ${d}.`};
+const avHtml=l=>l.map(x=>`<div class="av${x.fal<0?' at':''}"><span class="avt"><b>${x.c.ic?esc(x.c.ic)+' ':''}${esc(x.c.nome)}${x.s?' · '+esc(x.s):''}</b>${x.v?`<strong class="avv">${brl(x.v)}</strong>`:''}<small class="avx">${avMsg(x)}</small></span><button type="button" data-pgav="${x.c.id}"${x.s?` data-pgs="${esc(x.s)}"`:''}>Marcar paga</button></div>`).join('');
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-pgav]');if(!b)return;const c=P0().cats.find(x=>x.id===b.dataset.pgav);if(!c)return;
+  if(b.dataset.pgs){const n=b.dataset.pgs;c.dpg=c.dpg||{};const L=c.dpg[mesHoje]=c.dpg[mesHoje]||[];if(!L.includes(n))L.push(n);save();render();toast(n+' marcada como paga',false,1800);return}
   if(c.parc){c.parc.pg[mesHoje]=true;festaSe(c,mesHoje)}else{c.pg=c.pg||{};c.pg[mesHoje]=true}save();render();if(!quitado(c))toast(c.nome+' marcada como paga',true)});
 
 let simSt={};
@@ -552,7 +555,7 @@ function renderPainel(p,avl){
   // calendário
   const[y,m]=mesAtual.split('-').map(Number),nd=new Date(y,m,0).getDate(),pri=new Date(y,m-1,1).getDay(),dh=mesAtual===mesHoje?+hoje().slice(8):0;
   const ev={},pe=(d,t,ok)=>{d=Math.min(d,nd);(ev[d]=ev[d]||[]).push(`<span${ok?' class="ok"':''}>${esc(t)}</span>`)};
-  for(const c of p.cats){const d=venceDia(c);if(d&&temConta(c))pe(d,c.nome,pagaC(c,mesAtual))}
+  for(const c of p.cats){const d=venceDia(c);if(d&&temConta(c))pe(d,c.nome,pagaC(c,mesAtual));for(const x of dvl(c))if(x.d&&!(x.p&&x.p.inicio&&!pAtivo(x.p,mesAtual))&&!adFora(c,x.n))pe(x.d,c.nome+' · '+x.n,dPg(c,x.n))}
   for(const r of p.rendas)if(vezes(r)){if(r.freq==='mensal')pe(r.dia,'💰 '+r.nome);else if(r.freq==='quinzenal'){pe(r.dia,'💰 '+r.nome);pe(r.dia2,'💰 '+r.nome)}}
   let cal=['D','S','T','Q','Q','S','S'].map(x=>`<b>${x}</b>`).join('')+'<div class="vz"></div>'.repeat(pri);
   for(let d=1;d<=nd;d++)cal+=`<div class="${d===dh?'hj':''}">${d}${(ev[d]||[]).join('')}</div>`;
@@ -616,6 +619,7 @@ const ajModo=c=>{const ds=dvl(c);if(c.parc)return['parc',+c.parc.valor||0,'Valor
   return['mes',Math.round(tSub(c.subs[0])*100)/100,'Valor em '+mesNome(mesAtual),'']};
 function abrirAj(id){const p=P0(),c=p.cats.find(x=>x.id===id);if(!c)return;ajId=id;const f=$('fAj');f.reset();$('ajT').textContent='Ajustes de '+c.nome;
   {const [m,v,l,h]=ajModo(c);ajMd=m;ajV0=Math.round(v*100)/100;$('ajVl').hidden=m==='subs';$('ajVlT').textContent=l;$('ajV').value=v>0?dvR(v):'';$('ajVh').textContent=h;$('ajVh').hidden=!h}
+  $('ajDia').value=venceDia(c)||'';
   fv(f,'nm').value=c.nome||'';dEd($('ajDs'),ajMd==='vp'?dvl(c):comVp(c));fv(f,'ic').value=c.ic||'';$('ajVp').value=c.vp>0?brl(c.vp):'';$('icP').hidden=true;const r=f.querySelector(`input[name="cor"][value="${kc(c,p.cats.indexOf(c))}"]`);if(r)r.checked=true;
   $('ajNmT').textContent=c.nome||'Sem nome';$('ajNmL').hidden=true;$('ajNmB').setAttribute('aria-expanded','false');
   ajComp=c.comp?.[mesAtual]??null;$('ajMes').textContent=mesNome(mesAtual);mostraComp();$('dAj').showModal()}
@@ -626,7 +630,7 @@ $('fAj').addEventListener('submit',e=>{e.preventDefault();const f=e.target,c=P0(
   {const nn=fv(f,'nm').value.trim();if(nn)c.nome=nn;const ov=+c.vp||0,nv=(ajMd==='vp'?vN:0)+vpDe($('ajDs'));if(nv>0){c.vp=nv;if(!c.fixa)fxIni(c)}else delete c.vp;const la=dLe($('ajDs'));setDl(c,la);if(!(nv>0)&&ov>0&&!dsSoma(la.filter(x=>x.n.trim())))delete c.fixa}
   if(vMud){if(ajMd==='parc'&&vN>0)c.parc.valor=vN;
     else if(ajMd==='fixa'){if(vN>0)c.fixa=vN;else delete c.fixa}
-    else if(ajMd==='mes'){const sb=c.subs[0];sb.gastos=sb.gastos.filter(g=>!g.data.startsWith(mesAtual));if(vN>0)sb.gastos.push({id:uid(),valor:vN,data:dataLanc(c)})}}c.ic=fv(f,'ic').value.trim();const cr=f.querySelector('input[name="cor"]:checked');if(cr)c.cor=+cr.value;
+    else if(ajMd==='mes'){const sb=c.subs[0];sb.gastos=sb.gastos.filter(g=>!g.data.startsWith(mesAtual));if(vN>0)sb.gastos.push({id:uid(),valor:vN,data:dataLanc(c)})}}{const dv=parseInt($('ajDia').value),okd=dv>=1&&dv<=31;if(c.parc){if(okd)c.parc.dia=dv}else if(c.cart){if(okd)c.cart.vence=dv}else if(okd)c.venc=dv;else delete c.venc}c.ic=fv(f,'ic').value.trim();const cr=f.querySelector('input[name="cor"]:checked');if(cr)c.cor=+cr.value;
   c.comp=c.comp||{};if(ajComp)c.comp[mesAtual]=ajComp;else delete c.comp[mesAtual];
   save();render();$('dAj').close();toast('Título salvo com sucesso!',false,2000)});
 $('xAj').onclick=()=>$('dAj').close();
@@ -926,6 +930,13 @@ const qModo=m=>{qMd=m;const tem=!!$('qT').value.trim();$('qEsc').hidden=qPar||!(
   document.querySelectorAll('[data-qe]').forEach(b=>{b.classList.toggle('on',b.dataset.qe===m);b.setAttribute('aria-pressed',b.dataset.qe===m)})};
 const qLimpa=()=>{qEd=null;['qT','qTv','qV','qD','qN'].forEach(i=>$(i).value='');myS('qIni','');myS('qFim','');$('qPInfo').textContent='';dEd($('qDs'),[]);qSetP(false);qModo('')};$('qDa').onclick=()=>dLin($('qDs')).focus();$('qD').addEventListener('input',()=>{if(!qPar)$('qPq').hidden=$('qVr').hidden||!$('qD').value.trim()});
 $('qT').addEventListener('input',()=>{if(!qMd)qModo('')});
+$('qT').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();if(!$('qT').value.trim())return;
+  if(qPar){$('qV').focus();return}if(qMd==='sub'){const s=$('qDs').querySelector('.dsub');if(s)s.focus();return}
+  if(qMd==='val'){$('qV').focus();return}const b=document.querySelector('[data-qe="val"]');if(b)b.click()});
+$('qD').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();$('qD').dispatchEvent(new Event('input',{bubbles:true}));
+  if(qPar){$('qN').focus();return}const b=$('qPq').querySelector('[data-qp="1"]');if(b&&!$('qPq').hidden)b.focus();else $('qOk').focus()});
+$('qN').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();$('qN').dispatchEvent(new Event('input',{bubbles:true}));$('qOk').focus()});
+$('qV').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();const d=$('qD');if(d&&!d.closest('[hidden]')){d.focus();try{d.select()}catch(_){}}});
 document.querySelectorAll('[data-qe]').forEach(b=>b.onclick=()=>{const m=b.dataset.qe;if(m===qMd)return;
   if(m==='sub'){$('qV').value='';dEd($('qDs'),[]);qModo('sub');dLin($('qDs')).focus()}
   else{dEd($('qDs'),[]);qModo('val');$('qV').focus()}});

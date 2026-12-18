@@ -733,4 +733,21 @@ body.tour-build #tour .tz{box-shadow:0 0 0 9999px rgba(10,20,14,.45)}
 #tour .td{margin:0 0 16px;font-size:17px;line-height:1.5}
 body.escuro #tour h2{color:#8ee0a6}
 body[class*="tz-"] #tour h2{color:var(--zac,#8ee0a6)}
+/* subtítulo: nome mais curto e quadradinho da data de vencimento ao lado */
+.dlin .dsub{flex:1 1 0;min-width:0}
+.dlin .dven{order:0;flex:0 0 150px;width:150px;font:inherit;font-size:16px;min-height:40px;padding:6px 8px;border:1px solid #c7c7c7;border-radius:8px;text-align:center}
+.dlin .dven::placeholder{font-size:13px}
+@media(max-width:480px){.dlin .dsub{flex:1 1 0}.dlin .dven{flex:0 0 44%;width:44%}}
+/* rótulos em cima da data e do valor do subtítulo */
+.dlin{align-items:flex-end}
+.dlab{display:grid;gap:3px;font-size:12.5px;font-weight:600;color:#4b5d51;min-width:0}
+.dlin .dlv{order:0;flex:0 0 150px}.dlv .dven{width:100%;flex:none}
+.dlin .dlva{order:1;flex:0 0 112px}.dlva .dval{width:100%;flex:none}
+@media(min-width:900px){.dlin .dlva{flex-basis:150px}}
+@media(max-width:480px){.dlin .dlv{flex:0 0 44%}.dlv .dven{width:100%}.dlin .dlva{flex:1 1 auto}}
+.dlin.lp .dlbx .dsub{width:100%}
+body.escuro .dlab{color:#b9c4bc}body.escuro[class*="tz-"] .dlab{color:var(--zt2)}
 @media(max-width:380px){#tour h2{font-size:21px}#tour .td{font-size:16px}#tour .tb{padding:16px}}
+
+/* dia de vencimento do subtítulo na lista */
+.dsn .dsd{display:block;font-size:12.5px;font-weight:600;opacity:.85}
