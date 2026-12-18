@@ -838,3 +838,5 @@ body.escuro .xl td.fp,body.escuro .xl td.atr,body.escuro .rel .neg>span:last-chi
 body.escuro .dsr.pg .dsv,body.escuro .dsr.pg .dsn{opacity:.75}
 body.escuro .kpis span,body.escuro small,body.escuro .lbl{color:#c4cec7}
 body.escuro[class*="tz-"] .kpis span,body.escuro[class*="tz-"] small,body.escuro[class*="tz-"] .lbl{color:var(--zt2)}
+
+#instG.ig-baixodir .igseta{display:block;bottom:max(6px,env(safe-area-inset-bottom));right:max(14px,env(safe-area-inset-right));transform:rotate(180deg);animation:igBaixo 1s ease-in-out infinite}

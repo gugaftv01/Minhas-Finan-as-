@@ -1,7 +1,7 @@
 {
 const KEY='minhas-financas-v3';
 /* versão dos arquivos (igual à do index.html e do sw.js) e avisos de atraso na lista desligados por enquanto */
-const VER='45',MOSTRA_ATR=false;
+const VER='46',MOSTRA_ATR=false;
 /* títulos iniciais: vazio, as perguntas do primeiro acesso montam tudo */
 const PADRAO=[];
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -763,11 +763,10 @@ const ehApp=()=>!!(window.matchMedia&&matchMedia('(display-mode: standalone)').m
 const ehIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const ehPC=()=>!ehIOS()&&!/android|mobi/i.test(navigator.userAgent);
 const instTit=()=>ehPC()?'Instale no computador':'Coloque na tela do celular';
-const instTxt=()=>ehIOS()?'No iPhone ou iPad, pelo Safari: 1) toque em Compartilhar (o quadrado com a seta para cima, embaixo ou no topo da tela); 2) role e toque em "Adicionar à Tela de Início"; 3) toque em Adicionar. O ícone aparece junto dos seus apps.':ehPC()?(/safari/i.test(navigator.userAgent)&&!/chrome|chromium|edg/i.test(navigator.userAgent)?'No Mac: no menu Arquivo do Safari, escolha "Adicionar ao Dock".':'No computador: clique no ícone de instalar no fim da barra de endereço, ou no menu ⋮ e em "Instalar Minhas finanças". Funciona no Chrome e no Edge.'):'No Android: toque no menu ⋮ do navegador e depois em "Instalar app" ou "Adicionar à tela inicial".';
+const instTxt=()=>navInst().P.map((x,k)=>(k+1)+') '+x.t.replace(/^Toque|^Clique/,m=>m.toLowerCase())).join('; ')+'.';
 function ofereceInst(){if(cfg.instOf||ehApp())return;cfg.instOf=true;saveCfg();const b=$('instB');
   if(instEv){$('instBD').textContent='Abre como um aplicativo, com o ícone da carteira.';$('instBOk').hidden=false}
-  else if(ehIOS()){$('instBD').textContent='No iPhone: toque em Compartilhar (o quadrado com a seta) e depois em "Adicionar à Tela de Início".';$('instBOk').hidden=true}
-  else{$('instBD').textContent=instTxt();$('instBOk').hidden=true}
+    else{$('instBD').textContent=instTxt();$('instBOk').hidden=true}
   $('instBNao').textContent=$('instBOk').hidden?'Entendi':'Agora não';b.hidden=false}
 $('instBOk').onclick=async()=>{$('instB').hidden=true;if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$('cIns').hidden=true};
 $('instBNao').onclick=()=>{$('instB').hidden=true};
@@ -795,13 +794,30 @@ $('fIns').onclick=async()=>{fecharFab();if(ehApp()){toast('O app já está na te
   if(instEv){instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$('cIns').hidden=true;return}
   guiaInst()};
 /* guia com setas: primeiro o menu do navegador, depois a opção certa */
-function guiaInst(){const ua=navigator.userAgent,ios=ehIOS(),pc=ehPC(),mac=pc&&/safari/i.test(ua)&&!/chrome|chromium|edg/i.test(ua);
-  const P=ios?[{s:'baixo',t:'Toque em Compartilhar',d:'É o quadrado com a seta para cima, na barra do Safari, embaixo da tela. A seta branca mostra onde fica.'},{t:'Toque em "Adicionar à Tela de Início"',d:'Se não aparecer, role a lista para baixo. Depois toque em Adicionar, no canto de cima.',m:['Copiar','Adicionar aos Favoritos','Adicionar à Tela de Início','Imprimir'],i:2}]
-   :mac?[{s:'esq',t:'Clique em Arquivo',d:'No menu do Safari, no alto da tela. A seta branca mostra onde fica.'},{t:'Clique em "Adicionar ao Dock"',d:'Depois clique em Adicionar. O app aparece no Dock.',m:['Nova Janela','Compartilhar','Adicionar ao Dock','Imprimir'],i:2}]
-   :pc?[{s:'dir',t:'Clique nos três pontinhos ⋮',d:'No canto de cima, à direita do Chrome ou do Edge. A seta branca mostra onde fica.'},{t:'Clique em "Instalar Minhas finanças"',d:'No Chrome ele fica dentro de "Transmitir, salvar e compartilhar". Depois clique em Instalar.',m:['Nova guia','Histórico','Transmitir, salvar e compartilhar','Instalar Minhas finanças'],i:3}]
-   :[{s:'dir',t:'Toque nos três pontinhos ⋮',d:'No canto de cima, à direita do navegador. A seta branca mostra onde fica.'},{t:'Toque em "Adicionar à tela inicial"',d:'Em alguns celulares o nome é "Instalar app". Depois toque em Adicionar.',m:['Nova guia','Favoritos','Histórico','Adicionar à tela inicial'],i:3}];
+/* qual navegador e qual sistema: cada um tem o seu caminho para pôr o app na tela */
+function navInst(){const ua=navigator.userAgent,ios=ehIOS(),ipad=/ipad/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/android/i.test(ua);
+  const tela='Adicionar à Tela de Início',fim='Depois toque em Adicionar, no canto de cima.';
+  const lista=(i,o)=>{const m=['Copiar','Adicionar aos Favoritos',tela,'Imprimir'];return{m:m,i:2,...o}};
+  if(/FBAN|FBAV|Instagram|Line\/|WhatsApp|TikTok/i.test(ua))return{n:'este app',P:[{s:'dir',t:'Abra no navegador',d:'Você está dentro de outro app. Toque nos três pontinhos, no canto de cima, e escolha abrir no '+(ios?'Safari':'Chrome')+'. Depois toque de novo em Adicionar app na tela inicial.'}]};
+  if(ios){
+    if(/CriOS/i.test(ua))return{n:'Chrome no iPhone',P:[{s:'dir',t:'Toque em Compartilhar',d:'É o quadrado com a seta para cima, dentro da barra de endereço, no lado direito. Se a barra estiver embaixo, ele fica lá.'},lista(0,{t:'Toque em "'+tela+'"',d:'Role a lista para baixo se não aparecer. '+fim})]};
+    if(/EdgiOS/i.test(ua))return{n:'Edge no iPhone',P:[{s:'baixo',t:'Toque nos três pontinhos ···',d:'No meio da barra de baixo do Edge.'},{t:'Toque em Compartilhar',d:'É o quadrado com a seta para cima.',m:['Nova guia','Favoritos','Compartilhar','Configurações'],i:2},lista(0,{t:'Toque em "'+tela+'"',d:'Role a lista para baixo se não aparecer. '+fim})]};
+    if(/FxiOS/i.test(ua))return{n:'Firefox no iPhone',P:[{s:'baixodir',t:'Toque no menu ☰',d:'As três linhas no canto de baixo, à direita.'},{t:'Toque em Compartilhar',d:'É o quadrado com a seta para cima.',m:['Favoritos','Histórico','Compartilhar','Configurações'],i:2},lista(0,{t:'Toque em "'+tela+'"',d:'Role a lista para baixo se não aparecer. '+fim})]};
+    if(/OPiOS|OPT\/|DuckDuckGo|GSA\//i.test(ua))return{n:'este navegador',P:[{s:'dir',t:'Toque em Compartilhar',d:'É o quadrado com a seta para cima, no menu do navegador.'},lista(0,{t:'Toque em "'+tela+'"',d:'Se não aparecer, abra o site no Safari e faça por lá. '+fim})]};
+    return{n:ipad?'Safari no iPad':'Safari no iPhone',P:[{s:ipad?'dir':'baixodir',t:'Toque em Compartilhar',d:ipad?'É o quadrado com a seta para cima, no canto de cima, à direita.':'É o quadrado com a seta para cima. Nos iPhones mais novos, ele fica dentro dos três pontinhos ···, do lado do endereço.'},lista(0,{t:'Toque em "'+tela+'"',d:'Role a lista para baixo se não aparecer. Deixe ligado "Abrir como app Web". '+fim})]}}
+  if(and){
+    if(/SamsungBrowser/i.test(ua))return{n:'Samsung Internet',P:[{s:'baixodir',t:'Toque no menu ☰',d:'As três linhas no canto de baixo, à direita.'},{t:'Toque em "Adicionar página a"',d:'Fica na lista do menu.',m:['Favoritos','Histórico','Adicionar página a','Configurações'],i:2},{t:'Toque em "Tela inicial"',d:'Depois toque em Adicionar.',m:['Favoritos','Acesso rápido','Tela inicial'],i:2}]};
+    if(/EdgA/i.test(ua))return{n:'Edge no Android',P:[{s:'baixo',t:'Toque no menu ☰',d:'As três linhas no meio da barra de baixo do Edge.'},{t:'Toque em "Adicionar ao telefone"',d:'Depois toque em Instalar ou Adicionar.',m:['Favoritos','Histórico','Adicionar ao telefone','Configurações'],i:2}]};
+    if(/Firefox/i.test(ua))return{n:'Firefox no Android',P:[{s:'dir',t:'Toque nos três pontinhos ⋮',d:'No canto de cima, à direita. Se a barra estiver embaixo, ele fica lá.'},{t:'Toque em "Adicionar à tela inicial"',d:'Em algumas versões o nome é "Adicionar app à tela inicial". Depois toque em Adicionar.',m:['Favoritos','Histórico','Adicionar à tela inicial','Configurações'],i:2}]};
+    if(/OPR\//i.test(ua))return{n:'Opera',P:[{s:'dir',t:'Toque nos três pontinhos ⋮',d:'No canto de cima, à direita.'},{t:'Toque em "Tela inicial"',d:'Depois toque em Adicionar.',m:['Favoritos','Histórico','Tela inicial','Configurações'],i:2}]};
+    return{n:'Chrome no Android',P:[{s:'dir',t:'Toque nos três pontinhos ⋮',d:'No canto de cima, à direita do Chrome.'},{t:'Toque em "Adicionar à tela inicial"',d:'Em alguns celulares o nome é "Instalar app". Depois toque em Instalar.',m:['Nova guia','Histórico','Adicionar à tela inicial','Configurações'],i:2}]}}
+  if(/Edg\//i.test(ua))return{n:'Edge no computador',P:[{s:'dir',t:'Clique nos três pontinhos ···',d:'No canto de cima, à direita do Edge.'},{t:'Clique em Aplicativos',d:'Fica na lista do menu.',m:['Nova guia','Favoritos','Aplicativos','Configurações'],i:2},{t:'Clique em "Instalar este site como um aplicativo"',d:'Depois clique em Instalar.',m:['Exibir aplicativos','Instalar este site como um aplicativo'],i:1}]};
+  if(/Firefox/i.test(ua))return{n:'Firefox no computador',P:[{t:'O Firefox não instala sites como app',d:'Abra minhasfinancas.guga-sites.com.br no Chrome ou no Edge e toque de novo em Adicionar app na tela inicial. Os seus dados entram junto quando você fizer login.'}]};
+  if(/safari/i.test(ua)&&!/chrome|chromium/i.test(ua))return{n:'Safari no Mac',P:[{s:'esq',t:'Clique em Arquivo',d:'No menu do Safari, no alto da tela.'},{t:'Clique em "Adicionar ao Dock"',d:'Depois clique em Adicionar. O app aparece no Dock.',m:['Nova Janela','Compartilhar','Adicionar ao Dock','Imprimir'],i:2}]};
+  return{n:'Chrome no computador',P:[{s:'dir',t:'Clique nos três pontinhos ⋮',d:'No canto de cima, à direita do Chrome. Se aparecer um ícone de instalar no fim da barra de endereço, pode clicar nele direto.'},{t:'Clique em "Transmitir, salvar e compartilhar"',d:'Fica na lista do menu.',m:['Nova guia','Histórico','Transmitir, salvar e compartilhar','Configurações'],i:2},{t:'Clique em "Instalar página como app"',d:'Depois clique em Instalar.',m:['Criar atalho','Instalar página como app'],i:1}]}}
+function guiaInst(){const N=navInst(),P=N.P;
   const SETA='<svg class="igs" viewBox="0 0 60 40" aria-hidden="true"><path d="M2 20 L24 4 V14 H58 V26 H24 V36 Z" fill="#1e8e3e"/></svg>';
-  let n=0;const g=$('instG'),dz=()=>{const x=P[n];g.className=x.s?'ig-'+x.s:'';$('igN').textContent=`Passo ${n+1} de ${P.length}`;$('igT').textContent=x.t;$('igD').textContent=x.d;$('igMenu').hidden=!x.m;$('igMenu').innerHTML=x.m?x.m.map((t,i)=>`<div class="${i===x.i?'on':''}">${esc(t)}${i===x.i?SETA:''}</div>`).join(''):'';$('igVolta').textContent=n?'Voltar':'Fechar';$('igVai').textContent=n<P.length-1?'Próximo':'Entendi'};
+  let n=0;const g=$('instG'),dz=()=>{const x=P[n];g.className=x.s?'ig-'+x.s:'';$('igN').textContent=`${N.n} · passo ${n+1} de ${P.length}`;$('igT').textContent=x.t;$('igD').textContent=x.d;$('igMenu').hidden=!x.m;$('igMenu').innerHTML=x.m?x.m.map((t,i)=>`<div class="${i===x.i?'on':''}">${esc(t)}${i===x.i?SETA:''}</div>`).join(''):'';$('igVolta').textContent=n?'Voltar':'Fechar';$('igVai').textContent=n<P.length-1?'Próximo':'Entendi'};
   $('igVolta').onclick=()=>{if(n){n--;dz()}else g.hidden=true};$('igVai').onclick=()=>{if(n<P.length-1){n++;dz()}else g.hidden=true};
   g.onkeydown=e=>{if(e.key==='Escape')g.hidden=true};dz();g.hidden=false;$('igVai').focus()}
 
