@@ -19,14 +19,20 @@ else{
   window.mfSairInativo=async()=>{if(!auth.currentUser)return;clearTimeout(tm);if(ref&&pronto)try{await F.setDoc(ref,{dados:window.mfDados(),atualizado:Date.now()})}catch(e){}
     try{sessionStorage.removeItem('mf-intro');sessionStorage.setItem('mf-saiu','1')}catch(e){}await A.signOut(auth);window.mfLimpar();location.reload()};
   /* lembrete semanal por e-mail: fica em lembretes/{uid}, só com "ativo" e "atualizado"; o e-mail vem da conta Google, nunca é digitado */
-  const LT='Toda segunda de manhã chega um e-mail curtinho no seu Gmail para você deixar as finanças em dia. Dá para desligar quando quiser.';
+  const LT='Todo domingo e toda segunda de manhã chega um e-mail curtinho no seu Gmail para você deixar as finanças em dia. Dá para desligar quando quiser.';
   let lref=null;const lTxt=t=>{$('cLembTxt').textContent=t||LT};
-  const lGrava=async on=>{if(!lref)return false;try{await F.setDoc(lref,{ativo:!!on,atualizado:Date.now()});$('cLembOn').checked=!!on;lTxt(on?'Pronto! Toda segunda de manhã chega o lembrete no seu e-mail.':'Lembrete desligado. Você não vai mais receber esse e-mail.');return true}
+  const lGrava=async on=>{if(!lref)return false;try{await F.setDoc(lref,{ativo:!!on,atualizado:Date.now()});$('cLembOn').checked=!!on;lTxt(on?'Pronto! Todo domingo e toda segunda de manhã chega o lembrete no seu e-mail.':'Lembrete desligado. Você não vai mais receber esse e-mail.');return true}
     catch(e){$('cLembOn').checked=!on;lTxt('O lembrete ainda não está disponível. Tente de novo mais tarde.');return false}};
   $('cLembOn').onchange=e=>lGrava(e.target.checked);
+  /* pergunta uma vez para quem nunca respondeu (sem documento em lembretes/{uid}); espera o tutorial e as janelas fecharem */
+  const lPerg=()=>{let n=0;const tenta=()=>{if(!lref)return;const dl=$('dLembP');if(dl.open)return;
+      if(document.getElementById('tour')||document.getElementById('intro')||document.querySelector('dialog[open]')||!$('instG').hidden){if(++n<400)setTimeout(tenta,1500);return}
+      dl.showModal()};setTimeout(tenta,1500)};
+  $('lpSim').onclick=async()=>{$('dLembP').close();const ok=await lGrava(true);window.mfToast&&window.mfToast(ok?'Pronto! Todo domingo e toda segunda de manhã chega o lembrete no seu e-mail.':'O lembrete ainda não está disponível. Tente de novo mais tarde.',5000)};
+  $('lpNao').onclick=async()=>{$('dLembP').close();const ok=await lGrava(false);window.mfToast&&window.mfToast(ok?'Tudo bem. Se mudar de ideia, é só ligar em Configurações.':'Não consegui salvar sua resposta agora.',4000)};
   const lAbre=async u=>{lref=F.doc(db,'lembretes',u.uid);$('cLemb').hidden=false;lTxt();
     let sair=false;try{const q=new URLSearchParams(location.search);sair=q.get('lembrete')==='sair';if(sair){q.delete('lembrete');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
-    try{const d=await F.getDoc(lref);$('cLembOn').checked=!!(d.exists()&&d.data().ativo)}catch(e){$('cLembOn').checked=false}
+    try{const d=await F.getDoc(lref);$('cLembOn').checked=!!(d.exists()&&d.data().ativo);if(!d.exists()&&!sair)lPerg()}catch(e){$('cLembOn').checked=false}
     if(sair){const ok=await lGrava(false);window.mfToast&&window.mfToast(ok?'Pronto, você não vai mais receber o lembrete semanal.':'Não consegui desligar o lembrete agora. Tente em Configurações.',5000)}};
   A.getRedirectResult(auth).catch(e=>gmsg('Não consegui entrar: '+e.message));
   A.onAuthStateChanged(auth,async u=>{pronto=false;ref=null;lref=null;$('cLemb').hidden=true;$('nvSair').hidden=!u;

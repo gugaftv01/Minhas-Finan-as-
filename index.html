@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=48">
+<link rel="stylesheet" href="style.css?v=49">
 </head>
 <body>
 
@@ -229,7 +229,7 @@
     <div id="cNuvem"><h3>Conta Google</h3><p id="nvTxt">Entre com o Google para guardar seus dados na nuvem e abrir em qualquer aparelho.</p>
       <div class="row2"><button type="button" class="pri" id="nvEntrar">Entrar com Google</button><button type="button" id="nvSair" hidden>Sair</button></div></div>
     <div id="cLemb" hidden><h3>Lembrete semanal</h3><label class="ckb"><input type="checkbox" id="cLembOn"> Receber lembrete semanal por e-mail</label>
-      <p class="tzd" id="cLembTxt" role="status">Toda segunda de manhã chega um e-mail curtinho no seu Gmail para você deixar as finanças em dia. Dá para desligar quando quiser.</p></div>
+      <p class="tzd" id="cLembTxt" role="status">Todo domingo e toda segunda de manhã chega um e-mail curtinho no seu Gmail para você deixar as finanças em dia. Dá para desligar quando quiser.</p></div>
     <div><button type="button" id="cRefaz">Ver o tutorial de novo</button><button type="button" id="cTeste" hidden>Teste</button></div>
     <div><h3>Usar sem internet</h3><p>O site fica guardado no celular e abre mesmo sem internet. O que você mudar sem internet fica salvo aqui e vai para a nuvem sozinho quando a internet voltar.</p>
       <p class="offst" id="offSt" role="status"></p>
@@ -258,6 +258,12 @@
   <div class="onbDots" id="onbDots" aria-hidden="true"></div>
   <div id="onbC"></div>
   <div class="acoes"><button type="button" id="onbVolta">Voltar</button><button type="button" class="pri" id="onbVai">Próximo</button></div>
+</dialog>
+
+<dialog id="dLembP" aria-labelledby="lpT">
+  <div class="dh"><h2 id="lpT">Quer receber um lembrete por e-mail toda semana?</h2></div>
+  <p class="tzd">Todo domingo e toda segunda de manhã chega um e-mail curtinho no seu Gmail para você deixar as finanças em dia. Dá para desligar quando quiser em Configurações.</p>
+  <div class="acoes"><button type="button" id="lpNao">Agora não</button><button type="button" class="pri" id="lpSim">Sim, quero</button></div>
 </dialog>
 
 <div class="instb" id="instB" hidden role="dialog" aria-labelledby="instBT"><span class="logo" aria-hidden="true"><img src="icon-192.png" alt="" width="40" height="40"></span><div><b id="instBT">Coloque na tela do celular</b><p id="instBD">Abre como um aplicativo, com o ícone da carteira.</p><div class="row2"><button type="button" class="pri" id="instBOk">📲 Adicionar à tela inicial</button><button type="button" id="instBNao">Agora não</button></div></div></div>
@@ -356,7 +362,7 @@
   </form>
 </dialog>
 
-<script src="app.js?v=48" defer></script>
-<script type="module" src="nuvem.js?v=48"></script>
+<script src="app.js?v=49" defer></script>
+<script type="module" src="nuvem.js?v=49"></script>
 </body>
 </html>
