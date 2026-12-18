@@ -679,3 +679,12 @@ body.escuro[class*="tz-"] .gb .b,body.escuro[class*="tz-"] .prog{background:var(
 body.escuro #tour .tb{background:#1b231e;color:#e7ece8}body.escuro #tour .td{color:#b9c4bc}
 @media(prefers-reduced-motion:reduce){#tour .tz,#tour .tb,.tour-on{transition:none;animation:none}}
 #qVr{grid-template-columns:1fr 1fr;align-items:end}
+/* texto digitado sempre visível */
+input:not([type=checkbox]):not([type=radio]):not([type=range]),select,textarea{color:#1a1a1a;-webkit-text-fill-color:#1a1a1a;caret-color:#1a1a1a;opacity:1}
+input::placeholder,textarea::placeholder{color:#7d8580;-webkit-text-fill-color:#7d8580;opacity:1}
+body.escuro input:not([type=checkbox]):not([type=radio]):not([type=range]),body.escuro select,body.escuro textarea{color:#eef2ef!important;-webkit-text-fill-color:#eef2ef!important;caret-color:#eef2ef;background-color:#1f2622!important}
+body.escuro input::placeholder,body.escuro textarea::placeholder{color:#93a098!important;-webkit-text-fill-color:#93a098!important}
+body.escuro[class*="tz-"] input:not([type=checkbox]):not([type=radio]):not([type=range]),body.escuro[class*="tz-"] select,body.escuro[class*="tz-"] textarea{color:var(--ztx)!important;-webkit-text-fill-color:var(--ztx)!important;caret-color:var(--ztx);background-color:var(--zfi)!important}
+body.escuro select option{background:#1f2622;color:#eef2ef}
+input:-webkit-autofill{-webkit-text-fill-color:#1a1a1a!important;box-shadow:0 0 0 40px #fff inset}
+body.escuro input:-webkit-autofill{-webkit-text-fill-color:#eef2ef!important;box-shadow:0 0 0 40px #1f2622 inset}
