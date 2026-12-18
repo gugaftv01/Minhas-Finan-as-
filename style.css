@@ -766,6 +766,12 @@ body.escuro .dlab{color:#b9c4bc}body.escuro[class*="tz-"] .dlab{color:var(--zt2)
 .fabmenu #fCfg{margin-top:9px}
 .fabmenu #fCfg::before{content:'';position:absolute;left:14px;right:14px;top:-5px;height:1px;background:#e3ebe5}
 @keyframes fabIn{from{opacity:0;transform:translateY(8px) scale(.96)}to{opacity:1;transform:none}}
+.fabmenu button .fmi{flex:0 0 32px;width:32px;height:32px;display:grid;place-items:center;border-radius:10px;background:#eef7f0;font-size:18px;line-height:1}
+.fabmenu button .fmt{flex:1;min-width:0;text-align:left;overflow-wrap:break-word}
+.fabmenu #fNovo .fmi{background:rgba(255,255,255,.2)}
+body.escuro .fabmenu button .fmi{background:#24302a}
+body.escuro[class*="tz-"] .fabmenu button .fmi{background:var(--zfi)}
+body.escuro .fabmenu #fNovo .fmi,body.escuro[class*="tz-"] .fabmenu #fNovo .fmi{background:rgba(255,255,255,.2)}
 @media(prefers-reduced-motion:reduce){.fabmenu{animation:none}}
 body.escuro .fabmenu{background:#1b231e;border-color:#2f3d34}
 body.escuro .fabmenu button{background:transparent;color:#e7ece8}
@@ -776,6 +782,37 @@ body.escuro[class*="tz-"] .fabmenu{background:var(--zsf);border-color:var(--zbd)
 body.escuro[class*="tz-"] .fabmenu button:hover{background:var(--zfi)!important}
 body.escuro[class*="tz-"] .fabmenu #fNovo{background:var(--zso)!important;color:#fff!important}
 body.escuro[class*="tz-"] .fabmenu #fCfg::before{background:var(--zbd)}
+
+/* item recém-adicionado pisca em verde */
+.nvo{animation:nvoPisca 2.1s ease-out}
+@keyframes nvoPisca{0%,60%{outline:3px solid #1e8e3e;outline-offset:-3px}100%{outline:3px solid transparent;outline-offset:-3px}}
+body.escuro[class*="tz-"] .nvo{animation-name:nvoPiscaZ}
+@keyframes nvoPiscaZ{0%,60%{outline:3px solid var(--zso);outline-offset:-3px}100%{outline:3px solid transparent;outline-offset:-3px}}
+@media(prefers-reduced-motion:reduce){.nvo{animation-duration:2.1s}}
+/* guia com setas para colocar na tela inicial */
+#instG{position:fixed;inset:0;z-index:960;background:rgba(10,20,14,.75);display:grid;place-items:center;padding:20px}
+#instG[hidden]{display:none}
+#instG .igbox{background:#fff;color:#1f1f1f;border-radius:20px;width:min(420px,100%);padding:20px;display:grid;gap:10px;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+#instG .ign{margin:0;font-size:12px;font-weight:700;color:#1e8e3e;text-transform:uppercase;letter-spacing:.06em}
+#instG h2{margin:0;font-size:21px;line-height:1.25;color:#137333}
+#instG p#igD{margin:0;font-size:15px;line-height:1.45;color:#3c4a41}
+.igmenu{border:1px solid #e0ebe3;border-radius:14px;padding:6px;display:grid;gap:2px;background:#fafcfb}
+.igmenu div{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;font-size:15px;color:#5f6b63}
+.igmenu div.on{background:#e6f4ea;color:#137333;font-weight:700;box-shadow:inset 0 0 0 2px #1e8e3e}
+.igmenu .igs{margin-left:auto;width:34px;height:23px;flex:none;animation:igLado 1s ease-in-out infinite}
+#instG .igbt{display:grid;grid-template-columns:1fr 2fr;gap:8px}#instG .igbt button{min-height:46px;border-radius:12px;font-size:16px}
+#instG .igseta{position:fixed;display:none;width:52px;height:78px;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+#instG .igseta svg{width:100%;height:100%;display:block}
+#instG.ig-dir .igseta{display:block;top:max(6px,env(safe-area-inset-top));right:max(10px,env(safe-area-inset-right));animation:igCima 1s ease-in-out infinite}
+#instG.ig-esq .igseta{display:block;top:6px;left:70px;animation:igCima 1s ease-in-out infinite}
+#instG.ig-baixo .igseta{display:block;bottom:max(6px,env(safe-area-inset-bottom));left:calc(50% - 26px);transform:rotate(180deg);animation:igBaixo 1s ease-in-out infinite}
+@keyframes igCima{0%,100%{transform:none}50%{transform:translateY(-10px)}}
+@keyframes igBaixo{0%,100%{transform:rotate(180deg)}50%{transform:rotate(180deg) translateY(-10px)}}
+@keyframes igLado{0%,100%{transform:none}50%{transform:translateX(-6px)}}
+@media(prefers-reduced-motion:reduce){#instG .igseta,.igmenu .igs{animation:none!important}}
+body.escuro #instG .igbox{background:#1b231e;color:#e7ece8}body.escuro #instG h2{color:#8ee0a6}body.escuro #instG p#igD{color:#b9c4bc}
+body.escuro .igmenu{background:#1f2622;border-color:#3a4a40}body.escuro .igmenu div{color:#b9c4bc}body.escuro .igmenu div.on{background:#24432f;color:#8ee0a6}
+body.escuro[class*="tz-"] #instG .igbox,body.escuro[class*="tz-"] .igmenu{background:var(--zsf);border-color:var(--zbd)}body.escuro[class*="tz-"] #instG h2,body.escuro[class*="tz-"] .igmenu div.on{color:var(--zac)}body.escuro[class*="tz-"] .igmenu div.on{background:var(--zfi);box-shadow:inset 0 0 0 2px var(--zso)}
 
 /* Gastos e Salário do topo são tocáveis */
 .kpis>.kgo{cursor:pointer;-webkit-tap-highlight-color:transparent;transition:transform .12s ease}

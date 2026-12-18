@@ -1,7 +1,7 @@
 {
 const KEY='minhas-financas-v3';
 /* versão dos arquivos (igual à do index.html e do sw.js) e avisos de atraso na lista desligados por enquanto */
-const VER='43',MOSTRA_ATR=false;
+const VER='44',MOSTRA_ATR=false;
 /* títulos iniciais: vazio, as perguntas do primeiro acesso montam tudo */
 const PADRAO=[];
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -793,7 +793,17 @@ $('fCsv').onclick=()=>{fecharFab();csv()};
 $('fCfg').onclick=()=>{fecharFab();abrirCfg()};
 $('fIns').onclick=async()=>{fecharFab();if(ehApp()){toast('O app já está na tela inicial.',false);return}
   if(instEv){instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$('cIns').hidden=true;return}
-  $('instBT').textContent=instTit();$('instBD').textContent=instTxt();$('instBOk').hidden=true;$('instBNao').textContent='Entendi';$('instB').hidden=false};
+  guiaInst()};
+/* guia com setas: primeiro o menu do navegador, depois a opção certa */
+function guiaInst(){const ua=navigator.userAgent,ios=ehIOS(),pc=ehPC(),mac=pc&&/safari/i.test(ua)&&!/chrome|chromium|edg/i.test(ua);
+  const P=ios?[{s:'baixo',t:'Toque em Compartilhar',d:'É o quadrado com a seta para cima, na barra do Safari, embaixo da tela. A seta branca mostra onde fica.'},{t:'Toque em "Adicionar à Tela de Início"',d:'Se não aparecer, role a lista para baixo. Depois toque em Adicionar, no canto de cima.',m:['Copiar','Adicionar aos Favoritos','Adicionar à Tela de Início','Imprimir'],i:2}]
+   :mac?[{s:'esq',t:'Clique em Arquivo',d:'No menu do Safari, no alto da tela. A seta branca mostra onde fica.'},{t:'Clique em "Adicionar ao Dock"',d:'Depois clique em Adicionar. O app aparece no Dock.',m:['Nova Janela','Compartilhar','Adicionar ao Dock','Imprimir'],i:2}]
+   :pc?[{s:'dir',t:'Clique nos três pontinhos ⋮',d:'No canto de cima, à direita do Chrome ou do Edge. A seta branca mostra onde fica.'},{t:'Clique em "Instalar Minhas finanças"',d:'No Chrome ele fica dentro de "Transmitir, salvar e compartilhar". Depois clique em Instalar.',m:['Nova guia','Histórico','Transmitir, salvar e compartilhar','Instalar Minhas finanças'],i:3}]
+   :[{s:'dir',t:'Toque nos três pontinhos ⋮',d:'No canto de cima, à direita do navegador. A seta branca mostra onde fica.'},{t:'Toque em "Adicionar à tela inicial"',d:'Em alguns celulares o nome é "Instalar app". Depois toque em Adicionar.',m:['Nova guia','Favoritos','Histórico','Adicionar à tela inicial'],i:3}];
+  const SETA='<svg class="igs" viewBox="0 0 60 40" aria-hidden="true"><path d="M2 20 L24 4 V14 H58 V26 H24 V36 Z" fill="#1e8e3e"/></svg>';
+  let n=0;const g=$('instG'),dz=()=>{const x=P[n];g.className=x.s?'ig-'+x.s:'';$('igN').textContent=`Passo ${n+1} de ${P.length}`;$('igT').textContent=x.t;$('igD').textContent=x.d;$('igMenu').hidden=!x.m;$('igMenu').innerHTML=x.m?x.m.map((t,i)=>`<div class="${i===x.i?'on':''}">${esc(t)}${i===x.i?SETA:''}</div>`).join(''):'';$('igVolta').textContent=n?'Voltar':'Fechar';$('igVai').textContent=n<P.length-1?'Próximo':'Entendi'};
+  $('igVolta').onclick=()=>{if(n){n--;dz()}else g.hidden=true};$('igVai').onclick=()=>{if(n<P.length-1){n++;dz()}else g.hidden=true};
+  g.onkeydown=e=>{if(e.key==='Escape')g.hidden=true};dz();g.hidden=false;$('igVai').focus()}
 
 /* primeiro acesso: 10 perguntas com respostas prontas */
 const vazioP=p=>!p.rendas.length&&!p.recs.length&&!p.devs.length&&!p.cats.some(c=>c.parc||c.fixa||c.subs.some(sb=>sb.gastos.length));
@@ -943,12 +953,12 @@ document.querySelectorAll('[data-sp]').forEach(b=>b.onclick=()=>{sSetP(b.dataset
 document.querySelectorAll('[data-snm]').forEach(b=>b.onclick=()=>{$('fSub').nome.value=b.dataset.snm;$('sN').focus()});
 myLiga('sIni','sFim',$('sN'),$('sPInfo'));
 let qPar=false;const qSetP=v=>{qPar=v;$('qParc').hidden=!v;$('qDs').classList.toggle('semv',v);if(v&&!myG('qIni'))myS('qIni',mesHoje);document.querySelectorAll('[data-qp]').forEach(b=>b.classList.toggle('on',b.dataset.qp===(v?'1':'0')));$('qVl').firstChild.textContent=v?'Valor da parcela':'Valor por mês';document.querySelectorAll('[data-qp]').forEach(b=>b.setAttribute('aria-pressed',b.dataset.qp===(v?'1':'0')));{const vr=$('qVr'),pc=$('qParc');if(v){if(vr.parentNode!==pc)pc.insertBefore(vr,pc.querySelector('.qptit').nextSibling)}else if(vr.parentNode===pc)$('qPq').before(vr)}if(v){$('qVr').hidden=false;$('qPq').hidden=false;$('qEsc').hidden=true;$('qSubA').hidden=true}else qModo(qMd)};
-document.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>{qSetP(b.dataset.qp==='1');if(qPar)$('qTp').focus()});
+let qNao=false;document.querySelectorAll('[data-qp]').forEach(b=>b.onclick=()=>{qNao=b.dataset.qp==='0';qSetP(b.dataset.qp==='1');if(qPar)$('qTp').focus();else $('qPq').hidden=true});
 let qEd=null,qMd='';
 /* Nova despesa: depois do nome, escolher entre Criar subtítulo ou Valor */
-const qModo=m=>{qMd=m;const tem=!!$('qT').value.trim();$('qEsc').hidden=qPar||!(tem||m);$('qSubA').hidden=qPar||m!=='sub';$('qVr').hidden=!qPar&&m!=='val';$('qPq').hidden=$('qVr').hidden||(!qPar&&!$('qD').value.trim());
+const qModo=m=>{qMd=m;const tem=!!$('qT').value.trim();$('qEsc').hidden=qPar||!(tem||m);$('qSubA').hidden=qPar||m!=='sub';$('qVr').hidden=!qPar&&m!=='val';$('qPq').hidden=$('qVr').hidden||(!qPar&&(qNao||!$('qD').value.trim()));
   document.querySelectorAll('[data-qe]').forEach(b=>{b.classList.toggle('on',b.dataset.qe===m);b.setAttribute('aria-pressed',b.dataset.qe===m)})};
-const qLimpa=()=>{qEd=null;['qT','qTv','qV','qD','qN'].forEach(i=>$(i).value='');myS('qIni','');myS('qFim','');$('qPInfo').textContent='';dEd($('qDs'),[]);qSetP(false);qModo('')};$('qDa').onclick=()=>dLin($('qDs')).focus();$('qD').addEventListener('input',()=>{if(!qPar)$('qPq').hidden=$('qVr').hidden||!$('qD').value.trim()});
+const qLimpa=()=>{qEd=null;qNao=false;['qT','qTv','qV','qD','qN'].forEach(i=>$(i).value='');myS('qIni','');myS('qFim','');$('qPInfo').textContent='';dEd($('qDs'),[]);qSetP(false);qModo('')};$('qDa').onclick=()=>dLin($('qDs')).focus();$('qD').addEventListener('input',()=>{if(!qPar)$('qPq').hidden=qNao||$('qVr').hidden||!$('qD').value.trim()});
 $('qT').addEventListener('input',()=>{if(!qMd)qModo('')});
 $('qT').addEventListener('keydown',e=>{if(e.key!=='Enter'||e.isComposing)return;e.preventDefault();if(!$('qT').value.trim())return;
   if(qPar){$('qV').focus();return}if(qMd==='sub'){const s=$('qDs').querySelector('.dsub');if(s)s.focus();return}
@@ -963,6 +973,9 @@ document.querySelectorAll('[data-qe]').forEach(b=>b.onclick=()=>{const m=b.datas
 $('qBtn').onclick=()=>{qLimpa();$('qForm').hidden=false;$('qBtn').hidden=true;$('qT').focus()};
 const qAbreParc=(nm,pai)=>{qLimpa();$('qForm').hidden=false;$('qBtn').hidden=true;qSetP(true);$('qT').value=nm||'';const tp=[...$('qTp').options].map(o=>o.value).find(t=>(pai||'').toLowerCase().includes(t.toLowerCase()));if(tp)$('qTp').value=tp;$('qForm').scrollIntoView({block:'start',behavior:'smooth'});(nm?$('qN'):$('qT')).focus();toast('Agora coloque as parcelas desse parcelado.',false,2500)};
 $('qX').onclick=()=>{$('qForm').hidden=true;$('qBtn').hidden=false;qLimpa()};
+/* depois de Adicionar, leva a tela até o título ou subtítulo novo e pisca ele */
+const vaiNovo=(id,sn)=>setTimeout(()=>{const c=document.querySelector(`#cats .card[data-c="${id}"]`);if(!c)return;let el=c;if(sn){const k=P()&&P().cats.find(x=>x.id===id),i=k?dvl(k).findIndex(x=>x.n.toLowerCase()===sn.toLowerCase()):-1,r=i>=0&&c.querySelector(`.sw[data-sw="ds"][data-s="${i}"]`);if(r)el=r}
+  el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});el.classList.remove('nvo');void el.offsetWidth;el.classList.add('nvo');setTimeout(()=>el.classList.remove('nvo'),2200)},80);
 let qDupOk=false;
 $('dupSim').onclick=()=>{qDupOk=true;$('dDup').close();$('qOk').click()};
 $('dupNao').onclick=()=>{$('dDup').close();const t=$('qT');t.focus();try{t.select()}catch(_){}};
@@ -971,13 +984,13 @@ $('qOk').onclick=()=>{let n=$('qT').value.trim();if(!n&&qPar&&$('qTp').value!=='
   if(qPar){if(todos()){toast('Escolha um perfil primeiro.',false);return}const p=P();if(!p)return;const ini=myG('qIni')||mesHoje,fim=myG('qFim');let qn=parseInt($('qN').value);if(!(qn>0)&&fim&&difM(ini,fim)>=0)qn=difM(ini,fim)+1;const qv=num($('qV').value),dr=parseInt($('qD').value);
     if(!(qn>0)){toast('Coloque o total de parcelas ou o mês e ano em que termina.',false);$('qN').focus();return}if(!(qv>0)){toast('Coloque o valor da parcela.',false);$('qV').focus();return}
     const k=novaCat(n,[]);k.parc={n:qn,valor:qv,dia:dr?Math.min(31,Math.max(1,dr)):1,inicio:ini,pg:{},tipo:$('qTp').value};const sb=dLe($('qDs')).map(x=>({n:x.n.trim(),v:0})).filter(x=>x.n);if(sb.length)setDl(k,sb);
-    p.cats.push(k);save();render();qLimpa();$('qForm').hidden=true;$('qBtn').hidden=false;toast('Título salvo com sucesso! Está em Parcelados, no Painel.',false,2500);return}
+    p.cats.push(k);save();render();qLimpa();$('qForm').hidden=true;$('qBtn').hidden=false;vaiNovo(k.id);toast('Título salvo com sucesso! Está em Parcelados, no Painel.',false,2500);return}
   if(!qMd){toast('Escolha Criar subtítulo ou Valor.',false);const e=$('qEsc');e.classList.remove('shk');void e.offsetWidth;e.classList.add('shk');return}
   if(todos()){toast('Escolha um perfil primeiro.',false);return}const p=P();if(!p)return;
   const own=vpDe($('qDs')),dr=parseInt($('qD').value),sb=dLe($('qDs')).map(x=>Object.assign(x,{n:x.n.trim()})).filter(x=>x.n),v=num($('qV').value)||dsSoma(sb);
   let k=qEd?p.cats.find(c=>c.id===qEd&&!c.parc&&!c.cart&&c.nome.trim().toLowerCase()===n.toLowerCase()):null;if(!k){k=novaCat(n,[]);p.cats.push(k)}if(!k.ic)k.ic=icAuto(n);
   if(v>0){if(!k.fixa)fxIni(k);k.fixa=v;if(dr)k.venc=Math.min(31,Math.max(1,dr));k.diaTipo=k.diaTipo||'vence'}
-  if(qEd===k.id){setDl(k,sb)}else if(sb.length){const a=dvl(k);for(const x of sb){const o=a.find(y=>y.n.toLowerCase()===x.n.toLowerCase());if(o){if(x.v>0)o.v=x.v;if(x.p)o.p=x.p}else a.push(x)}setDl(k,a)}if(own>0){k.vp=own;if(!k.fixa)fxIni(k);setDl(k,dvl(k))}else if(qEd===k.id&&k.vp){const ov=k.vp;delete k.vp;if(!dvl(k).length&&k.fixa===ov)delete k.fixa;else setDl(k,dvl(k))}save();render();qLimpa();$('qForm').hidden=true;$('qBtn').hidden=false;toast('Título salvo com sucesso!',false,2000)};
+  if(qEd===k.id){setDl(k,sb)}else if(sb.length){const a=dvl(k);for(const x of sb){const o=a.find(y=>y.n.toLowerCase()===x.n.toLowerCase());if(o){if(x.v>0)o.v=x.v;if(x.p)o.p=x.p}else a.push(x)}setDl(k,a)}if(own>0){k.vp=own;if(!k.fixa)fxIni(k);setDl(k,dvl(k))}else if(qEd===k.id&&k.vp){const ov=k.vp;delete k.vp;if(!dvl(k).length&&k.fixa===ov)delete k.fixa;else setDl(k,dvl(k))}save();render();qLimpa();$('qForm').hidden=true;$('qBtn').hidden=false;vaiNovo(k.id,sb.length?sb[sb.length-1].n:'');toast('Título salvo com sucesso!',false,2000)};
 /* perguntas do salário, toda vez que abre a aba */
 const SX=['Comissão','Hora extra','Vendas','Bico'];let sq=null;
 const PS=()=>P()||P0();const achaR=n=>PS().rendas.find(z=>(z.nome||'').trim().toLowerCase()===n.toLowerCase());

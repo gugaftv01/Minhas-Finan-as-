@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=43">
+<link rel="stylesheet" href="style.css?v=44">
 </head>
 <body>
 
@@ -148,16 +148,16 @@
 
 <button type="button" class="fab" id="fab" aria-label="Mais opções" aria-haspopup="menu" aria-expanded="false">+</button>
 <div class="fabmenu" id="fabMenu" role="menu" hidden>
-  <button type="button" role="menuitem" id="fNovo">📝 Nova despesa</button>
-  <button type="button" role="menuitem" id="fOff">🦖 Salvar para usar sem internet</button>
-  <button type="button" role="menuitem" id="fIns">📲 Adicionar app na tela inicial</button>
-  <button type="button" role="menuitem" id="fRap" hidden>⚡ Lançamento rápido</button>
-  <button type="button" role="menuitem" id="fDividir" hidden>➗ Dividir conta</button>
-  <button type="button" role="menuitem" id="fBus" hidden>🔎 Buscar</button>
-  <button type="button" role="menuitem" id="fUndo" hidden>↩️ Desfazer</button>
-  <button type="button" role="menuitem" id="fCsv" hidden>📤 Exportar o mês (planilha)</button>
-  <button type="button" role="menuitem" id="fCfg">⚙️ Configurações</button>
-  <button type="button" role="menuitem" id="fRel">📊 Relatório geral das minhas contas</button>
+  <button type="button" role="menuitem" id="fNovo"><span class="fmi" aria-hidden="true">📝</span><span class="fmt">Nova despesa</span></button>
+  <button type="button" role="menuitem" id="fOff"><span class="fmi" aria-hidden="true">🦖</span><span class="fmt">Salvar para usar sem internet</span></button>
+  <button type="button" role="menuitem" id="fIns"><span class="fmi" aria-hidden="true">📲</span><span class="fmt">Adicionar app na tela inicial</span></button>
+  <button type="button" role="menuitem" id="fRap" hidden><span class="fmi" aria-hidden="true">⚡</span><span class="fmt">Lançamento rápido</span></button>
+  <button type="button" role="menuitem" id="fDividir" hidden><span class="fmi" aria-hidden="true">➗</span><span class="fmt">Dividir conta</span></button>
+  <button type="button" role="menuitem" id="fBus" hidden><span class="fmi" aria-hidden="true">🔎</span><span class="fmt">Buscar</span></button>
+  <button type="button" role="menuitem" id="fUndo" hidden><span class="fmi" aria-hidden="true">↩️</span><span class="fmt">Desfazer</span></button>
+  <button type="button" role="menuitem" id="fCsv" hidden><span class="fmi" aria-hidden="true">📤</span><span class="fmt">Exportar o mês (planilha)</span></button>
+  <button type="button" role="menuitem" id="fCfg"><span class="fmi" aria-hidden="true">⚙️</span><span class="fmt">Configurações</span></button>
+  <button type="button" role="menuitem" id="fRel"><span class="fmi" aria-hidden="true">📊</span><span class="fmt">Relatório geral das minhas contas</span></button>
 </div>
 
 
@@ -259,6 +259,7 @@
 </dialog>
 
 <div class="instb" id="instB" hidden role="dialog" aria-labelledby="instBT"><span class="logo" aria-hidden="true"><img src="icon-192.png" alt="" width="40" height="40"></span><div><b id="instBT">Coloque na tela do celular</b><p id="instBD">Abre como um aplicativo, com o ícone da carteira.</p><div class="row2"><button type="button" class="pri" id="instBOk">📲 Adicionar à tela inicial</button><button type="button" id="instBNao">Agora não</button></div></div></div>
+<div id="instG" hidden role="dialog" aria-modal="true" aria-labelledby="igT"><div class="igseta" aria-hidden="true"><svg viewBox="0 0 56 84"><path d="M28 2 L54 34 H38 V82 H18 V34 H2 Z" fill="#fff"/></svg></div><div class="igbox"><p class="ign" id="igN"></p><h2 id="igT"></h2><p id="igD"></p><div class="igmenu" id="igMenu" hidden></div><div class="igbt"><button type="button" id="igVolta">Fechar</button><button type="button" class="pri" id="igVai">Próximo</button></div></div></div>
 <div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button type="button" id="toastU">Desfazer</button></div>
 
 <dialog id="dRel">
@@ -353,7 +354,7 @@
   </form>
 </dialog>
 
-<script src="app.js?v=43" defer></script>
+<script src="app.js?v=44" defer></script>
 <script type="module" src="nuvem.js"></script>
 </body>
 </html>
