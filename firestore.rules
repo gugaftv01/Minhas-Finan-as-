@@ -11,6 +11,15 @@ service cloud.firestore {
         && request.resource.data.dados is string
         && request.resource.data.atualizado is number;
     }
+    // Lembrete semanal por e-mail: cada pessoa só liga ou desliga o próprio.
+    // Só dois campos: "ativo" (sim ou não) e "atualizado" (número da hora).
+    match /lembretes/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['ativo', 'atualizado'])
+        && request.resource.data.ativo is bool
+        && request.resource.data.atualizado is number;
+    }
     // Qualquer outro caminho fica fechado.
     match /{document=**} {
       allow read, write: if false;

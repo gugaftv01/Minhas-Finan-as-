@@ -1,0 +1,43 @@
+name: Lembrete semanal por e-mail
+
+# Toda segunda às 9h de Brasília (12h UTC).
+# Só envia de verdade na execução agendada e quando as três chaves estão em Settings > Secrets and variables > Actions:
+# FIREBASE_SERVICE_ACCOUNT, BREVO_API_KEY e LEMBRETE_REMETENTE. Sem elas, termina sem erro e sem mandar nada.
+# Rodando à mão (Run workflow), o padrão é "teste": só conta quantas pessoas ligaram o lembrete.
+on:
+  schedule:
+    - cron: '0 12 * * 1'
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'teste (só conta) ou enviar'
+        required: true
+        default: teste
+        type: choice
+        options: [teste, enviar]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lembrete-semanal
+  cancel-in-progress: false
+
+jobs:
+  lembrete:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar o Firebase Admin
+        run: npm install --no-save --no-audit --no-fund firebase-admin@12
+      - name: Mandar o lembrete
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
+          LEMBRETE_REMETENTE: ${{ secrets.LEMBRETE_REMETENTE }}
+          MODO: ${{ github.event_name == 'schedule' && 'enviar' || inputs.modo }}
+        run: node scripts/lembrete-semanal.mjs
