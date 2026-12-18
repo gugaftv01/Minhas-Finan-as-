@@ -678,3 +678,4 @@ body.escuro[class*="tz-"] .gb .b,body.escuro[class*="tz-"] .prog{background:var(
 .tourex .tfb{display:inline-flex;align-items:center}
 body.escuro #tour .tb{background:#1b231e;color:#e7ece8}body.escuro #tour .td{color:#b9c4bc}
 @media(prefers-reduced-motion:reduce){#tour .tz,#tour .tb,.tour-on{transition:none;animation:none}}
+#qVr{grid-template-columns:1fr 1fr;align-items:end}
