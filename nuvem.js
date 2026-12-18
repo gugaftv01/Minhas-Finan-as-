@@ -21,21 +21,17 @@ else{
   /* lembrete semanal por e-mail: fica em lembretes/{uid}, só com "ativo" e "atualizado"; o e-mail vem da conta Google, nunca é digitado */
   const LT='Domingo e segunda de manhã, no seu e-mail. Dá pra desligar quando quiser.';
   let lref=null;const lTxt=t=>{$('cLembTxt').textContent=t||LT};
-  const lGrava=async on=>{if(!lref)return false;try{await F.setDoc(lref,{ativo:!!on,atualizado:Date.now()});$('cLembOn').checked=!!on;lTxt(on?'Pronto! 🔔 Lembrete ligado: domingo e segunda de manhã.':'Lembrete desligado. Você não vai mais receber esse e-mail.');return true}
-    catch(e){$('cLembOn').checked=!on;lTxt('O lembrete ainda não está disponível. Tente de novo mais tarde.');return false}};
+  const lMostra=on=>{$('cLembOn').checked=!!on;const bt=$('sinoBt');bt.setAttribute('aria-checked',on?'true':'false');bt.setAttribute('aria-label','Lembrete por e-mail '+(on?'ligado':'desligado'));$('sino').classList.toggle('on',!!on)};
+  const lGrava=async on=>{if(!lref)return false;try{await F.setDoc(lref,{ativo:!!on,atualizado:Date.now()});lMostra(on);lTxt(on?'Pronto! 🔔 Lembrete ligado: domingo e segunda de manhã.':'Lembrete desligado. Você não vai mais receber esse e-mail.');return true}
+    catch(e){lMostra(!on);lTxt('O lembrete ainda não está disponível. Tente de novo mais tarde.');return false}};
   $('cLembOn').onchange=e=>lGrava(e.target.checked);
-  /* pergunta uma vez para quem nunca respondeu (sem documento em lembretes/{uid}); espera o tutorial e as janelas fecharem */
-  const lPerg=u=>{let n=0;const pn=((u&&u.displayName)||'').trim().split(/\s+/)[0];const nm=pn?pn[0].toLocaleUpperCase('pt-BR')+pn.slice(1).toLocaleLowerCase('pt-BR'):'';const tenta=()=>{if(!lref)return;const dl=$('dLembP');if(dl.open)return;
-      if(document.getElementById('tour')||document.getElementById('intro')||document.querySelector('dialog[open]')||!$('instG').hidden){if(++n<400)setTimeout(tenta,1500);return}
-      $('lpT').textContent='🔔 '+(nm?nm+', deseja':'Deseja')+' ser lembrado pelo Minhas finanças?';dl.showModal()};setTimeout(tenta,1500)};
-  $('lpSim').onclick=async()=>{$('dLembP').close();const ok=await lGrava(true);window.mfToast&&window.mfToast(ok?'Pronto! 🔔 Lembrete ligado: domingo e segunda de manhã.':'O lembrete ainda não está disponível. Tente de novo mais tarde.',5000)};
-  $('lpNao').onclick=async()=>{$('dLembP').close();const ok=await lGrava(false);window.mfToast&&window.mfToast(ok?'Tudo bem. Se mudar de ideia, é só ligar em Configurações.':'Não consegui salvar sua resposta agora.',4000)};
-  const lAbre=async u=>{lref=F.doc(db,'lembretes',u.uid);$('cLemb').hidden=false;lTxt();
+  $('sinoBt').onclick=async()=>{const on=$('sinoBt').getAttribute('aria-checked')!=='true';const ok=await lGrava(on);window.mfToast&&window.mfToast(ok?(on?'🔔 Lembrete ligado: domingo e segunda de manhã, no seu e-mail.':'Lembrete desligado.'):'O lembrete ainda não está disponível. Tente de novo mais tarde.',4000)};
+  const lAbre=async u=>{lref=F.doc(db,'lembretes',u.uid);$('cLemb').hidden=false;$('sino').hidden=false;lTxt();
     let sair=false;try{const q=new URLSearchParams(location.search);sair=q.get('lembrete')==='sair';if(sair){q.delete('lembrete');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
-    try{const d=await F.getDoc(lref);$('cLembOn').checked=!!(d.exists()&&d.data().ativo);if(!d.exists()&&!sair)lPerg(u)}catch(e){$('cLembOn').checked=false}
+    try{const d=await F.getDoc(lref);lMostra(!!(d.exists()&&d.data().ativo))}catch(e){lMostra(false)}
     if(sair){const ok=await lGrava(false);window.mfToast&&window.mfToast(ok?'Pronto, você não vai mais receber o lembrete semanal.':'Não consegui desligar o lembrete agora. Tente em Configurações.',5000)}};
   A.getRedirectResult(auth).catch(e=>gmsg('Não consegui entrar: '+e.message));
-  A.onAuthStateChanged(auth,async u=>{pronto=false;ref=null;lref=null;$('cLemb').hidden=true;$('nvSair').hidden=!u;
+  A.onAuthStateChanged(auth,async u=>{pronto=false;ref=null;lref=null;$('cLemb').hidden=true;$('sino').hidden=true;$('nvSair').hidden=!u;
     if(!u){$('gate').hidden=false;$('gateEntrar').disabled=false;let sa=false;try{sa=sessionStorage.getItem('mf-saiu')==='1';sessionStorage.removeItem('mf-saiu')}catch(e){}gmsg(sa?'Você saiu da conta porque ficou 30 minutos sem usar. Toque em Entrar para voltar.':'');return}
     if(navigator.onLine&&window.mfExpirou&&window.mfExpirou()){window.mfSairInativo();return}window.mfAtivo&&window.mfAtivo();
     if(quem&&quem!==u.uid){window.mfLimpar();location.reload();return}quem=u.uid;

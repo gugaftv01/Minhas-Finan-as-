@@ -840,3 +840,14 @@ body.escuro .kpis span,body.escuro small,body.escuro .lbl{color:#c4cec7}
 body.escuro[class*="tz-"] .kpis span,body.escuro[class*="tz-"] small,body.escuro[class*="tz-"] .lbl{color:var(--zt2)}
 
 #instG.ig-baixodir .igseta{display:block;bottom:max(6px,env(safe-area-inset-bottom));right:max(14px,env(safe-area-inset-right));transform:rotate(180deg);animation:igBaixo 1s ease-in-out infinite}
+
+/* sino do lembrete por e-mail, no canto direito do quadro verde */
+.topo .sino{margin-left:auto;flex:none;display:flex;flex-direction:column;align-items:center;gap:4px}
+.topo .sino[hidden]{display:none}
+.topo .sinoI{font-size:22px;line-height:1;filter:grayscale(1) brightness(1.6);opacity:.75;transition:filter .2s,opacity .2s}
+.topo .sino.on .sinoI{filter:none;opacity:1}
+#sinoBt{position:relative;width:46px;height:26px;min-height:0;padding:0;border-radius:13px;border:2px solid rgba(255,255,255,.85);background:rgba(255,255,255,.22);cursor:pointer;transition:background .2s}
+#sinoBt .sinoK{position:absolute;top:2px;left:2px;width:18px;height:18px;border-radius:50%;background:#fff;transition:transform .2s,background .2s}
+.topo .sino.on #sinoBt{background:#fff}
+.topo .sino.on #sinoBt .sinoK{transform:translateX(20px);background:#137333}
+#sinoBt:focus-visible{outline:3px solid #fff;outline-offset:2px}
