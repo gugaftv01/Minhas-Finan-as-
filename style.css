@@ -711,3 +711,9 @@ body.escuro .dlin.lp .dlbx{background:#18241d;border-color:#2fa463}
 body.escuro .dlin.lp .dlbt{color:#8fe0b0}
 body.escuro[class*="tz-"] .dlin.lp .dlbx{background:var(--zsf);border-color:var(--zso)}
 body.escuro[class*="tz-"] .dlin.lp .dlbt{color:var(--zac)}
+/* tour que vai construindo a tela */
+body.tour-build>*:not(#tour){visibility:hidden}
+body.tour-build .tour-vis{visibility:visible!important;animation:tourSurge .45s ease-out}
+@keyframes tourSurge{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+body.tour-build #tour .tz{box-shadow:0 0 0 9999px rgba(10,20,14,.45)}
+@media(prefers-reduced-motion:reduce){body.tour-build .tour-vis{animation:none}}

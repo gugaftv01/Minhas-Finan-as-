@@ -889,10 +889,10 @@ function abrirTut(forca){const p=P0();if(!p||(p.tutVisto&&!forca)){setTimeout(of
   const mostra=()=>{while(i<TOUR.length&&!(alvo()&&alvo().offsetParent))i++;if(i>=TOUR.length){fim();return}
     const t=TOUR[i];ov.querySelector('.tn').textContent=(i+1)+' de '+TOUR.length;ov.querySelector('h2').textContent=t[1];ov.querySelector('.td').textContent=t[2];
     ov.querySelector('.tpr').textContent=i<TOUR.length-1?'Prosseguir':'Começar';
-    ov.classList.remove('vis');document.querySelectorAll('.tour-on').forEach(x=>x.classList.remove('tour-on'));
+    ov.classList.remove('vis');document.querySelectorAll('.tour-on').forEach(x=>x.classList.remove('tour-on'));document.body.classList.add('tour-build');TOUR.forEach((t,j)=>document.querySelectorAll(t[0]).forEach(x=>x.classList.toggle('tour-vis',j<=i)));
     const el=alvo();el.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});
     clearTimeout(tm);tm=setTimeout(()=>{poe();el.classList.add('tour-on');ov.classList.add('vis');ov.querySelector('.tpr').focus()},420)};
-  const fim=()=>{clearTimeout(tm);removeEventListener('resize',poe);removeEventListener('scroll',poe,true);document.querySelectorAll('.tour-on').forEach(x=>x.classList.remove('tour-on'));ov.remove();ex.remove();p.tutVisto=true;save();scrollTo({top:0});setTimeout(ofereceInst,500)};
+  const fim=()=>{clearTimeout(tm);document.body.classList.remove('tour-build');document.querySelectorAll('.tour-vis').forEach(x=>x.classList.remove('tour-vis'));removeEventListener('resize',poe);removeEventListener('scroll',poe,true);document.querySelectorAll('.tour-on').forEach(x=>x.classList.remove('tour-on'));ov.remove();ex.remove();p.tutVisto=true;save();scrollTo({top:0});setTimeout(ofereceInst,500)};
   ov.querySelector('.tpr').onclick=()=>{i++;if(i>=TOUR.length)fim();else mostra()};ov.querySelector('.tpu').onclick=fim;
   addEventListener('resize',poe);addEventListener('scroll',poe,true);mostra()}
 window.mfOnbAuto=nm=>{const p=P0();if(p&&nm&&(!p.nome||p.nome==='Eu')){p.nome=String(nm).trim().split(/\s+/).slice(0,2).join(' ');save();render()}
