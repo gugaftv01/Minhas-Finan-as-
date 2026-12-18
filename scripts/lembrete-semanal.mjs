@@ -27,7 +27,7 @@ const pessoas = [];
 for (const d of snap.docs) {
   try {
     const u = await getAuth().getUser(d.id);
-    if (u.email && u.emailVerified && !u.disabled) pessoas.push({ email: u.email, nome: (u.displayName || '').split(/\s+/)[0] });
+    if (u.email && u.emailVerified && !u.disabled) pessoas.push({ email: u.email, nome: ((n => n ? n[0].toLocaleUpperCase('pt-BR') + n.slice(1).toLocaleLowerCase('pt-BR') : '')((u.displayName || '').trim().split(/\s+/)[0])) });
   } catch { /* conta apagada: pula */ }
 }
 console.log(`Lembrete ligado em ${snap.size} conta(s); ${pessoas.length} com e-mail confirmado.`);
