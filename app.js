@@ -578,7 +578,9 @@ function renderPainel(p,avl){
   const B=[['📝','Primeiro título',p.cats.length>0],['💚','Mês no azul',s>0&&s>=g],['⏰','3 meses sem atrasar conta',!!semAtraso],['🐷','Meta batida',p.metas.some(x=>x.alvo&&x.guardado>=x.alvo)],
     ['🛟','Reserva de 3 meses',mm>=3],['🏁','Financiamento quitado',qt.length>0],['🤝','Devedor quitou',p.devs.some(d=>faltaD(d)<=0)],['📎','Comprovante guardado',p.cats.some(c=>c.comp&&Object.keys(c.comp).length)]];
   card('🏆 Conquistas',`<div class="badges">${B.map(([i,t,ok])=>`<div class="badge${ok?'':' off'}"><b aria-hidden="true">${i}</b>${t}<br><small>${ok?'Conseguiu':'Ainda não'}</small></div>`).join('')}</div>`);
-  const c0=cards[0]&&cards[0].includes('pcal')?cards.shift():'';$('painel').innerHTML=(c0?`<div class="pcol1">${c0}</div>`:'')+`<div class="pcol2">${cards.join('')}</div>`}
+  const c0=cards[0]&&cards[0].includes('pcal')?cards.shift():'';
+  /* logo depois da data e do calendário: Para onde vai o dinheiro, depois Parcelados e o resto */
+  {const k=cards.findIndex(x=>x.includes('Para onde vai o dinheiro'));if(k>0)cards.unshift(cards.splice(k,1)[0])}$('painel').innerHTML=(c0?`<div class="pcol1">${c0}</div>`:'')+`<div class="pcol2">${cards.join('')}</div>`}
 
 $('painel').addEventListener('submit',e=>{e.preventDefault();const f=e.target,p=P0();
   if(f.id==='fMeta'){const a=num(fv(f,'alvo').value);if(!(a>0))return;p.metas.push({id:uid(),nome:fv(f,'nome').value.trim(),alvo:a,guardado:0})}
