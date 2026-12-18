@@ -1,12 +1,14 @@
 name: Lembrete semanal por e-mail
 
-# Toda segunda às 9h de Brasília (12h UTC).
+# Todo domingo e toda segunda às 9h de Brasília (12h UTC).
+# Mais um envio único na sexta 18/12/2026 às 9h de Brasília. Esse horário só envia nesse dia; nos outros anos ele termina sem mandar nada.
 # Só envia de verdade na execução agendada e quando as três chaves estão em Settings > Secrets and variables > Actions:
 # FIREBASE_SERVICE_ACCOUNT, BREVO_API_KEY e LEMBRETE_REMETENTE. Sem elas, termina sem erro e sem mandar nada.
 # Rodando à mão (Run workflow), o padrão é "teste": só conta quantas pessoas ligaram o lembrete.
 on:
   schedule:
-    - cron: '0 12 * * 1'
+    - cron: '0 12 * * 0,1'
+    - cron: '0 12 18 12 *'
   workflow_dispatch:
     inputs:
       modo:
@@ -40,4 +42,9 @@ jobs:
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           LEMBRETE_REMETENTE: ${{ secrets.LEMBRETE_REMETENTE }}
           MODO: ${{ github.event_name == 'schedule' && 'enviar' || inputs.modo }}
-        run: node scripts/lembrete-semanal.mjs
+        run: |
+          if [ "${{ github.event.schedule }}" = "0 12 18 12 *" ] && [ "$(TZ=America/Sao_Paulo date +%F)" != "2026-12-18" ]; then
+            echo "Envio único de 18/12/2026 já passou. Nada foi enviado."
+            exit 0
+          fi
+          node scripts/lembrete-semanal.mjs
