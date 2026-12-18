@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=41">
+<link rel="stylesheet" href="style.css?v=42">
 </head>
 <body>
 
@@ -282,6 +282,11 @@
   <ol class="orgl" id="orgL"></ol>
   <div class="acoes"><button type="button" id="orgAuto">Ordem automática</button><button type="button" class="pri" id="orgOk">Salvar ordem</button></div>
 </dialog>
+<dialog id="dDup" aria-labelledby="dupT">
+  <div class="dh"><h2 id="dupT">Esse título já existe</h2></div>
+  <p class="orgd" id="dupD"></p>
+  <div class="acoes"><button type="button" id="dupNao">Cancelar</button><button type="button" class="pri" id="dupSim">Continuar</button></div>
+</dialog>
 <dialog id="dSub">
   <form id="fSub">
     <div class="dh" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><h2 id="sTitle">Novo subtítulo</h2><button type="button" class="xfecha" id="sX" aria-label="Fechar sem salvar">✕</button></div>
@@ -347,7 +352,7 @@
   </form>
 </dialog>
 
-<script src="app.js?v=41" defer></script>
+<script src="app.js?v=42" defer></script>
 <script type="module" src="nuvem.js"></script>
 </body>
 </html>

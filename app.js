@@ -12,7 +12,7 @@ const mesNome=s=>{const[y,m]=s.split('-');return new Date(+y,+m-1,1).toLocaleDat
 const num=s=>{s=String(s).trim().replace(/\s|R\$/g,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');return parseFloat(s)||0};
 const nzI=t=>String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
 const icAuto=t=>{const B=window.ICB;if(!B)return '';const w=nzI(t).split(/[^a-z0-9]+/).filter(x=>x.length>1);for(const x of w){const m=B.find(b=>b[0]===x);if(m)return m[1]}for(const x of w){if(x.length<3)continue;const m=B.find(b=>b[0].startsWith(x)||(b[0].length>3&&x.startsWith(b[0])));if(m)return m[1]}return ''};
-const novaCat=(n,subs)=>({id:uid(),nome:n,ic:icAuto(n),subs:(subs.length?subs:['']).map(x=>({id:uid(),nome:x,gastos:[]}))});
+const novaCat=(n,subs)=>({id:uid(),criado:hoje(),nome:n,ic:icAuto(n),subs:(subs.length?subs:['']).map(x=>({id:uid(),nome:x,gastos:[]}))});
 const novoPerfil=(nome,cats)=>({id:uid(),nome,cats:cats||[],devs:[],recs:[],prevs:[],rendas:[]});
 
 let st;
@@ -127,7 +127,7 @@ function render(){
   tot.k={g:geral,s:sal,d:dif};
   heroi('hD','Gastos de '+mesNome(mesAtual),geral,sal?geral/sal:0,sal?`${Math.round(geral/sal*100)}% do salário do mês já foi gasto`:'Cadastre o salário para ver quanto já foi gasto');
   const salL=L.some(p=>p.rendas.length||p.recs.length)?'Salário':'Salário (cadastre na aba Salário)';
-  const gr=new Map();for(const p of L)for(const c of p.cats){const k=c.nome.trim().toLowerCase();if(!gr.has(k))gr.set(k,{n:c.nome,v:0,f:0});gr.get(k).v+=tCat(c);gr.get(k).f+=fPag(c)}
+  const gr=new Map();for(const p of L)for(const c of p.cats){const k=c.id;if(!gr.has(k))gr.set(k,{n:c.nome,v:0,f:0});gr.get(k).v+=tCat(c);gr.get(k).f+=fPag(c)}
   $('resumo').hidden=!gr.size;$('resumo').innerHTML=`<div><span>Soma de ${mesNome(mesAtual)}</span><span>${todos()?'Todos':esc(P().nome)}</span></div>`+[...gr.values()].map(x=>`<div class="lt"><span>${esc(x.n)}</span><span>${brl(x.v)}</span></div>`).join('')+(()=>{const f=[...gr.values()].reduce((s,x)=>s+x.f,0),j=geral-f;return j>0.004?`<div class="lt"><span>Total do mês</span><span>${brl(geral)}</span></div><div class="lt pgo"><span>Já pago</span><span>− ${brl(j)}</span></div><div class="tg"><span>Falta pagar</span><span>${brl(Math.max(0,f))}</span></div>`:`<div class="tg"><span>Total</span><span>${brl(geral)}</span></div>`})();
 
   // Devedores
@@ -473,7 +473,7 @@ function festaSe(c,m){if(quitado(c)&&addM(c.parc.inicio,c.parc.n-1)===m)toast('�
 
 /* avisos de vencimento: só no mês de hoje */
 function avisos(){const p=P0();if(!p)return[];const d=+hoje().slice(8);
-  return comMes(mesHoje,()=>p.cats.filter(c=>venceDia(c)&&temConta(c)&&!pagaC(c,mesHoje)).map(c=>({c,fal:venceDia(c)-d,v:tCat(c)})).concat(p.cats.flatMap(c=>dvl(c).filter(x=>x.d&&!(x.p&&x.p.inicio&&!pAtivo(x.p,mesHoje))&&!adFora(c,x.n)&&!dPg(c,x.n)).map(x=>({c,s:x.n,dd:x.d,fal:x.d-d,v:x.v})))).filter(x=>x.fal<=5).sort((a,b)=>a.fal-b.fal))}
+  return comMes(mesHoje,()=>p.cats.filter(c=>venceDia(c)&&temConta(c)&&!pagaC(c,mesHoje)&&!antesCriar(c,venceDia(c))).map(c=>({c,fal:venceDia(c)-d,v:tCat(c)})).concat(p.cats.flatMap(c=>dvl(c).filter(x=>x.d&&!pagaC(c,mesHoje)&&!antesCriar(c,x.d)&&!(x.p&&x.p.inicio&&!pAtivo(x.p,mesHoje))&&!adFora(c,x.n)&&!dPg(c,x.n)).map(x=>({c,s:x.n,dd:x.d,fal:x.d-d,v:x.v})))).filter(x=>x.fal<=5).sort((a,b)=>a.fal-b.fal))}
 const avMsg=x=>{const d=x.dd||venceDia(x.c),a=-x.fal;return x.fal<0?`Venceu no dia ${d}, já são ${a} ${a===1?'dia':'dias'} de atraso. Pague o quanto antes para evitar multa e juros.`:x.fal===0?`Vence hoje, dia ${d}. Pague hoje para não atrasar.`:x.fal===1?`Vence amanhã, dia ${d}. Deixe o dinheiro separado.`:`Vence daqui a ${x.fal} dias, no dia ${d}.`};
 const avHtml=l=>l.map(x=>`<div class="av${x.fal<0?' at':''}"><span class="avt"><b>${x.c.ic?esc(x.c.ic)+' ':''}${esc(x.c.nome)}${x.s?' · '+esc(x.s):''}</b>${x.v?`<strong class="avv">${brl(x.v)}</strong>`:''}<small class="avx">${avMsg(x)}</small></span><button type="button" data-pgav="${x.c.id}"${x.s?` data-pgs="${esc(x.s)}"`:''}>Marcar paga</button></div>`).join('');
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-pgav]');if(!b)return;const c=P0().cats.find(x=>x.id===b.dataset.pgav);if(!c)return;
@@ -482,8 +482,12 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-pgav]');
 
 let simSt={};
 const contaMes=c=>{const v=tCat(c);return{v,pg:v>0&&pagaC(c,mesAtual)}};
-const diasAtr=c=>{const d=venceDia(c)||1,[y,m]=mesAtual.split('-').map(Number),dt=new Date(y,m-1,Math.min(d,new Date(y,m,0).getDate())),h=new Date();h.setHours(0,0,0,0);return Math.round((h-dt)/864e5)};
-const atrasada=c=>{const d=venceDia(c);if(!d||c.cart||(c.desde&&mesAtual<c.desde))return false;const{v,pg}=contaMes(c);if(!(v>0)||pg)return false;if(mesAtual<mesHoje)return true;return mesAtual===mesHoje&&d<new Date().getDate()};
+const diasAtr=c=>{const d0=venceDia(c),own=d0&&!antesCriar(c,d0)?d0:0,sa=subAtr(c),d=own&&sa?Math.min(own,sa):(own||sa||1),[y,m]=mesAtual.split('-').map(Number),dt=new Date(y,m-1,Math.min(d,new Date(y,m,0).getDate())),h=new Date();h.setHours(0,0,0,0);return Math.round((h-dt)/864e5)};
+/* conta criada neste mês depois do dia de vencimento: a primeira cobrança é no mês que vem, então não conta como atrasada */
+const antesCriar=(c,d)=>!!(c.criado&&c.criado.slice(0,7)===mesAtual&&d<+c.criado.slice(8,10));
+const subAtr=c=>{if(c.cart||(c.desde&&mesAtual<c.desde)||mesAtual>mesHoje||pagaC(c,mesAtual))return 0;const hd=new Date().getDate();let mn=0;
+  for(const x of dvl(c)){if(!x.d||!(x.v>0)||(x.p&&x.p.inicio&&!pAtivo(x.p,mesAtual))||adFora(c,x.n)||dPg(c,x.n)||antesCriar(c,x.d))continue;if(mesAtual<mesHoje||x.d<hd){if(!mn||x.d<mn)mn=x.d}}return mn};
+const atrasada=c=>{const d=venceDia(c);if(d&&!c.cart&&!(c.desde&&mesAtual<c.desde)&&!antesCriar(c,d)){const{v,pg}=contaMes(c);if(v>0&&!pg&&(mesAtual<mesHoje||(mesAtual===mesHoje&&d<new Date().getDate())))return true}return !!subAtr(c)};
 function ordemV(cs){if(!todos()&&P()&&P().ordem==='manual')return cs;const k=c=>{const{v,pg}=contaMes(c),d=venceDia(c);return pg?3e3+(d||99):(d?(atrasada(c)?0:1e3)+d:2e3)};return cs.map((c,i)=>[c,i]).sort((a,b)=>k(a[0])-k(b[0])||a[1]-b[1]).map(x=>x[0])}
 function renderGrade(p){const el=$('grade')||document.createElement('div');if(todos()){el.innerHTML='';return}
   let t=0,pg=0,na=0,qa=0;for(const c of p.cats){const x=contaMes(c);t+=x.v;if(x.pg)pg+=x.v;if(atrasada(c)){na++;qa+=x.v}}
@@ -943,7 +947,11 @@ document.querySelectorAll('[data-qe]').forEach(b=>b.onclick=()=>{const m=b.datas
 $('qBtn').onclick=()=>{qLimpa();$('qForm').hidden=false;$('qBtn').hidden=true;$('qT').focus()};
 const qAbreParc=(nm,pai)=>{qLimpa();$('qForm').hidden=false;$('qBtn').hidden=true;qSetP(true);$('qT').value=nm||'';const tp=[...$('qTp').options].map(o=>o.value).find(t=>(pai||'').toLowerCase().includes(t.toLowerCase()));if(tp)$('qTp').value=tp;$('qForm').scrollIntoView({block:'start',behavior:'smooth'});(nm?$('qN'):$('qT')).focus();toast('Agora coloque as parcelas desse parcelado.',false,2500)};
 $('qX').onclick=()=>{$('qForm').hidden=true;$('qBtn').hidden=false;qLimpa()};
+let qDupOk=false;
+$('dupSim').onclick=()=>{qDupOk=true;$('dDup').close();$('qOk').click()};
+$('dupNao').onclick=()=>{$('dDup').close();const t=$('qT');t.focus();try{t.select()}catch(_){}};
 $('qOk').onclick=()=>{let n=$('qT').value.trim();if(!n&&qPar&&$('qTp').value!=='Outro')n=$('qTp').value;if(!n){toast('Escreva o título.',false);$('qT').focus();return}
+  {const p0=P(),ig=c=>c.nome.trim().toLowerCase()===n.toLowerCase();if(!qDupOk&&p0&&p0.cats.some(ig)&&!(qEd&&p0.cats.some(c=>c.id===qEd&&ig(c)))){$('dupD').textContent='Já existe um título chamado "'+n+'". Deseja continuar e criar outro com o mesmo nome?';$('dDup').showModal();$('dupSim').focus();return}qDupOk=false}
   if(qPar){if(todos()){toast('Escolha um perfil primeiro.',false);return}const p=P();if(!p)return;const ini=myG('qIni')||mesHoje,fim=myG('qFim');let qn=parseInt($('qN').value);if(!(qn>0)&&fim&&difM(ini,fim)>=0)qn=difM(ini,fim)+1;const qv=num($('qV').value),dr=parseInt($('qD').value);
     if(!(qn>0)){toast('Coloque o total de parcelas ou o mês e ano em que termina.',false);$('qN').focus();return}if(!(qv>0)){toast('Coloque o valor da parcela.',false);$('qV').focus();return}
     const k=novaCat(n,[]);k.parc={n:qn,valor:qv,dia:dr?Math.min(31,Math.max(1,dr)):1,inicio:ini,pg:{},tipo:$('qTp').value};const sb=dLe($('qDs')).map(x=>({n:x.n.trim(),v:0})).filter(x=>x.n);if(sb.length)setDl(k,sb);
@@ -951,7 +959,7 @@ $('qOk').onclick=()=>{let n=$('qT').value.trim();if(!n&&qPar&&$('qTp').value!=='
   if(!qMd){toast('Escolha Criar subtítulo ou Valor.',false);const e=$('qEsc');e.classList.remove('shk');void e.offsetWidth;e.classList.add('shk');return}
   if(todos()){toast('Escolha um perfil primeiro.',false);return}const p=P();if(!p)return;
   const own=vpDe($('qDs')),dr=parseInt($('qD').value),sb=dLe($('qDs')).map(x=>Object.assign(x,{n:x.n.trim()})).filter(x=>x.n),v=num($('qV').value)||dsSoma(sb);
-  let k=p.cats.find(c=>!c.parc&&!c.cart&&c.nome.trim().toLowerCase()===n.toLowerCase());if(!k){k=novaCat(n,[]);p.cats.push(k)}if(!k.ic)k.ic=icAuto(n);
+  let k=qEd?p.cats.find(c=>c.id===qEd&&!c.parc&&!c.cart&&c.nome.trim().toLowerCase()===n.toLowerCase()):null;if(!k){k=novaCat(n,[]);p.cats.push(k)}if(!k.ic)k.ic=icAuto(n);
   if(v>0){if(!k.fixa)fxIni(k);k.fixa=v;if(dr)k.venc=Math.min(31,Math.max(1,dr));k.diaTipo=k.diaTipo||'vence'}
   if(qEd===k.id){setDl(k,sb)}else if(sb.length){const a=dvl(k);for(const x of sb){const o=a.find(y=>y.n.toLowerCase()===x.n.toLowerCase());if(o){if(x.v>0)o.v=x.v;if(x.p)o.p=x.p}else a.push(x)}setDl(k,a)}if(own>0){k.vp=own;if(!k.fixa)fxIni(k);setDl(k,dvl(k))}else if(qEd===k.id&&k.vp){const ov=k.vp;delete k.vp;if(!dvl(k).length&&k.fixa===ov)delete k.fixa;else setDl(k,dvl(k))}save();render();qLimpa();$('qForm').hidden=true;$('qBtn').hidden=false;toast('Título salvo com sucesso!',false,2000)};
 /* perguntas do salário, toda vez que abre a aba */
