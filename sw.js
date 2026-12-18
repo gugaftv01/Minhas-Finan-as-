@@ -1,7 +1,7 @@
-const C='minhas-financas-v44';
+const C='minhas-financas-v45';
 /* Só guarda arquivos públicos: os da própria página, o Firebase da gstatic e as fontes.
    Pedidos ao Firestore e ao login do Google nunca passam pelo cache (são dados da pessoa). */
-const PROPRIOS=['./','index.html','style.css?v=44','app.js?v=44','icones.js?v=1','emojis.js?v=1','nuvem.js','firebase-config.js','manifest.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png','icon-mask-512.png'];
+const PROPRIOS=['./','index.html','style.css?v=45','app.js?v=45','icones.js?v=1','emojis.js?v=1','nuvem.js','firebase-config.js','manifest.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png','icon-mask-512.png'];
 const FIXO=u=>(u.origin==='https://www.gstatic.com'&&u.pathname.startsWith('/firebasejs/'))||u.origin==='https://fonts.googleapis.com'||u.origin==='https://fonts.gstatic.com';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(PROPRIOS).catch(()=>{})));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});

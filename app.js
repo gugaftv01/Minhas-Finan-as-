@@ -1,7 +1,7 @@
 {
 const KEY='minhas-financas-v3';
 /* versão dos arquivos (igual à do index.html e do sw.js) e avisos de atraso na lista desligados por enquanto */
-const VER='44',MOSTRA_ATR=false;
+const VER='45',MOSTRA_ATR=false;
 /* títulos iniciais: vazio, as perguntas do primeiro acesso montam tudo */
 const PADRAO=[];
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -906,12 +906,12 @@ const TUT=[
  ['Navegue pelas abas','Despesas são suas contas, Devedores quem te deve, Salário o que você recebe e Painel o resumo.','g6','<div class="tabs"><span>💸<i>Despesas</i></span><span>🤝<i>Devedores</i></span><span>💰<i>Salário</i></span><span>📈<i>Painel</i></span></div><div class="tdedo" aria-hidden="true">👆</div>']];
 /* tour de boas-vindas: cada parte da primeira tela aparece de uma vez, devagar, com Pular e Prosseguir */
 const TOUR=[
- ['.topo','Minhas finanças','Este é o resumo do seu mês. Gastos é tudo o que você tem para pagar, Salário é o que entra e Sobra é o que fica com você depois das contas.'],
- ['nav.abas','As abas','Use as abas para trocar de tela. Despesas mostra suas contas, Devedores quem te deve dinheiro, Salário o que você recebe e Painel o resumo do mês.'],
- ['#perfis','Perfil','Cada perfil guarda contas separadas, por exemplo as suas e as da sua família. Em Organizar você escolhe a ordem em que as contas aparecem.'],
- ['#meses','As datas','Toque num mês para ver só as contas dele. Use as setas para ir para o ano anterior ou para o próximo.'],
- ['#qAdd','Nova despesa','Toque aqui para cadastrar uma conta, como luz ou aluguel. Escreva o nome e escolha Valor, para uma conta só, ou Criar subtítulo, para dividir a conta em partes.'],
- ['.tourex','Exemplo de despesa','Assim fica uma conta cadastrada. Toque na bolinha quando pagar e em ✏️ Editar para mudar o nome ou o valor. Este exemplo some quando o tour acabar.']];
+ ['.topo','Minhas finanças','O resumo do mês: o que você gasta, o que recebe e o que sobra.'],
+ ['nav.abas','As abas','Troque de tela: Despesas, Devedores, Salário e Painel.'],
+ ['#perfis','Perfil','Separe contas, como as suas e as da família.'],
+ ['#meses','As datas','Toque num mês para ver as contas dele.'],
+ ['#qAdd','Nova despesa','Toque aqui para cadastrar uma conta, como luz ou aluguel.'],
+ ['.tourex','Exemplo','Assim fica uma conta. Toque na bolinha quando pagar.']];
 function abrirTut(forca){const p=P0();if(!p||(p.tutVisto&&!forca)){setTimeout(ofereceInst,600);return}
   if(location.hash&&location.hash!=='#despesas'){location.hash='#despesas'}rota();
   const ex=document.createElement('div');ex.className='card k1 tourex';ex.setAttribute('aria-hidden','true');
