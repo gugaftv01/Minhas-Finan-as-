@@ -6,10 +6,12 @@ else{
   try{
   const V='10.12.2',B='https://www.gstatic.com/firebasejs/'+V+'/';
   const [{initializeApp},A,F]=await Promise.all([import(B+'firebase-app.js'),import(B+'firebase-auth.js'),import(B+'firebase-firestore.js')]);
-  const app=initializeApp(firebaseConfig),auth=A.getAuth(app),db=F.getFirestore(app),prov=new A.GoogleAuthProvider();
+  const app=initializeApp(firebaseConfig),auth=A.getAuth(app),db=(()=>{try{return F.initializeFirestore(app,{localCache:F.persistentLocalCache({tabManager:F.persistentMultipleTabManager()})})}catch(e){return F.getFirestore(app)}})(),prov=new A.GoogleAuthProvider();
   prov.setCustomParameters({prompt:'select_account'});
   let ref=null,tm=null,pronto=false,quem=null;
-  window.mfNuvem=t=>{if(!ref||!pronto)return;clearTimeout(tm);tm=setTimeout(()=>F.setDoc(ref,{dados:t,atualizado:Date.now()}).catch(e=>txt('Não consegui salvar na nuvem: '+e.message)),800)};
+  window.mfNuvem=t=>{if(!ref||!pronto)return;clearTimeout(tm);tm=setTimeout(()=>{F.setDoc(ref,{dados:t,atualizado:Date.now()}).catch(e=>txt('Não consegui salvar na nuvem: '+e.message));window.mfOff&&window.mfOff()},800)};
+  /* quando a internet volta, manda o que foi mudado sem internet */
+  addEventListener('online',()=>{if(ref&&pronto)window.mfNuvem(window.mfDados())});
   const entrar=()=>{gmsg('Abrindo o Google...');A.signInWithPopup(auth,prov).catch(e=>{if(['auth/popup-blocked','auth/operation-not-supported-in-environment','auth/cancelled-popup-request'].includes(e.code))A.signInWithRedirect(auth,prov);else if(e.code==='auth/popup-closed-by-user')gmsg('Toque em Entrar com Google para continuar.');else gmsg('Não consegui entrar: '+e.message)})};
   $('gateEntrar').onclick=entrar;
   $('nvSair').onclick=async()=>{clearTimeout(tm);if(ref&&pronto)try{await F.setDoc(ref,{dados:window.mfDados(),atualizado:Date.now()})}catch(e){}await A.signOut(auth);window.mfLimpar();location.reload()};
@@ -24,6 +26,7 @@ else{
       else await F.setDoc(ref,{dados:window.mfDados(),atualizado:Date.now()});
       pronto=true;txt('Conectado como '+(u.email||u.displayName)+'. Seus dados ficam salvos na nuvem.');
       $('gate').hidden=true;window.mfOnbAuto&&window.mfOnbAuto(u.displayName)}
-    catch(e){gmsg('Não consegui abrir seus dados: '+e.message);$('gateEntrar').disabled=false}});
+    catch(e){if(!navigator.onLine){pronto=true;txt('Sem internet agora: usando os dados deste aparelho. Eles vão para a nuvem sozinhos quando a internet voltar.');$('gate').hidden=true;window.mfOnbAuto&&window.mfOnbAuto(u.displayName)}
+      else{gmsg('Não consegui abrir seus dados: '+e.message);$('gateEntrar').disabled=false}}});
   }catch(e){gmsg('Não consegui carregar o login. Confira a internet e recarregue a página.')}
 }

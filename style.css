@@ -592,3 +592,89 @@ html,body{overflow-x:hidden}
 .pgt{flex-shrink:0;font-size:12px;font-weight:600;color:#8a5a00;background:#fff4df;border-radius:999px;padding:3px 10px}.pgt.on{color:#1f8a4c;background:#e3f4e8}body.escuro .pgt{background:#3a2f1a;color:#f2c879}body.escuro .pgt.on{background:#1f3a2a;color:#8fe0ab}
 .orgd{margin:4px 0 10px;color:#5f6b63;font-size:14px}.orgl{list-style:none;margin:0;padding:0;display:grid;gap:6px;max-height:60vh;overflow:auto}.orgi{display:flex;align-items:center;gap:8px;background:#f4f8f5;border:1px solid #dfe9e2;border-radius:10px;padding:6px 8px}.orgn{font-weight:700;color:#1f8a4c;min-width:28px}.orgt{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}.orgb{width:40px;height:40px;min-height:40px;padding:0;border-radius:10px;font-size:16px;flex:none}.orgb:disabled{opacity:.3}.chip.org{background:#fff;color:#1f8a4c;border:1px solid #bfe0c9}body.escuro .orgi{background:#1f2622;border-color:#3a4a40}body.escuro .chip.org{background:#1f2622;color:#8fe0ab}
 .cmes{font-size:11px;font-weight:500;color:#7a8580;margin-top:1px;letter-spacing:.2px}body.escuro .cmes{color:#9aa6a0}
+
+/* ===== Tudo cabe dentro da caixa (revisão de textos no celular) ===== */
+body{overflow-wrap:break-word}
+button,.btn{white-space:normal;overflow-wrap:break-word;line-height:1.2}
+input,select,textarea{max-width:100%;min-width:0}
+/* campos de mês/data: no celular o iPhone/Android não encolhem sozinhos */
+input[type="month"],input[type="date"]{-webkit-appearance:none;appearance:none;width:100%;min-width:0;max-width:100%;font-size:15px;padding:6px 8px;text-align:left}
+input[type="month"]::-webkit-date-and-time-value,input[type="date"]::-webkit-date-and-time-value{text-align:left;margin:0}
+input::placeholder{text-overflow:clip}
+/* Começou em / Termina em: um embaixo do outro, cada um com a largura toda */
+.qrow.myr{grid-template-columns:1fr}
+.myp select{font-size:15px;padding:6px 6px}
+/* parcelado dentro do subtítulo: Parcelas, Começou em e Termina em empilhados */
+.dlpf:not([hidden]){display:grid!important;grid-template-columns:1fr;gap:8px}
+.dlpf label{min-width:0!important;display:grid;gap:3px;font-size:13px}
+.dlpf input{width:100%}
+.dlq{flex-wrap:wrap!important}
+.dlq>span,.dlq>b{min-width:0}
+/* quadrado verde de cima: valores diminuem e quebram em vez de cortar */
+.kpis b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;word-break:normal;line-height:1.15;font-size:clamp(12px,3.7vw,15px)}
+.kpis span{overflow-wrap:anywhere}
+@media(min-width:900px){.kpis b{font-size:22px}}
+/* abas: nome inteiro, letra um pouco menor se precisar */
+nav.abas .nt{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;font-size:clamp(11px,3.3vw,13px);text-align:center}
+/* nada de "..." escondendo letras */
+.cal div span,.cd small,.ajnmb b,.dlt .dltn,.cli>span{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+.cd{overflow:visible}
+.cd small{font-size:9.5px;line-height:1.2}
+@media(min-width:700px){.cd small{font-size:12px}}
+.card .sub>span:last-child,.item .m,.pgb,.card .tfb,.lx,.dparc,.salni .chip,.pbadge,.cfalta,.dsvp,.ctot b{white-space:normal;overflow-wrap:anywhere}
+.salni{flex-wrap:wrap}.salni .chip{flex:0 1 auto}
+.mini input,.mini select{max-width:100%}
+.qch{flex-wrap:wrap}
+.topo h1,.topo p{overflow-wrap:anywhere}
+.orgt{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+@media(max-width:480px){.dlin .dsub{flex:1 1 100%}.dlin .dval{flex:1 1 auto;width:auto}}
+.dlt .dltv{flex:none;max-width:50%;overflow-wrap:anywhere;text-align:right}
+/* Nova despesa: escolher Criar subtítulo ou Valor */
+.qesc{display:grid;gap:6px;margin:4px 0 2px;font-size:14px;font-weight:600;color:#3c4a41}.qesc[hidden]{display:none}
+.qescb{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.qescb button{min-height:48px;border-radius:12px;border:1.5px solid #c7d9cd;background:#fff;font-weight:700;font-size:15px;padding:8px 10px}
+.qescb button.on{background:#1f8a4c;border-color:#1f8a4c;color:#fff}
+.qesc.shk{animation:qshk .35s}@keyframes qshk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+body.escuro .qesc{color:#dfe8e2}body.escuro .qescb button{background:#1d221f;color:#e7ece8;border-color:#3a423d}body.escuro .qescb button.on{background:#1f8a4c;color:#fff}
+.qsuba{display:grid;gap:6px}.qsuba[hidden]{display:none}
+.ajvw{display:grid;gap:4px}.ajvw label{display:grid;gap:4px}.ajvw label[hidden],.ajvw small[hidden]{display:none}
+.ajvw input{font-size:17px;font-weight:700}
+
+/* ===== Modelos de modo escuro (só valem com o modo escuro ligado) ===== */
+body.escuro.tz-azul{--zbg:#0e1320;--zsf:#172036;--zfi:#1d2842;--zbd:#2f3d61;--ztx:#e6ecfa;--zt2:#aab6d3;--zac:#8fb8ff;--zso:#2f6fe0;--ztp:linear-gradient(135deg,#0d2a66,#2f6fe0 60%,#5b8def);--zfn:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+body.escuro.tz-roxo{--zbg:#130f20;--zsf:#1f1833;--zfi:#271f40;--zbd:#3f3364;--ztx:#ece6fa;--zt2:#bcb0da;--zac:#c9a8ff;--zso:#7c4dde;--ztp:linear-gradient(135deg,#3b1d7a,#7c4dde 60%,#a179f0);--zfn:"Trebuchet MS","Segoe UI",Roboto,sans-serif}
+body.escuro.tz-preto{--zbg:#000000;--zsf:#0d0d0d;--zfi:#161616;--zbd:#2c2c2c;--ztx:#f2f2f2;--zt2:#b5b5b5;--zac:#5fe0d0;--zso:#0f8f80;--ztp:linear-gradient(135deg,#0a0a0a,#1b1b1b 60%,#0f8f80);--zfn:Arial,"Helvetica Neue",Helvetica,sans-serif}
+body.escuro.tz-cafe{--zbg:#16110c;--zsf:#221a12;--zfi:#2b2118;--zbd:#4a3a29;--ztx:#f3e9dc;--zt2:#cdb9a1;--zac:#f0b36b;--zso:#b86f1f;--ztp:linear-gradient(135deg,#5a3510,#b86f1f 60%,#d99442);--zfn:Georgia,"Times New Roman",serif}
+body.escuro.tz-vinho{--zbg:#190e11;--zsf:#26161b;--zfi:#2f1c22;--zbd:#4f2b35;--ztx:#f7e7eb;--zt2:#d3b1ba;--zac:#ff9fb4;--zso:#b23a55;--ztp:linear-gradient(135deg,#5e1428,#b23a55 60%,#d65f79);--zfn:"Palatino Linotype",Palatino,"Book Antiqua",Georgia,serif}
+body.escuro[class*="tz-"]{background:var(--zbg);color:var(--ztx);font-family:var(--zfn)}
+body.escuro[class*="tz-"] button,body.escuro[class*="tz-"] input,body.escuro[class*="tz-"] select,body.escuro[class*="tz-"] textarea,body.escuro[class*="tz-"] .btn{font-family:inherit}
+body.escuro[class*="tz-"] .btn,body.escuro[class*="tz-"] button,body.escuro[class*="tz-"] nav a,body.escuro[class*="tz-"] input,body.escuro[class*="tz-"] select,body.escuro[class*="tz-"] textarea{background:var(--zfi);color:var(--ztx);border-color:var(--zbd)}
+body.escuro[class*="tz-"] .card{--bg:var(--zsf);--st:var(--zbd);color:var(--ztx)}
+body.escuro[class*="tz-"] .item,body.escuro[class*="tz-"] .stat,body.escuro[class*="tz-"] .pc,body.escuro[class*="tz-"] dialog,body.escuro[class*="tz-"] .resumo,body.escuro[class*="tz-"] .resumo div,body.escuro[class*="tz-"] .meses,body.escuro[class*="tz-"] .progbar,body.escuro[class*="tz-"] .passo,body.escuro[class*="tz-"] .cal div,body.escuro[class*="tz-"] .badge,body.escuro[class*="tz-"] #lock,body.escuro[class*="tz-"] #intro,body.escuro[class*="tz-"] .hero,body.escuro[class*="tz-"] .fabmenu button,body.escuro[class*="tz-"] .qform,body.escuro[class*="tz-"] .obx,body.escuro[class*="tz-"] .cd,body.escuro[class*="tz-"] .cli,body.escuro[class*="tz-"] .ctot div,body.escuro[class*="tz-"] .instb,body.escuro[class*="tz-"] #dSal,body.escuro[class*="tz-"] table.xl{background:var(--zsf)!important;color:var(--ztx);border-color:var(--zbd)!important}
+body.escuro[class*="tz-"] .card .tfb,body.escuro[class*="tz-"] .qch button,body.escuro[class*="tz-"] .snms button,body.escuro[class*="tz-"] .xfecha,body.escuro[class*="tz-"] .dlin .dval,body.escuro[class*="tz-"] .dlin .dsub,body.escuro[class*="tz-"] .dnew,body.escuro[class*="tz-"] .cdadd,body.escuro[class*="tz-"] .dmais,body.escuro[class*="tz-"] .dparc,body.escuro[class*="tz-"] .dlpf input,body.escuro[class*="tz-"] .obq button,body.escuro[class*="tz-"] .qescb button,body.escuro[class*="tz-"] .myp select,body.escuro[class*="tz-"] .dlt{background:var(--zfi)!important;color:var(--ztx)!important;border-color:var(--zbd)!important}
+body.escuro[class*="tz-"] small,body.escuro[class*="tz-"] .lbl,body.escuro[class*="tz-"] p,body.escuro[class*="tz-"] .hist,body.escuro[class*="tz-"] .item .t small,body.escuro[class*="tz-"] .cfg p,body.escuro[class*="tz-"] .dlq,body.escuro[class*="tz-"] .pln,body.escuro[class*="tz-"] .cdesc,body.escuro[class*="tz-"] .qform label{color:var(--zt2)}
+body.escuro[class*="tz-"] .pc h3,body.escuro[class*="tz-"] .sec,body.escuro[class*="tz-"] .cfg h3,body.escuro[class*="tz-"] .dh h2,body.escuro[class*="tz-"] #lock h2,body.escuro[class*="tz-"] .obx b,body.escuro[class*="tz-"] .dlt .dltv{color:var(--zac)!important}
+body.escuro[class*="tz-"] nav a[aria-current],body.escuro[class*="tz-"] .qch button.on,body.escuro[class*="tz-"] .qescb button.on,body.escuro[class*="tz-"] .obq button.on,body.escuro[class*="tz-"] .pbadge.ok,body.escuro[class*="tz-"] .chip[aria-pressed="true"],body.escuro[class*="tz-"] .qbtn,body.escuro[class*="tz-"] section .pri,body.escuro[class*="tz-"] .pri{background:var(--zso)!important;border-color:var(--zso)!important;color:#fff!important}
+body.escuro[class*="tz-"] nav.abas a{background:var(--zfi)!important;border-color:var(--zbd)!important;color:var(--ztx)!important}
+body.escuro[class*="tz-"] nav.abas a[aria-current]{background:var(--zso)!important;border-color:var(--zso)!important;color:#fff!important}
+body.escuro[class*="tz-"] .topo{background:var(--ztp)}
+body.escuro[class*="tz-"] .kpis div{background:var(--zsf);color:var(--ztx)}body.escuro[class*="tz-"] .kpis span{color:var(--zt2)}
+body.escuro[class*="tz-"] .gb .b,body.escuro[class*="tz-"] .prog{background:var(--zbd)}
+/* escolha do modelo nas configurações */
+.tzs{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,96px),1fr));gap:8px;margin-top:8px}.tzs[hidden]{display:none}
+.tzs button{display:grid;gap:6px;justify-items:center;min-height:0;padding:8px 6px;border-radius:12px;font-size:13px;line-height:1.2;text-align:center;white-space:normal}
+.tzs button i{display:block;width:100%;height:26px;border-radius:8px;border:1px solid rgba(255,255,255,.18)}
+.tzs button[aria-pressed="true"]{outline:3px solid #34a853;outline-offset:1px;font-weight:700}
+.tzd{font-size:12.5px;margin:6px 0 0}
+.offst{font-size:14px;margin:6px 0 8px}.offmais{margin-top:10px}.offmais summary{cursor:pointer;font-size:14px;color:#3c4a41}body.escuro .offmais summary{color:#b9c4bc}
+/* tour de boas-vindas */
+#tour{position:fixed;inset:0;z-index:950}
+#tour .tz{position:fixed;border-radius:16px;box-shadow:0 0 0 9999px rgba(10,20,14,.72);pointer-events:none;opacity:0;transform:scale(.96);transition:top .35s ease,left .35s ease,width .35s ease,height .35s ease,opacity .45s ease,transform .45s ease}
+#tour .tb{position:fixed;left:50%;width:min(92vw,420px);transform:translate(-50%,8px);background:#fff;color:#1f1f1f;border-radius:16px;padding:14px 16px;box-shadow:0 10px 30px rgba(0,0,0,.3);opacity:0;transition:opacity .45s ease .1s,transform .45s ease .1s}
+#tour.vis .tz{opacity:1;transform:none}#tour.vis .tb{opacity:1;transform:translate(-50%,0)}
+#tour .tn{margin:0;font-size:12px;font-weight:700;color:#1e8e3e}#tour h2{margin:2px 0 4px;font-size:19px}#tour .td{margin:0 0 12px;font-size:15px;line-height:1.35;color:#3c4a41}
+#tour .tbt{display:grid;grid-template-columns:1fr 2fr;gap:8px}#tour .tbt button{min-height:46px;border-radius:12px;font-size:16px}
+.tour-on{animation:tourIn .5s ease both}@keyframes tourIn{from{opacity:.25;transform:scale(.97)}to{opacity:1;transform:none}}
+.tourex .tfb{display:inline-flex;align-items:center}
+body.escuro #tour .tb{background:#1b231e;color:#e7ece8}body.escuro #tour .td{color:#b9c4bc}
+@media(prefers-reduced-motion:reduce){#tour .tz,#tour .tb,.tour-on{transition:none;animation:none}}

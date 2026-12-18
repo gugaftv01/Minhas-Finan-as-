@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=37">
+<link rel="stylesheet" href="style.css?v=38">
 </head>
 <body>
 
@@ -67,16 +67,17 @@
     <div class="qadd" id="qAdd"><button type="button" class="qbtn" id="qBtn">+ Nova despesa</button>
       <div class="qform" id="qForm" hidden>
         <div class="qhead"><b>Nova despesa</b><button type="button" class="xfecha" id="qX" aria-label="Fechar">✕</button></div>
-        <label>Título<input id="qT" maxlength="60" placeholder="Ex.: Apartamento" list="qTl" autocomplete="off"></label><datalist id="qTl"></datalist>
+        <label>Título<input id="qT" maxlength="60" placeholder="Ex.: Apartamento" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"></label>
         <input id="qTv" type="hidden">
-        <div style="display:grid;gap:6px"><span style="font-size:13px">Subtítulos (opcional) <small class="dhint">Sem nome, o valor fica no próprio título.</small></span><div id="qDs" class="dbox"></div><button type="button" class="dmais" id="qDa"><span class="dmi">⤵</span> Criar novo subtítulo</button></div>
+        <div class="qesc" id="qEsc" hidden><span>O que quer colocar nesse título?</span><div class="qescb"><button type="button" data-qe="sub">➕ Criar subtítulo</button><button type="button" data-qe="val">💲 Valor</button></div></div>
+        <div class="qsuba" id="qSubA" hidden><span style="font-size:13px">Subtítulos <small class="dhint">Cada subtítulo tem o seu nome e o seu valor.</small></span><div id="qDs" class="dbox"></div><button type="button" class="dmais" id="qDa"><span class="dmi">＋</span> Outro subtítulo</button></div>
         <div class="qparc" id="qParc" hidden>
           <label>Tipo<select id="qTp"><option>Financiamento</option><option>Consórcio</option><option>Empréstimo</option><option>Cartão</option><option>Outro</option></select></label>
           <div class="qrow"><label>Total de parcelas<input id="qN" type="number" step="1" min="1" inputmode="numeric" placeholder="48"></label></div>
-          <div class="qrow"><div class="myl">Começou em<span class="myp" data-my="qIni"></span></div><div class="myl">Termina em<span class="myp" data-my="qFim"></span></div></div>
+          <div class="qrow myr"><div class="myl">Começou em<span class="myp" data-my="qIni"></span></div><div class="myl">Termina em<span class="myp" data-my="qFim"></span></div></div>
           <p class="qdica" id="qPInfo"></p>
         </div>
-        <div class="qrow" hidden><label id="qVl">Valor por mês<input id="qV" type="number" step="0.01" placeholder="R$ 0,00"></label><label>Dia<input id="qD" type="number" step="1" min="1" max="31" inputmode="numeric" placeholder="10"></label></div>
+        <div class="qrow" id="qVr" hidden><label id="qVl">Valor por mês<input id="qV" type="number" step="0.01" placeholder="R$ 0,00"></label><label>Dia<input id="qD" type="number" step="1" min="1" max="31" inputmode="numeric" placeholder="10"></label></div>
         <button type="button" class="qok" id="qOk">Adicionar</button>
         <p class="qdica">Vai colocando uma por uma. Cada uma entra na lista na hora.</p>
       </div></div>
@@ -109,25 +110,25 @@
     </div>
     <div class="cols">
       <div>
-        <div class="sec">Rendas</div><p>Cada jeito de receber: salário, comissão, bico. O mês soma tudo sozinho.</p>
+        <div class="sec">Rendas fixas</div><p>O dinheiro que entra sempre, como salário, comissão ou hora extra. Cadastre uma vez e ele aparece em todos os meses.</p>
         <form class="row soPerfil" id="fRenda">
-          <label>Nome<input name="nome" required placeholder="Ex.: Salário"></label>
-          <label>Valor de cada pagamento (R$)<input name="valor" type="number" step="0.01" min="0" inputmode="decimal" placeholder="0 se varia"></label>
-          <label>Quando recebe<select name="freq"><option value="mensal">Todo mês, num dia</option><option value="quinzenal">Duas vezes no mês</option><option value="semanal">Toda semana</option><option value="variavel">Sem data certa</option></select></label>
-          <label class="dias" data-f="mensal quinzenal">Dia<input name="dia" type="number" min="1" max="31" value="5" inputmode="numeric"></label>
-          <label class="dias" data-f="quinzenal" hidden>Segundo dia<input name="dia2" type="number" min="1" max="31" value="20" inputmode="numeric"></label>
+          <label>De onde vem<input name="nome" required autocomplete="off" placeholder="Ex.: Salário, Comissão"></label>
+          <label>Quanto entra cada vez (R$)<input name="valor" type="number" step="0.01" min="0" inputmode="decimal" placeholder="Deixe vazio se muda"></label>
+          <label>Quando recebe<select name="freq"><option value="mensal">Uma vez por mês</option><option value="quinzenal">Duas vezes por mês</option><option value="semanal">Toda semana</option><option value="variavel">Sem dia certo</option></select></label>
+          <label class="dias" data-f="mensal quinzenal">Dia que cai<input name="dia" type="number" min="1" max="31" value="5" inputmode="numeric"></label>
+          <label class="dias" data-f="quinzenal" hidden>Dia do 2º pagamento<input name="dia2" type="number" min="1" max="31" value="20" inputmode="numeric"></label>
           <label class="dias" data-f="semanal" hidden>Dia da semana<select name="sem"><option value="1">Segunda</option><option value="2">Terça</option><option value="3">Quarta</option><option value="4">Quinta</option><option value="5" selected>Sexta</option><option value="6">Sábado</option><option value="0">Domingo</option></select></label>
-          <button class="pri">Adicionar renda</button>
+          <button class="pri">＋ Adicionar renda</button>
         </form>
         <div class="list" id="rendas"></div>
       </div>
       <div>
-        <div class="sec" id="avTit">Entradas avulsas</div><p>Dinheiro que entrou sem data certa: comissão, bico, 13º.</p>
+        <div class="sec" id="avTit">Entradas avulsas</div><p>Dinheiro que entrou só uma vez neste mês, como um bico, uma venda ou o 13º. Não se repete nos outros meses.</p>
         <form class="row soPerfil" id="fAv">
-          <label>Descrição<input name="desc" required placeholder="Ex.: Comissão"></label>
+          <label>O que foi<input name="desc" required autocomplete="off" placeholder="Ex.: Venda do celular"></label>
           <label>Valor (R$)<input name="valor" type="number" step="0.01" min="0" required inputmode="decimal"></label>
-          <label>Tipo<select name="tipo"><option>Bico</option><option>Vendas</option><option>Comissão</option><option>13º</option><option>Outro</option></select></label>
-          <button class="pri">Lançar</button>
+          <label>Tipo<select name="tipo"><option>Bico</option><option>Vendas</option><option>Comissão</option><option>Hora extra</option><option>13º</option><option>Férias</option><option>Presente</option><option>Outro</option></select></label>
+          <button class="pri">＋ Lançar entrada</button>
         </form>
         <div class="list" id="avs"></div>
         <div id="porTipo" style="margin-top:10px"></div>
@@ -162,6 +163,7 @@
     <div class="passo" style="background:transparent;border:0;padding:0">
       <button type="button" class="ajnmb" id="ajNmB" aria-expanded="false" aria-controls="ajNmL"><span class="sta" aria-hidden="true">▸</span> <b id="ajNmT"></b><small>mudar o nome</small></button><label id="ajNmL" hidden>Nome do título<input name="nm" maxlength="60"></label>
       <input id="ajVp" type="hidden">
+      <div class="ajvw" id="ajVw"><label id="ajVl"><span id="ajVlT">Valor</span><input id="ajV" type="text" inputmode="numeric" data-brl="1" autocomplete="off" placeholder="R$ 0,00"></label><small class="dhint" id="ajVh"></small></div>
       <div style="display:grid;gap:6px"><span>Subtítulos <small class="dhint">Sem nome, o valor fica no próprio título.</small></span><div id="ajDs" class="dbox"></div><button type="button" class="dmais" id="ajDa"><span class="dmi">⤵</span> Criar novo subtítulo</button></div>
       <div class="icw"><label>Ícone<input name="ic" maxlength="8" placeholder="Ex.: 🏠"></label><button type="button" class="icab" id="icAb">😀 Ver todos os ícones</button><div class="icp" id="icP" hidden></div></div>
       <div><div class="lbl" style="margin-bottom:6px">Cor</div><div class="cores" id="ajCores"></div></div>
@@ -218,13 +220,16 @@
 <dialog id="dCfg">
   <div class="dh"><h2>Configurações</h2><button type="button" class="mx" id="xCfg" aria-label="Fechar">×</button></div>
   <div class="cfg">
-    <div><h3>Aparência</h3><label class="ckb"><input type="checkbox" id="cEsc"> Modo escuro</label></div>
+    <div><h3>Aparência</h3><label class="ckb"><input type="checkbox" id="cEsc"> Modo escuro</label><div id="tzW" hidden><p class="tzd">Modelos do modo escuro: cada um muda as cores e a letra.</p><div class="tzs" id="tzs"><button type="button" data-tz="" aria-pressed="false"><i style="background:linear-gradient(135deg,#121513 50%,#1e8e3e 50%)"></i>Verde (padrão)</button><button type="button" data-tz="azul" aria-pressed="false"><i style="background:linear-gradient(135deg,#0e1320 50%,#2f6fe0 50%)"></i>Noite azul</button><button type="button" data-tz="roxo" aria-pressed="false"><i style="background:linear-gradient(135deg,#130f20 50%,#7c4dde 50%)"></i>Roxo</button><button type="button" data-tz="preto" aria-pressed="false"><i style="background:linear-gradient(135deg,#000 50%,#0f8f80 50%)"></i>Preto total</button><button type="button" data-tz="cafe" aria-pressed="false"><i style="background:linear-gradient(135deg,#16110c 50%,#b86f1f 50%)"></i>Café</button><button type="button" data-tz="vinho" aria-pressed="false"><i style="background:linear-gradient(135deg,#190e11 50%,#b23a55 50%)"></i>Vinho</button></div></div></div>
     <div id="cNuvem"><h3>Conta Google</h3><p id="nvTxt">Entre com o Google para guardar seus dados na nuvem e abrir em qualquer aparelho.</p>
       <div class="row2"><button type="button" class="pri" id="nvEntrar">Entrar com Google</button><button type="button" id="nvSair" hidden>Sair</button></div></div>
     <div><button type="button" id="cRefaz">Ver o tutorial de novo</button><button type="button" id="cTeste" hidden>Teste</button></div>
-    <div><h3>Backup</h3><p>Salva tudo num arquivo, para guardar ou passar para outro aparelho.</p>
-      <div class="row2"><button type="button" id="cBk">💾 Baixar backup</button><label class="btn" style="display:inline-flex;align-items:center">📂 Restaurar backup<input type="file" id="cRs" accept="application/json,.json" hidden></label></div>
-      <div id="cRsOk" class="row2" hidden style="margin-top:8px"><span id="cRsTxt"></span><button type="button" class="pri" id="cRsSim">Trocar meus dados</button><button type="button" id="cRsNao">Cancelar</button></div></div>
+    <div><h3>Usar sem internet</h3><p>O site fica guardado no celular e abre mesmo sem internet. O que você mudar sem internet fica salvo aqui e vai para a nuvem sozinho quando a internet voltar.</p>
+      <p class="offst" id="offSt" role="status"></p>
+      <button type="button" class="pri" id="offBx">📲 Deixar pronto para usar sem internet</button>
+      <details class="offmais"><summary>Cópia em arquivo (opcional)</summary><p>Para passar os dados para outro aparelho sem a conta Google.</p>
+      <div class="row2"><button type="button" id="cBk">💾 Salvar cópia</button><label class="btn" style="display:inline-flex;align-items:center">📂 Abrir cópia<input type="file" id="cRs" accept="application/json,.json" hidden></label></div>
+      <div id="cRsOk" class="row2" hidden style="margin-top:8px"><span id="cRsTxt"></span><button type="button" class="pri" id="cRsSim">Trocar meus dados</button><button type="button" id="cRsNao">Cancelar</button></div></details></div>
     <div><h3>Senha ou digital</h3><p id="cPinTxt"></p>
       <form id="fPin" class="row2"><input name="a" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" placeholder="Nova senha (4 a 8 números)" aria-label="Nova senha" autocomplete="new-password" required style="width:200px"><input name="b" type="password" inputmode="numeric" maxlength="8" placeholder="Repita" aria-label="Repita a senha" autocomplete="new-password" required style="width:110px"><button class="pri">Salvar senha</button></form>
       <div class="row2" style="margin-top:8px"><button type="button" id="cBio" hidden>👆 Usar digital ou rosto</button><button type="button" class="del" id="cPinOff" hidden>Tirar senha</button></div>
@@ -283,7 +288,7 @@
         <div class="snms"><button type="button" data-snm="Financiamento">Financiamento</button><button type="button" data-snm="Consórcio">Consórcio</button><button type="button" data-snm="Empréstimo">Empréstimo</button><button type="button" data-snm="Cartão">Cartão</button></div>
         <p class="qdica">Toque num nome ou escreva o seu lá em cima.</p>
         <label class="lbl" style="display:grid;gap:4px">Total de parcelas<input id="sN" type="number" step="1" min="1" inputmode="numeric" placeholder="48"></label>
-        <div class="qrow"><div class="myl">Começou em<span class="myp" data-my="sIni"></span></div><div class="myl">Termina em<span class="myp" data-my="sFim"></span></div></div>
+        <div class="qrow myr"><div class="myl">Começou em<span class="myp" data-my="sIni"></span></div><div class="myl">Termina em<span class="myp" data-my="sFim"></span></div></div>
         <p class="qdica" id="sPInfo"></p>
       </div>
       <label class="lbl" style="display:grid;gap:4px"><span id="sVl">Valor por mês (opcional)</span><input name="sval" type="number" step="0.01" placeholder="R$ 0,00"></label>
@@ -338,7 +343,7 @@
   </form>
 </dialog>
 
-<script src="app.js?v=37" defer></script>
+<script src="app.js?v=38" defer></script>
 <script type="module" src="nuvem.js"></script>
 </body>
 </html>
