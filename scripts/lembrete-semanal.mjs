@@ -39,7 +39,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const html = nome => `<!doctype html><html lang="pt-BR"><body style="margin:0;background:#f4f6f5;font-family:Arial,Helvetica,sans-serif;color:#1d2a24">
 <div style="max-width:480px;margin:0 auto;padding:24px 16px">
 <div style="background:#fff;border-radius:16px;padding:24px">
-<p style="margin:0 0 6px;font-size:14px;color:#2e7d5b;font-weight:bold">Minhas finanças</p>
+<table role="presentation" cellpadding="0" cellspacing="0" style="margin:0 0 14px"><tr><td style="vertical-align:middle"><img src="${SITE.replace(/\/$/, '')}/icon-192.png" width="40" height="40" alt="" style="display:block;border-radius:10px;border:0"></td><td style="vertical-align:middle;padding-left:10px;font-size:15px;color:#2e7d5b;font-weight:bold">Minhas finanças</td></tr></table>
 <h1 style="margin:0 0 12px;font-size:22px">Bora deixar as finanças em dia?</h1>
 <p style="margin:0 0 20px;font-size:16px;line-height:1.5">Oi${nome ? ' ' + esc(nome) : ''}! Tire 5 minutinhos hoje para anotar seus gastos da semana e ver quanto ainda sobra no mês.</p>
 <a href="${SITE}" style="display:inline-block;background:#2e7d5b;color:#fff;text-decoration:none;font-weight:bold;padding:12px 20px;border-radius:10px">Abrir Minhas finanças</a>
