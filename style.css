@@ -688,3 +688,14 @@ body.escuro[class*="tz-"] input:not([type=checkbox]):not([type=radio]):not([type
 body.escuro select option{background:#1f2622;color:#eef2ef}
 input:-webkit-autofill{-webkit-text-fill-color:#1a1a1a!important;box-shadow:0 0 0 40px #fff inset}
 body.escuro input:-webkit-autofill{-webkit-text-fill-color:#eef2ef!important;box-shadow:0 0 0 40px #1f2622 inset}
+/* caixa do parcelado */
+.qparc{display:grid;gap:10px;padding:12px;border:2px solid #1f8a4c;border-radius:14px;background:#f1f8f3;min-width:0}
+.qparc>*{min-width:0}
+.qptit{font-weight:800;font-size:16px;color:#1f6b3d;display:grid;gap:2px;padding-bottom:8px;border-bottom:1px solid #b9dcc6}
+.qptit small{font-weight:500;font-size:12.5px;color:#4b5d51}
+body.escuro .qparc{background:#18241d;border-color:#2fa463}
+body.escuro .qptit{color:#8fe0b0;border-bottom-color:#2e4a39}
+body.escuro .qptit small{color:#b9c4bc}
+body.escuro[class*="tz-"] .qparc{background:var(--zsf);border-color:var(--zso)}
+body.escuro[class*="tz-"] .qptit{color:var(--zac);border-bottom-color:var(--zbd)}
+body.escuro[class*="tz-"] .qptit small{color:var(--zt2)}
