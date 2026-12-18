@@ -699,3 +699,15 @@ body.escuro .qptit small{color:#b9c4bc}
 body.escuro[class*="tz-"] .qparc{background:var(--zsf);border-color:var(--zso)}
 body.escuro[class*="tz-"] .qptit{color:var(--zac);border-bottom-color:var(--zbd)}
 body.escuro[class*="tz-"] .qptit small{color:var(--zt2)}
+/* caixa do parcelado no subtítulo */
+.dlin .dsub{order:0}.dlin .dval{order:1}.dlin .cdrm{order:2}.dlin .dlq,.dlin .dlpf{order:3}
+.dlbx{display:contents}.dlbt{display:none}
+.dlin.lp .dlbx{order:3;flex-basis:100%;display:grid;gap:8px;padding:10px;border:2px solid #1f8a4c;border-radius:12px;background:#f1f8f3;min-width:0}
+.dlin.lp .dlbx>*{min-width:0;order:0}
+.dlin.lp .dlbt{display:block;font-weight:800;font-size:14px;color:#1f6b3d}
+.dlin.lp .dlbx .dval{width:100%;flex:none}
+.dlin.lp .dlbx .dlq{background:transparent;padding:0}
+body.escuro .dlin.lp .dlbx{background:#18241d;border-color:#2fa463}
+body.escuro .dlin.lp .dlbt{color:#8fe0b0}
+body.escuro[class*="tz-"] .dlin.lp .dlbx{background:var(--zsf);border-color:var(--zso)}
+body.escuro[class*="tz-"] .dlin.lp .dlbt{color:var(--zac)}
