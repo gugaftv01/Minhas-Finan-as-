@@ -766,9 +766,15 @@ const instTit=()=>ehPC()?'Instale no computador':'Coloque na tela do celular';
 const instTxt=()=>navInst().P.map((x,k)=>(k+1)+') '+x.t.replace(/^Toque|^Clique/,m=>m.toLowerCase())).join('; ')+'.';
 /* botão de baixar o app: aparece para todo mundo que ainda abre pelo navegador; "Agora não" esconde por 3 dias */
 const instDesc=()=>instEv?'Abre como um aplicativo, com o ícone da carteira. Depois é só ativar as notificações.':ehIOS()?'No iPhone são 2 toques no Safari. Eu te mostro onde.':'Eu te mostro onde tocar no navegador.';
-function ofereceInst(){if(ehApp()||Date.now()<(cfg.instAte||0))return;const b=$('instB');
+function ofereceInst(){if(!window.mfContaNova||ehApp()||Date.now()<(cfg.instAte||0))return;const b=$('instB');
   $('instBT').textContent='Baixe o app Minhas finanças';$('instBD').textContent=instDesc();$('instBOk').textContent='📲 Baixar o app';$('instBOk').hidden=false;$('instBNao').textContent='Agora não';b.hidden=false}
 window.mfOfereceInst=ofereceInst;
+/* modo de teste (conta nova) neste aparelho: ?notificacoes=teste liga, ?notificacoes=sair desliga, ou 5 toques no título */
+try{const q=new URLSearchParams(location.search),v=q.get('notificacoes');if(v==='teste')localStorage.setItem('mf-notif-teste','1');if(v==='sair')localStorage.removeItem('mf-notif-teste');
+  if(v){q.delete('notificacoes');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
+{let n=0,t0=0;const h=$('hdTit');if(h)h.addEventListener('click',()=>{const t=Date.now();n=t-t0<2500?n+1:1;t0=t;if(n<5)return;n=0;let on=false;
+  try{on=localStorage.getItem('mf-notif-teste')!=='1';on?localStorage.setItem('mf-notif-teste','1'):localStorage.removeItem('mf-notif-teste')}catch(e){}
+  toast(on?'Modo conta nova ligado neste aparelho. Recarregando...':'Modo conta nova desligado. Recarregando...',false,2000);setTimeout(()=>location.reload(),1500)})}
 $('instBOk').onclick=async()=>{$('instB').hidden=true;if(!instEv){guiaInst();return}instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$('cIns').hidden=true};
 $('instBNao').onclick=()=>{$('instB').hidden=true;cfg.instAte=Date.now()+3*864e5;saveCfg()};
 addEventListener('appinstalled',()=>{$('instB').hidden=true;instEv=null;$('cIns').hidden=true;toast('Pronto! O Minhas finanças está na tela do celular.')});
