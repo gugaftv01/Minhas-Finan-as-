@@ -1,0 +1,82 @@
+// Notificações no celular do Minhas finanças (estilo Duolingo).
+// Roda no GitHub Actions. Lê só quem ligou as notificações no site (notificacoes/{uid} com ativo = true)
+// e manda pelo Firebase Cloud Messaging, com o primeiro nome da pessoa.
+// MODO "teste": manda SÓ para a conta cujo e-mail está no secret NOTIF_TESTE_EMAIL. Sem esse secret, não manda nada.
+// MODO "enviar": manda para todo mundo que ligou, menos quem já mexeu no site hoje (horário de Brasília).
+// Nunca escreve e-mails, nomes ou códigos de aparelho no registro, porque o repositório é público: só conta quantos.
+
+const { FIREBASE_SERVICE_ACCOUNT, NOTIF_TESTE_EMAIL } = process.env;
+const MODO = (process.env.MODO || 'teste').trim();
+const fim = msg => { console.log(msg); process.exit(0); };
+
+if (!FIREBASE_SERVICE_ACCOUNT) fim('Notificações desligadas: falta a chave do Firebase (FIREBASE_SERVICE_ACCOUNT). Nada foi enviado.');
+if (MODO === 'teste' && !(NOTIF_TESTE_EMAIL || '').trim()) fim('Modo teste: falta o secret NOTIF_TESTE_EMAIL com o seu e-mail. Nada foi enviado.');
+if (MODO !== 'teste' && MODO !== 'enviar') fim('Modo desconhecido. Nada foi enviado.');
+
+let conta;
+try { conta = JSON.parse(FIREBASE_SERVICE_ACCOUNT); }
+catch { fim('Notificações desligadas: a chave do Firebase não é um JSON válido. Nada foi enviado.'); }
+
+const { initializeApp, cert } = await import('firebase-admin/app');
+const { getFirestore } = await import('firebase-admin/firestore');
+const { getAuth } = await import('firebase-admin/auth');
+const { getMessaging } = await import('firebase-admin/messaging');
+initializeApp({ credential: cert(conta) });
+const db = getFirestore();
+
+const FRASES = [
+  n => `${n ? n + ', s' : 'S'}eus gastos tão se sentindo esquecidos 💸`,
+  n => `Psiu${n ? ', ' + n : ''}! Aquele cafezinho de hoje não vai se anotar sozinho ☕`,
+  n => `Seu dinheiro perguntou de você${n ? ', ' + n : ''} 👀`,
+  n => `Eu vi aquele Pix${n ? ', ' + n : ''}. Bora anotar? 📲`,
+  n => `${n ? n + ', o' : 'O'} boleto não esquece de você. Não esquece dele 😅`,
+  n => `1 minutinho agora${n ? ', ' + n : ''}, e o fim do mês agradece 🧾`,
+  n => `${n ? n + ', h' : 'H'}oje ainda não teve nenhum gasto anotado. Milagre ou esquecimento? 🤔`
+];
+const CORPO = 'Toque pra anotar os gastos de hoje no Minhas finanças.';
+const primeiro = s => { const n = (s || '').trim().split(/\s+/)[0] || ''; return n ? n[0].toLocaleUpperCase('pt-BR') + n.slice(1).toLocaleLowerCase('pt-BR') : ''; };
+
+// Começo de hoje no horário de Brasília (UTC-3, sem horário de verão).
+const agora = new Date(), br = new Date(agora.getTime() - 3 * 3600e3);
+const inicioHoje = Date.UTC(br.getUTCFullYear(), br.getUTCMonth(), br.getUTCDate()) + 3 * 3600e3;
+
+const snap = await db.collection('notificacoes').where('ativo', '==', true).get();
+let pessoas = 0, aparelhos = 0, ok = 0, falhou = 0, pulou = 0, removidos = 0;
+const alvo = (NOTIF_TESTE_EMAIL || '').trim().toLowerCase();
+
+for (const d of snap.docs) {
+  const tokens = Array.isArray(d.data().tokens) ? d.data().tokens.filter(t => typeof t === 'string' && t) : [];
+  if (!tokens.length) continue;
+  let u;
+  try { u = await getAuth().getUser(d.id); } catch { continue; }
+  if (u.disabled) continue;
+  if (MODO === 'teste' && (u.email || '').toLowerCase() !== alvo) continue;
+  if (MODO === 'enviar') {
+    try { const x = await db.collection('usuarios').doc(d.id).get(); if (x.exists && (x.data().atualizado || 0) >= inicioHoje) { pulou++; continue; } } catch {}
+  }
+  pessoas++;
+  const frase = FRASES[Math.floor(Math.random() * FRASES.length)](primeiro(u.displayName));
+  const ruins = [];
+  for (const token of tokens) {
+    aparelhos++;
+    try {
+      await getMessaging().send({
+        token,
+        data: { titulo: frase, corpo: MODO === 'teste' ? 'Teste do servidor: chegou! ' + CORPO : CORPO, url: './', tag: 'mf-lembrete' },
+        webpush: { headers: { Urgency: 'high', TTL: '43200' } }
+      });
+      ok++;
+    } catch (e) {
+      falhou++;
+      const c = e && e.code || '';
+      if (c === 'messaging/registration-token-not-registered' || c === 'messaging/invalid-registration-token') ruins.push(token);
+      else console.log(`Um envio falhou (${c || 'erro'}): ${(e && e.message || '').slice(0, 160)}`);
+    }
+  }
+  if (ruins.length) {
+    const resto = tokens.filter(t => !ruins.includes(t));
+    removidos += ruins.length;
+    await db.collection('notificacoes').doc(d.id).set({ ativo: resto.length > 0, tokens: resto, atualizado: Date.now() });
+  }
+}
+console.log(`Modo ${MODO}: ${snap.size} conta(s) com notificação ligada; mandei para ${pessoas} pessoa(s), ${aparelhos} aparelho(s). Enviados: ${ok}. Falharam: ${falhou}. Pulados (já anotaram hoje): ${pulou}. Aparelhos antigos removidos: ${removidos}.`);

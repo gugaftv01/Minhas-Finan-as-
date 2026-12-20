@@ -20,6 +20,17 @@ service cloud.firestore {
         && request.resource.data.ativo is bool
         && request.resource.data.atualizado is number;
     }
+    // Notificações no celular: cada pessoa só liga ou desliga as próprias.
+    // Só três campos: "ativo" (sim ou não), "tokens" (código de cada aparelho, até 5) e "atualizado".
+    match /notificacoes/{uid} {
+      allow read, delete: if request.auth != null && request.auth.uid == uid;
+      allow create, update: if request.auth != null && request.auth.uid == uid
+        && request.resource.data.keys().hasOnly(['ativo', 'tokens', 'atualizado'])
+        && request.resource.data.ativo is bool
+        && request.resource.data.tokens is list
+        && request.resource.data.tokens.size() <= 5
+        && request.resource.data.atualizado is number;
+    }
     // Qualquer outro caminho fica fechado.
     match /{document=**} {
       allow read, write: if false;

@@ -1,0 +1,42 @@
+name: Notificações no celular
+
+# VERSÃO DE TESTE: só roda à mão (Actions > Notificações no celular > Run workflow)
+# e só manda para o e-mail que está no secret NOTIF_TESTE_EMAIL.
+# Quando for publicar para todo mundo, entra um horário aqui, por exemplo todo dia às 20h de Brasília:
+#   schedule:
+#     - cron: '0 23 * * *'
+# e o modo agendado passa a ser "enviar" (só para quem ligou e ainda não anotou nada no dia).
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        description: 'teste (só para o seu e-mail)'
+        required: true
+        default: teste
+        type: choice
+        options: [teste]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: notificacoes
+  cancel-in-progress: false
+
+jobs:
+  notificacoes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Instalar o Firebase Admin
+        run: npm install --no-save --no-audit --no-fund firebase-admin@12
+      - name: Mandar as notificações
+        env:
+          FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
+          NOTIF_TESTE_EMAIL: ${{ secrets.NOTIF_TESTE_EMAIL }}
+          MODO: ${{ inputs.modo }}
+        run: node scripts/notificacoes.mjs

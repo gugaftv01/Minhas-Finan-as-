@@ -29,3 +29,11 @@ Cada pessoa tem um documento `usuarios/{código}` no Firestore com tudo o que la
 - `app.js`: o funcionamento da página.
 - `nuvem.js`: o login Google e o salvamento no Firebase.
 - `sw.js`: guarda os arquivos no aparelho para abrir rápido, mesmo com a internet lenta.
+
+## Notificações no celular (em teste)
+
+- No site, a parte fica escondida: aparece com `?notificacoes=teste` no endereço ou com 5 toques no título "Minhas finanças".
+- Só recebe quem toca em "Ativar notificações" e permite. O código do aparelho fica em `notificacoes/{código}` (regra no `firestore.rules`).
+- O envio é feito pelo GitHub Actions (`.github/workflows/notificacoes.yml` e `scripts/notificacoes.mjs`), com a mesma chave `FIREBASE_SERVICE_ACCOUNT` do lembrete por e-mail.
+- No modo teste, só manda para o e-mail do secret `NOTIF_TESTE_EMAIL`.
+- No iPhone, só funciona com o site na Tela de Início (iOS 16.4 ou mais novo).

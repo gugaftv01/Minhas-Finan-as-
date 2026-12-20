@@ -30,8 +30,55 @@ else{
     let sair=false;try{const q=new URLSearchParams(location.search);sair=q.get('lembrete')==='sair';if(sair){q.delete('lembrete');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
     try{const d=await F.getDoc(lref);lMostra(!!(d.exists()&&d.data().ativo))}catch(e){lMostra(false)}
     if(sair){const ok=await lGrava(false);window.mfToast&&window.mfToast(ok?'Pronto, você não vai mais receber o lembrete semanal.':'Não consegui desligar o lembrete agora. Tente em Configurações.',5000)}};
+  /* Notificações no celular (versão de teste). Só aparecem para quem abriu com ?notificacoes=teste
+     ou tocou 5 vezes no título "Minhas finanças". Ficam em notificacoes/{uid} com "ativo", "tokens"
+     (o código de cada aparelho, até 5) e "atualizado". Só recebe quem tocou em Ativar e permitiu. */
+  let nTeste=false;try{const q=new URLSearchParams(location.search),v=q.get('notificacoes');if(v==='teste')localStorage.setItem('mf-notif-teste','1');if(v==='sair')localStorage.removeItem('mf-notif-teste');
+    if(v){q.delete('notificacoes');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}nTeste=localStorage.getItem('mf-notif-teste')==='1'}catch(e){}
+  let nref=null,nUser=null,nMsg=null;const nTxt=t=>{$('cNotifTxt').textContent=t};
+  const nBotoes=(on,off,te)=>{$('cNotifOn').hidden=!on;$('cNotifOff').hidden=!off;$('cNotifTeste').hidden=!te};
+  const ehIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  const instalado=()=>{try{return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}catch(e){return false}};
+  const nSuporta=()=>'Notification' in window&&'serviceWorker' in navigator&&'PushManager' in window;
+  const nPrim=()=>{const n=((nUser&&nUser.displayName)||'').trim().split(/\s+/)[0]||'';return n?n[0].toLocaleUpperCase('pt-BR')+n.slice(1).toLocaleLowerCase('pt-BR'):''};
+  const nMensagem=async()=>{if(nMsg)return nMsg;const M=await import(B+'firebase-messaging.js');if(!(await M.isSupported()))throw new Error('sem suporte');nMsg={M,m:M.getMessaging(app)};return nMsg};
+  const nLer=async()=>{try{const d=await F.getDoc(nref);return d.exists()?d.data():{}}catch(e){return null}};
+  const nMostra=async()=>{if(!nref)return;
+    if(ehIOS&&!instalado()){nBotoes(0,0,0);nTxt('No iPhone, primeiro coloque o site na Tela de Início: toque em Compartilhar e depois em Adicionar à Tela de Início. Abra pelo ícone novo e volte aqui.');return}
+    if(!nSuporta()){nBotoes(0,0,0);nTxt('Este navegador não recebe notificações.');return}
+    if(Notification.permission==='denied'){nBotoes(0,0,0);nTxt(ehIOS?'As notificações estão bloqueadas. Para liberar: Ajustes do iPhone > Notificações > Finanças.':'As notificações estão bloqueadas neste navegador. Libere nas configurações do site e recarregue.');return}
+    const d=await nLer();if(d===null){nBotoes(0,0,0);nTxt('As notificações ainda não estão disponíveis. Tente de novo mais tarde.');return}
+    let tk='';try{tk=localStorage.getItem('mf-notif-token')||''}catch(e){}
+    const on=Notification.permission==='granted'&&!!d.ativo&&!!tk&&Array.isArray(d.tokens)&&d.tokens.includes(tk);
+    nBotoes(!on,on,on);nTxt(on?'Ligadas neste aparelho. Você recebe um lembrete à noite, só se não tiver anotado nada no dia.':'Um lembrete à noite pra anotar os gastos, com o seu nome. Só chega se você ativar aqui.')};
+  $('cNotifOn').onclick=async()=>{const b=$('cNotifOn');b.disabled=true;nTxt('Pedindo permissão...');
+    try{const p=await Notification.requestPermission();if(p!=='granted'){await nMostra();if(Notification.permission!=='denied')nTxt('Tudo bem, as notificações continuam desligadas.');return}
+      const {M,m}=await nMensagem(),reg=await navigator.serviceWorker.ready;
+      const tk=await M.getToken(m,{serviceWorkerRegistration:reg});if(!tk)throw new Error('sem código');
+      const d=(await nLer())||{};const tokens=(Array.isArray(d.tokens)?d.tokens.filter(x=>x!==tk):[]).concat(tk).slice(-5);
+      await F.setDoc(nref,{ativo:true,tokens,atualizado:Date.now()});try{localStorage.setItem('mf-notif-token',tk)}catch(e){}
+      await nMostra();nTxt('Pronto! 📲 Notificações ligadas neste aparelho. Toque em "Mandar uma de teste agora" pra ver como chega.')}
+    catch(e){await nMostra();nTxt('Não consegui ligar as notificações: '+(e&&e.message||e))}
+    finally{b.disabled=false}};
+  $('cNotifOff').onclick=async()=>{const b=$('cNotifOff');b.disabled=true;
+    try{let tk='';try{tk=localStorage.getItem('mf-notif-token')||''}catch(e){}
+      const d=(await nLer())||{};const tokens=(Array.isArray(d.tokens)?d.tokens:[]).filter(x=>x!==tk);
+      await F.setDoc(nref,{ativo:tokens.length>0,tokens,atualizado:Date.now()});try{localStorage.removeItem('mf-notif-token')}catch(e){}
+      try{const {M,m}=await nMensagem();await M.deleteToken(m)}catch(e){}
+      await nMostra();nTxt('Notificações desligadas neste aparelho.')}
+    catch(e){nTxt('Não consegui desligar agora: '+(e&&e.message||e))}finally{b.disabled=false}};
+  /* teste feito pelo próprio aparelho: mostra como a notificação aparece, sem passar pelo servidor */
+  $('cNotifTeste').onclick=async()=>{try{const reg=await navigator.serviceWorker.ready,n=nPrim();
+    await reg.showNotification((n?n+', s':'S')+'eus gastos tão se sentindo esquecidos 💸',{body:'Isto é um teste. Toque pra abrir o Minhas finanças.',icon:'icon-192.png',badge:'icon-192.png',tag:'mf-teste',data:{url:'./'}});
+    nTxt('Mandei! Se não apareceu, confira em Ajustes > Notificações > Finanças.')}catch(e){nTxt('Não consegui mostrar a notificação: '+(e&&e.message||e))}};
+  const nAbre=u=>{nUser=u;nref=F.doc(db,'notificacoes',u.uid);$('cNotif').hidden=!nTeste;if(nTeste)nMostra()};
+  /* 5 toques no título liga ou desliga a parte de teste (dentro do app da Tela de Início não dá pra usar o link) */
+  {let n=0,t0=0;$('hdTit').addEventListener('click',()=>{const t=Date.now();n=t-t0<2500?n+1:1;t0=t;if(n<5)return;n=0;nTeste=!nTeste;
+    try{nTeste?localStorage.setItem('mf-notif-teste','1'):localStorage.removeItem('mf-notif-teste')}catch(e){}
+    if(nref){$('cNotif').hidden=!nTeste;if(nTeste)nMostra()}
+    window.mfToast&&window.mfToast(nTeste?'📲 Teste de notificações ligado. Abra Configurações.':'Teste de notificações escondido.',4000)})}
   A.getRedirectResult(auth).catch(e=>gmsg('Não consegui entrar: '+e.message));
-  A.onAuthStateChanged(auth,async u=>{pronto=false;ref=null;lref=null;$('cLemb').hidden=true;$('sino').hidden=true;$('nvSair').hidden=!u;
+  A.onAuthStateChanged(auth,async u=>{pronto=false;ref=null;lref=null;nref=null;$('cLemb').hidden=true;$('cNotif').hidden=true;$('sino').hidden=true;$('nvSair').hidden=!u;
     if(!u){$('gate').hidden=false;$('gateEntrar').disabled=false;let sa=false;try{sa=sessionStorage.getItem('mf-saiu')==='1';sessionStorage.removeItem('mf-saiu')}catch(e){}gmsg(sa?'Você saiu da conta porque ficou 30 minutos sem usar. Toque em Entrar para voltar.':'');return}
     if(navigator.onLine&&window.mfExpirou&&window.mfExpirou()){window.mfSairInativo();return}window.mfAtivo&&window.mfAtivo();
     if(quem&&quem!==u.uid){window.mfLimpar();location.reload();return}quem=u.uid;
@@ -40,7 +87,7 @@ else{
     try{const d=await F.getDoc(ref);
       if(d.exists()&&d.data().dados){window.mfCarregar(JSON.parse(d.data().dados))}
       else await F.setDoc(ref,{dados:window.mfDados(),atualizado:Date.now()});
-      lAbre(u);pronto=true;txt('Conectado como '+(u.email||u.displayName)+'. Seus dados ficam salvos na nuvem.');
+      lAbre(u);nAbre(u);pronto=true;txt('Conectado como '+(u.email||u.displayName)+'. Seus dados ficam salvos na nuvem.');
       $('gate').hidden=true;window.mfOnbAuto&&window.mfOnbAuto(u.displayName)}
     catch(e){if(!navigator.onLine){pronto=true;txt('Sem internet agora: usando os dados deste aparelho. Eles vão para a nuvem sozinhos quando a internet voltar.');$('gate').hidden=true;window.mfOnbAuto&&window.mfOnbAuto(u.displayName)}
       else{gmsg('Não consegui abrir seus dados: '+e.message);$('gateEntrar').disabled=false}}});

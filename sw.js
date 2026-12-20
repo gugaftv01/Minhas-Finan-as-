@@ -1,7 +1,7 @@
-const C='minhas-financas-v53';
+const C='minhas-financas-v54';
 /* Só guarda arquivos públicos: os da própria página, o Firebase da gstatic e as fontes.
    Pedidos ao Firestore e ao login do Google nunca passam pelo cache (são dados da pessoa). */
-const PROPRIOS=['./','index.html','style.css?v=53','app.js?v=53','icones.js?v=1','emojis.js?v=1','nuvem.js?v=53','firebase-config.js','manifest.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png','icon-mask-512.png'];
+const PROPRIOS=['./','index.html','style.css?v=54','app.js?v=54','icones.js?v=1','emojis.js?v=1','nuvem.js?v=54','firebase-config.js','manifest.webmanifest','icon.svg','icon-180.png','icon-192.png','icon-512.png','icon-mask-512.png'];
 const FIXO=u=>(u.origin==='https://www.gstatic.com'&&u.pathname.startsWith('/firebasejs/'))||u.origin==='https://fonts.googleapis.com'||u.origin==='https://fonts.gstatic.com';
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(PROPRIOS).catch(()=>{})));self.skipWaiting()});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C).map(x=>caches.delete(x)))));self.clients.claim()});
@@ -15,3 +15,11 @@ self.addEventListener('fetch',e=>{if(e.request.method!=='GET')return;const u=new
     const velha=()=>caches.match(e.request).then(r=>r||caches.match('index.html'));
     fetch(e.request,{cache:'no-cache'}).then(r=>fim(guarda(e.request,r))).catch(()=>velha().then(r=>fim(r||Response.error())));
     setTimeout(()=>caches.match(e.request).then(fim),3000)}))});
+/* Notificação que chega do servidor (Firebase Cloud Messaging). Sempre mostra uma notificação: o iPhone exige. */
+self.addEventListener('push',e=>{let p={};try{p=e.data?e.data.json():{}}catch(x){p={}}
+  const d=p.data||{},n=p.notification||{};
+  e.waitUntil(self.registration.showNotification(d.titulo||n.title||'Minhas finanças',{body:d.corpo||n.body||'Bora anotar os gastos de hoje?',icon:'icon-192.png',badge:'icon-192.png',tag:d.tag||'mf',data:{url:d.url||'./'}}))});
+/* Tocar na notificação abre o site (só endereços do próprio site). */
+self.addEventListener('notificationclick',e=>{e.notification.close();const esc=self.registration.scope;
+  let url=esc;try{const u=new URL((e.notification.data&&e.notification.data.url)||'./',esc).href;if(u.startsWith(esc))url=u}catch(x){}
+  e.waitUntil(clients.matchAll({type:'window',includeUncontrolled:true}).then(l=>{for(const c of l)if(c.url.startsWith(esc)&&'focus' in c)return c.focus();return clients.openWindow(url)}))});
