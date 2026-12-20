@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=54">
+<link rel="stylesheet" href="style.css?v=55">
 </head>
 <body>
 
@@ -230,7 +230,7 @@
       <div class="row2"><button type="button" class="pri" id="nvEntrar">Entrar com Google</button><button type="button" id="nvSair" hidden>Sair</button></div></div>
     <div id="cLemb" hidden><h3>🔔 Lembrete semanal</h3><label class="ckb"><input type="checkbox" id="cLembOn"> Receber lembrete semanal por e-mail</label>
       <p class="tzd" id="cLembTxt" role="status">Domingo e segunda de manhã, no seu e-mail. Dá pra desligar quando quiser.</p></div>
-    <div id="cNotif" hidden><h3>📲 Notificações no celular <small>(teste)</small></h3>
+    <div id="cNotif" hidden><h3>📲 Notificações no celular</h3>
       <p class="tzd" id="cNotifTxt" role="status"></p>
       <div class="row2" style="margin-top:8px"><button type="button" class="pri" id="cNotifOn" hidden>Ativar notificações</button><button type="button" id="cNotifOff" hidden>Desligar neste aparelho</button></div>
       <button type="button" id="cNotifTeste" hidden style="margin-top:8px">Mandar uma de teste agora</button></div>
@@ -265,7 +265,8 @@
 </dialog>
 
 <div class="instb" id="instB" hidden role="dialog" aria-labelledby="instBT"><span class="logo" aria-hidden="true"><img src="icon-192.png" alt="" width="40" height="40"></span><div><b id="instBT">Coloque na tela do celular</b><p id="instBD">Abre como um aplicativo, com o ícone da carteira.</p><div class="row2"><button type="button" class="pri" id="instBOk">📲 Adicionar à tela inicial</button><button type="button" id="instBNao">Agora não</button></div></div></div>
-<div id="instG" hidden role="dialog" aria-modal="true" aria-labelledby="igT"><div class="igseta" aria-hidden="true"><svg viewBox="0 0 56 84"><path d="M28 2 L54 34 H38 V82 H18 V34 H2 Z" fill="#fff"/></svg></div><div class="igbox"><p class="ign" id="igN"></p><h2 id="igT"></h2><p id="igD"></p><div class="igmenu" id="igMenu" hidden></div><div class="igbt"><button type="button" id="igVolta">Fechar</button><button type="button" class="pri" id="igVai">Próximo</button></div></div></div>
+<div class="instb" id="notifB" hidden role="dialog" aria-labelledby="notifBT"><span class="logo" aria-hidden="true"><img src="icon-192.png" alt="" width="40" height="40"></span><div><b id="notifBT">Quer um lembrete à noite?</b><p id="notifBD">Se você não anotar nada no dia, o Minhas finanças te chama às 20h, com o seu nome. Só chega se você aceitar.</p><div class="row2"><button type="button" class="pri" id="notifBOk">🔔 Ativar notificações</button><button type="button" id="notifBNao">Agora não</button></div></div></div>
+<div id="instG" hidden role="dialog" aria-modal="true" aria-labelledby="igT"><div class="igseta" aria-hidden="true"><svg viewBox="0 0 56 84"><path d="M28 2 L54 34 H38 V82 H18 V34 H2 Z" fill="#fff"/></svg></div><div class="igbox"><p class="ign" id="igN"></p><video id="igVid" hidden controls playsinline muted preload="none" style="width:100%;max-height:260px;border-radius:12px;background:#000;margin:0 0 10px"></video><h2 id="igT"></h2><p id="igD"></p><div class="igmenu" id="igMenu" hidden></div><div class="igbt"><button type="button" id="igVolta">Fechar</button><button type="button" class="pri" id="igVai">Próximo</button></div></div></div>
 <div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button type="button" id="toastU">Desfazer</button></div>
 
 <dialog id="dRel">
@@ -360,7 +361,7 @@
   </form>
 </dialog>
 
-<script src="app.js?v=54" defer></script>
-<script type="module" src="nuvem.js?v=54"></script>
+<script src="app.js?v=55" defer></script>
+<script type="module" src="nuvem.js?v=55"></script>
 </body>
 </html>

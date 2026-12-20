@@ -1,7 +1,7 @@
 {
 const KEY='minhas-financas-v3';
 /* versão dos arquivos (igual à do index.html e do sw.js) e avisos de atraso na lista desligados por enquanto */
-const VER='53',MOSTRA_ATR=false;
+const VER='55',MOSTRA_ATR=false;
 /* títulos iniciais: vazio, as perguntas do primeiro acesso montam tudo */
 const PADRAO=[];
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -757,19 +757,20 @@ $('cRsSim').onclick=()=>{if(!rsDados)return;const eu=rsDados.perfis[0];
   for(const k of ['cats','devs','recs','rendas','prevs','metas'])eu[k]=eu[k]||[];st={perfis:[eu],sel:eu.id};rsDados=null;save();$('cRsOk').hidden=true;$('dCfg').close();render();toast('Backup restaurado',true)};
 $('cRsNao').onclick=()=>{rsDados=null;$('cRsOk').hidden=true};
 $('xCfg').onclick=()=>$('dCfg').close();
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('cIns').hidden=false;if(!$('instB').hidden){$('instBD').textContent='Abre como um aplicativo, com o ícone da carteira.';$('instBOk').hidden=false;$('instBNao').textContent='Agora não'}});
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEv=e;$('cIns').hidden=false;if(!$('instB').hidden)$('instBD').textContent=instDesc()});
 $('cIns').onclick=async()=>{if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$('cIns').hidden=true};
 const ehApp=()=>!!(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
 const ehIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const ehPC=()=>!ehIOS()&&!/android|mobi/i.test(navigator.userAgent);
 const instTit=()=>ehPC()?'Instale no computador':'Coloque na tela do celular';
 const instTxt=()=>navInst().P.map((x,k)=>(k+1)+') '+x.t.replace(/^Toque|^Clique/,m=>m.toLowerCase())).join('; ')+'.';
-function ofereceInst(){if(cfg.instOf||ehApp())return;cfg.instOf=true;saveCfg();const b=$('instB');
-  if(instEv){$('instBD').textContent='Abre como um aplicativo, com o ícone da carteira.';$('instBOk').hidden=false}
-    else{$('instBD').textContent=instTxt();$('instBOk').hidden=true}
-  $('instBNao').textContent=$('instBOk').hidden?'Entendi':'Agora não';b.hidden=false}
-$('instBOk').onclick=async()=>{$('instB').hidden=true;if(!instEv)return;instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$('cIns').hidden=true};
-$('instBNao').onclick=()=>{$('instB').hidden=true};
+/* botão de baixar o app: aparece para todo mundo que ainda abre pelo navegador; "Agora não" esconde por 3 dias */
+const instDesc=()=>instEv?'Abre como um aplicativo, com o ícone da carteira. Depois é só ativar as notificações.':ehIOS()?'No iPhone são 2 toques no Safari. Eu te mostro onde.':'Eu te mostro onde tocar no navegador.';
+function ofereceInst(){if(ehApp()||Date.now()<(cfg.instAte||0))return;const b=$('instB');
+  $('instBT').textContent='Baixe o app Minhas finanças';$('instBD').textContent=instDesc();$('instBOk').textContent='📲 Baixar o app';$('instBOk').hidden=false;$('instBNao').textContent='Agora não';b.hidden=false}
+window.mfOfereceInst=ofereceInst;
+$('instBOk').onclick=async()=>{$('instB').hidden=true;if(!instEv){guiaInst();return}instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$('cIns').hidden=true};
+$('instBNao').onclick=()=>{$('instB').hidden=true;cfg.instAte=Date.now()+3*864e5;saveCfg()};
 addEventListener('appinstalled',()=>{$('instB').hidden=true;instEv=null;$('cIns').hidden=true;toast('Pronto! O Minhas finanças está na tela do celular.')});
 try{if('serviceWorker' in navigator&&location.protocol==='https:'){const tinha=!!navigator.serviceWorker.controller;let rec=false;navigator.serviceWorker.addEventListener('controllerchange',()=>{if(tinha&&!rec){rec=true;location.reload()}});navigator.serviceWorker.register('sw.js').then(r=>r.update()).catch(()=>{})}}catch(e){}
 
@@ -815,7 +816,9 @@ function navInst(){const ua=navigator.userAgent,ios=ehIOS(),ipad=/ipad/i.test(ua
   if(/Firefox/i.test(ua))return{n:'Firefox no computador',P:[{t:'O Firefox não instala sites como app',d:'Abra minhasfinancas.guga-sites.com.br no Chrome ou no Edge e toque de novo em Adicionar app na tela inicial. Os seus dados entram junto quando você fizer login.'}]};
   if(/safari/i.test(ua)&&!/chrome|chromium/i.test(ua))return{n:'Safari no Mac',P:[{s:'esq',t:'Clique em Arquivo',d:'No menu do Safari, no alto da tela.'},{t:'Clique em "Adicionar ao Dock"',d:'Depois clique em Adicionar. O app aparece no Dock.',m:['Nova Janela','Compartilhar','Adicionar ao Dock','Imprimir'],i:2}]};
   return{n:'Chrome no computador',P:[{s:'dir',t:'Clique nos três pontinhos ⋮',d:'No canto de cima, à direita do Chrome. Se aparecer um ícone de instalar no fim da barra de endereço, pode clicar nele direto.'},{t:'Clique em "Transmitir, salvar e compartilhar"',d:'Fica na lista do menu.',m:['Nova guia','Histórico','Transmitir, salvar e compartilhar','Configurações'],i:2},{t:'Clique em "Instalar página como app"',d:'Depois clique em Instalar.',m:['Criar atalho','Instalar página como app'],i:1}]}}
-function guiaInst(){const N=navInst(),P=N.P;
+/* vídeo de como instalar: coloque aqui o endereço do arquivo (ex.: 'como-instalar.mp4') e ele aparece no passo a passo */
+const VIDEO_INST='';
+function guiaInst(){const N=navInst(),P=N.P;{const v=$('igVid');if(v&&VIDEO_INST){if(v.getAttribute('src')!==VIDEO_INST)v.src=VIDEO_INST;v.hidden=false}}
   const SETA='<svg class="igs" viewBox="0 0 60 40" aria-hidden="true"><path d="M2 20 L24 4 V14 H58 V26 H24 V36 Z" fill="#1e8e3e"/></svg>';
   let n=0;const g=$('instG'),dz=()=>{const x=P[n];g.className=x.s?'ig-'+x.s:'';$('igN').textContent=`${N.n} · passo ${n+1} de ${P.length}`;$('igT').textContent=x.t;$('igD').textContent=x.d;$('igMenu').hidden=!x.m;$('igMenu').innerHTML=x.m?x.m.map((t,i)=>`<div class="${i===x.i?'on':''}">${esc(t)}${i===x.i?SETA:''}</div>`).join(''):'';$('igVolta').textContent=n?'Voltar':'Fechar';$('igVai').textContent=n<P.length-1?'Próximo':'Entendi'};
   $('igVolta').onclick=()=>{if(n){n--;dz()}else g.hidden=true};$('igVai').onclick=()=>{if(n<P.length-1){n++;dz()}else g.hidden=true};
@@ -951,7 +954,7 @@ function abrirTut(forca){const p=P0();if(!p||(p.tutVisto&&!forca)){setTimeout(of
   addEventListener('resize',poe);addEventListener('scroll',poe,true);mostra()}
 window.mfToast=(m,ms)=>toast(m,false,ms||3500);
 window.mfOnbAuto=nm=>{window.mfMonta&&mfMonta();const p=P0();if(p&&nm&&(!p.nome||p.nome==='Eu')){p.nome=String(nm).trim().split(/\s+/).slice(0,2).join(' ');save();render()}
-  if(!cfg.onb){cfg.onb=true;saveCfg();setTimeout(abrirTut,$('intro')?2900:300)}};
+  if(!cfg.onb){cfg.onb=true;saveCfg();setTimeout(abrirTut,$('intro')?2900:300)}else setTimeout(ofereceInst,$('intro')?3200:1200)};
 window.mfLimpar=()=>{try{localStorage.removeItem(KEY);localStorage.removeItem('minhas-financas-cfg');localStorage.removeItem('minhas-financas-perfis-guardados')}catch(e){}};
 
 $('newX').onclick=()=>{$('fNew').reset();$('dNew').close()};

@@ -30,11 +30,8 @@ else{
     let sair=false;try{const q=new URLSearchParams(location.search);sair=q.get('lembrete')==='sair';if(sair){q.delete('lembrete');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
     try{const d=await F.getDoc(lref);lMostra(!!(d.exists()&&d.data().ativo))}catch(e){lMostra(false)}
     if(sair){const ok=await lGrava(false);window.mfToast&&window.mfToast(ok?'Pronto, você não vai mais receber o lembrete semanal.':'Não consegui desligar o lembrete agora. Tente em Configurações.',5000)}};
-  /* Notificações no celular (versão de teste). Só aparecem para quem abriu com ?notificacoes=teste
-     ou tocou 5 vezes no título "Minhas finanças". Ficam em notificacoes/{uid} com "ativo", "tokens"
-     (o código de cada aparelho, até 5) e "atualizado". Só recebe quem tocou em Ativar e permitiu. */
-  let nTeste=false;try{const q=new URLSearchParams(location.search),v=q.get('notificacoes');if(v==='teste')localStorage.setItem('mf-notif-teste','1');if(v==='sair')localStorage.removeItem('mf-notif-teste');
-    if(v){q.delete('notificacoes');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}nTeste=localStorage.getItem('mf-notif-teste')==='1'}catch(e){}
+  /* Notificações no celular. Ficam em notificacoes/{uid} com "ativo", "tokens" (o código de cada aparelho, até 5)
+     e "atualizado". Só recebe quem tocou em Ativar e permitiu. Depois de instalar o app, aparece um convite. */
   let nref=null,nUser=null,nMsg=null;const nTxt=t=>{$('cNotifTxt').textContent=t};
   const nBotoes=(on,off,te)=>{$('cNotifOn').hidden=!on;$('cNotifOff').hidden=!off;$('cNotifTeste').hidden=!te};
   const ehIOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
@@ -50,16 +47,17 @@ else{
     const d=await nLer();if(d===null){nBotoes(0,0,0);nTxt('As notificações ainda não estão disponíveis. Tente de novo mais tarde.');return}
     let tk='';try{tk=localStorage.getItem('mf-notif-token')||''}catch(e){}
     const on=Notification.permission==='granted'&&!!d.ativo&&!!tk&&Array.isArray(d.tokens)&&d.tokens.includes(tk);
-    nBotoes(!on,on,on);nTxt(on?'Ligadas neste aparelho. Você recebe um lembrete à noite, só se não tiver anotado nada no dia.':'Um lembrete à noite pra anotar os gastos, com o seu nome. Só chega se você ativar aqui.')};
-  $('cNotifOn').onclick=async()=>{const b=$('cNotifOn');b.disabled=true;nTxt('Pedindo permissão...');
-    try{const p=await Notification.requestPermission();if(p!=='granted'){await nMostra();if(Notification.permission!=='denied')nTxt('Tudo bem, as notificações continuam desligadas.');return}
+    nBotoes(!on,on,on);nConvite(on);nTxt(on?'Ligadas neste aparelho. Você recebe um lembrete à noite, só se não tiver anotado nada no dia.':'Um lembrete à noite pra anotar os gastos, com o seu nome. Só chega se você ativar aqui.')};
+  const nAtivar=async()=>{const b=$('cNotifOn');b.disabled=true;nTxt('Pedindo permissão...');
+    try{const p=await Notification.requestPermission();if(p!=='granted'){await nMostra();if(Notification.permission!=='denied')nTxt('Tudo bem, as notificações continuam desligadas.');return false}
       const {M,m}=await nMensagem(),reg=await navigator.serviceWorker.ready;
       const tk=await M.getToken(m,{serviceWorkerRegistration:reg});if(!tk)throw new Error('sem código');
       const d=(await nLer())||{};const tokens=(Array.isArray(d.tokens)?d.tokens.filter(x=>x!==tk):[]).concat(tk).slice(-5);
       await F.setDoc(nref,{ativo:true,tokens,atualizado:Date.now()});try{localStorage.setItem('mf-notif-token',tk)}catch(e){}
-      await nMostra();nTxt('Pronto! 📲 Notificações ligadas neste aparelho. Toque em "Mandar uma de teste agora" pra ver como chega.')}
-    catch(e){await nMostra();nTxt('Não consegui ligar as notificações: '+(e&&e.message||e))}
+      await nMostra();nTxt('Pronto! 📲 Notificações ligadas neste aparelho. Toque em "Mandar uma de teste agora" pra ver como chega.');return true}
+    catch(e){await nMostra();nTxt('Não consegui ligar as notificações: '+(e&&e.message||e));return false}
     finally{b.disabled=false}};
+  $('cNotifOn').onclick=()=>nAtivar();
   $('cNotifOff').onclick=async()=>{const b=$('cNotifOff');b.disabled=true;
     try{let tk='';try{tk=localStorage.getItem('mf-notif-token')||''}catch(e){}
       const d=(await nLer())||{};const tokens=(Array.isArray(d.tokens)?d.tokens:[]).filter(x=>x!==tk);
@@ -71,14 +69,14 @@ else{
   $('cNotifTeste').onclick=async()=>{try{const reg=await navigator.serviceWorker.ready,n=nPrim();
     await reg.showNotification((n?n+', s':'S')+'eus gastos tão se sentindo esquecidos 💸',{body:'Isto é um teste. Toque pra abrir o Minhas finanças.',icon:'icon-192.png',badge:'icon-192.png',tag:'mf-teste',data:{url:'./'}});
     nTxt('Mandei! Se não apareceu, confira em Ajustes > Notificações > Finanças.')}catch(e){nTxt('Não consegui mostrar a notificação: '+(e&&e.message||e))}};
-  const nAbre=u=>{nUser=u;nref=F.doc(db,'notificacoes',u.uid);$('cNotif').hidden=!nTeste;if(nTeste)nMostra()};
-  /* 5 toques no título liga ou desliga a parte de teste (dentro do app da Tela de Início não dá pra usar o link) */
-  {let n=0,t0=0;$('hdTit').addEventListener('click',()=>{const t=Date.now();n=t-t0<2500?n+1:1;t0=t;if(n<5)return;n=0;nTeste=!nTeste;
-    try{nTeste?localStorage.setItem('mf-notif-teste','1'):localStorage.removeItem('mf-notif-teste')}catch(e){}
-    if(nref){$('cNotif').hidden=!nTeste;if(nTeste)nMostra()}
-    window.mfToast&&window.mfToast(nTeste?'📲 Teste de notificações ligado. Abra Configurações.':'Teste de notificações escondido.',4000)})}
+  const nAbre=u=>{nUser=u;nref=F.doc(db,'notificacoes',u.uid);$('cNotif').hidden=false;nMostra()};
+  /* convite: só no app instalado, só se ainda não ligou neste aparelho; "Agora não" esconde por 7 dias */
+  const nConvite=on=>{let ate=0;try{ate=+(localStorage.getItem('mf-notif-ate')||0)}catch(e){}
+    $('notifB').hidden=!(instalado()&&!on&&Notification.permission!=='denied'&&Date.now()>ate&&$('instB').hidden)};
+  $('notifBNao').onclick=()=>{$('notifB').hidden=true;try{localStorage.setItem('mf-notif-ate',String(Date.now()+7*864e5))}catch(e){}};
+  $('notifBOk').onclick=async()=>{$('notifB').hidden=true;const ok=await nAtivar();window.mfToast&&window.mfToast(ok?'🔔 Pronto! Você vai receber o lembrete à noite.':$('cNotifTxt').textContent,5000)};
   A.getRedirectResult(auth).catch(e=>gmsg('Não consegui entrar: '+e.message));
-  A.onAuthStateChanged(auth,async u=>{pronto=false;ref=null;lref=null;nref=null;$('cLemb').hidden=true;$('cNotif').hidden=true;$('sino').hidden=true;$('nvSair').hidden=!u;
+  A.onAuthStateChanged(auth,async u=>{pronto=false;ref=null;lref=null;nref=null;$('cLemb').hidden=true;$('cNotif').hidden=true;$('notifB').hidden=true;$('sino').hidden=true;$('nvSair').hidden=!u;
     if(!u){$('gate').hidden=false;$('gateEntrar').disabled=false;let sa=false;try{sa=sessionStorage.getItem('mf-saiu')==='1';sessionStorage.removeItem('mf-saiu')}catch(e){}gmsg(sa?'Você saiu da conta porque ficou 30 minutos sem usar. Toque em Entrar para voltar.':'');return}
     if(navigator.onLine&&window.mfExpirou&&window.mfExpirou()){window.mfSairInativo();return}window.mfAtivo&&window.mfAtivo();
     if(quem&&quem!==u.uid){window.mfLimpar();location.reload();return}quem=u.uid;
