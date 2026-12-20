@@ -1,7 +1,7 @@
 {
 const KEY='minhas-financas-v3';
 /* versão dos arquivos (igual à do index.html e do sw.js) e avisos de atraso na lista desligados por enquanto */
-const VER='55',MOSTRA_ATR=false;
+const VER='56',MOSTRA_ATR=false;
 /* títulos iniciais: vazio, as perguntas do primeiro acesso montam tudo */
 const PADRAO=[];
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -768,7 +768,7 @@ const instTxt=()=>navInst().P.map((x,k)=>(k+1)+') '+x.t.replace(/^Toque|^Clique/
 const instDesc=()=>instEv?'Abre como um aplicativo, com o ícone da carteira. Depois é só ativar as notificações.':ehIOS()?'No iPhone são 2 toques no Safari. Eu te mostro onde.':'Eu te mostro onde tocar no navegador.';
 function ofereceInst(){if(!window.mfContaNova||ehApp()||Date.now()<(cfg.instAte||0))return;const b=$('instB');
   $('instBT').textContent='Baixe o app Minhas finanças';$('instBD').textContent=instDesc();$('instBOk').textContent='📲 Baixar o app';$('instBOk').hidden=false;$('instBNao').textContent='Agora não';b.hidden=false}
-window.mfOfereceInst=ofereceInst;
+window.mfOfereceInst=ofereceInst;window.mfGuiaInst=()=>guiaInst();
 /* modo de teste (conta nova) neste aparelho: ?notificacoes=teste liga, ?notificacoes=sair desliga, ou 5 toques no título */
 try{const q=new URLSearchParams(location.search),v=q.get('notificacoes');if(v==='teste')localStorage.setItem('mf-notif-teste','1');if(v==='sair')localStorage.removeItem('mf-notif-teste');
   if(v){q.delete('notificacoes');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
@@ -800,6 +800,7 @@ $('fCfg').onclick=()=>{fecharFab();abrirCfg()};
 $('fIns').onclick=async()=>{fecharFab();if(ehApp()){toast('O app já está na tela inicial.',false);return}
   if(instEv){instEv.prompt();try{await instEv.userChoice}catch(_){}instEv=null;$('cIns').hidden=true;return}
   guiaInst()};
+$('fNotif').onclick=()=>{fecharFab();window.mfAtivarNotif&&window.mfAtivarNotif()};
 /* guia com setas: primeiro o menu do navegador, depois a opção certa */
 /* qual navegador e qual sistema: cada um tem o seu caminho para pôr o app na tela */
 function navInst(){const ua=navigator.userAgent,ios=ehIOS(),ipad=/ipad/i.test(ua)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),and=/android/i.test(ua);
@@ -823,7 +824,7 @@ function navInst(){const ua=navigator.userAgent,ios=ehIOS(),ipad=/ipad/i.test(ua
   if(/safari/i.test(ua)&&!/chrome|chromium/i.test(ua))return{n:'Safari no Mac',P:[{s:'esq',t:'Clique em Arquivo',d:'No menu do Safari, no alto da tela.'},{t:'Clique em "Adicionar ao Dock"',d:'Depois clique em Adicionar. O app aparece no Dock.',m:['Nova Janela','Compartilhar','Adicionar ao Dock','Imprimir'],i:2}]};
   return{n:'Chrome no computador',P:[{s:'dir',t:'Clique nos três pontinhos ⋮',d:'No canto de cima, à direita do Chrome. Se aparecer um ícone de instalar no fim da barra de endereço, pode clicar nele direto.'},{t:'Clique em "Transmitir, salvar e compartilhar"',d:'Fica na lista do menu.',m:['Nova guia','Histórico','Transmitir, salvar e compartilhar','Configurações'],i:2},{t:'Clique em "Instalar página como app"',d:'Depois clique em Instalar.',m:['Criar atalho','Instalar página como app'],i:1}]}}
 /* vídeo de como instalar no iPhone: coloque aqui o endereço do arquivo (ex.: 'como-instalar.mp4') e ele aparece no passo a passo do iPhone */
-const VIDEO_INST='';
+const VIDEO_INST='como-instalar.mp4';
 function guiaInst(){const N=navInst(),P=N.P;{const v=$('igVid');if(v){const ok=!!VIDEO_INST&&ehIOS();v.hidden=!ok;if(ok&&v.getAttribute('src')!==VIDEO_INST)v.src=VIDEO_INST}}
   const SETA='<svg class="igs" viewBox="0 0 60 40" aria-hidden="true"><path d="M2 20 L24 4 V14 H58 V26 H24 V36 Z" fill="#1e8e3e"/></svg>';
   let n=0;const g=$('instG'),dz=()=>{const x=P[n];g.className=x.s?'ig-'+x.s:'';$('igN').textContent=`${N.n} · passo ${n+1} de ${P.length}`;$('igT').textContent=x.t;$('igD').textContent=x.d;$('igMenu').hidden=!x.m;$('igMenu').innerHTML=x.m?x.m.map((t,i)=>`<div class="${i===x.i?'on':''}">${esc(t)}${i===x.i?SETA:''}</div>`).join(''):'';$('igVolta').textContent=n?'Voltar':'Fechar';$('igVai').textContent=n<P.length-1?'Próximo':'Entendi'};
