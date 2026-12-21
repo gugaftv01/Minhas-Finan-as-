@@ -13,7 +13,7 @@ const fim = msg => { console.log(msg); process.exit(0); };
 
 if (!FIREBASE_SERVICE_ACCOUNT) fim('Notificações desligadas: falta a chave do Firebase (FIREBASE_SERVICE_ACCOUNT). Nada foi enviado.');
 if (MODO === 'teste' && !(NOTIF_TESTE_EMAIL || '').trim()) fim('Modo teste: falta o secret NOTIF_TESTE_EMAIL com o seu e-mail. Nada foi enviado.');
-if (!['teste', 'enviar', 'mensagem'].includes(MODO)) fim('Modo desconhecido. Nada foi enviado.');
+if (!['teste', 'enviar', 'mensagem', 'contar'].includes(MODO)) fim('Modo desconhecido. Nada foi enviado.');
 if (MODO === 'mensagem' && !TEXTO) fim('Modo mensagem: faltou o texto. Nada foi enviado.');
 
 let conta;
@@ -44,6 +44,10 @@ const agora = new Date(), br = new Date(agora.getTime() - 3 * 3600e3);
 const inicioHoje = Date.UTC(br.getUTCFullYear(), br.getUTCMonth(), br.getUTCDate()) + 3 * 3600e3;
 
 const snap = await db.collection('notificacoes').where('ativo', '==', true).get();
+if (MODO === 'contar') {
+  let ap = 0; for (const d of snap.docs) ap += Array.isArray(d.data().tokens) ? d.data().tokens.length : 0;
+  fim(`Modo contar: ${snap.size} conta(s) com notificação ligada, ${ap} aparelho(s). Nada foi enviado.`);
+}
 let pessoas = 0, aparelhos = 0, ok = 0, falhou = 0, pulou = 0, removidos = 0;
 const alvo = (NOTIF_TESTE_EMAIL || '').trim().toLowerCase();
 

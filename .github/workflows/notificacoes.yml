@@ -14,7 +14,7 @@ on:
         required: true
         default: teste
         type: choice
-        options: [teste, mensagem]
+        options: [teste, mensagem, contar]
       texto:
         description: 'Texto da mensagem (só no modo mensagem)'
         required: false
