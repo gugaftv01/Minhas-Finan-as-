@@ -36,6 +36,7 @@ const FRASES = [
   n => `1 minutinho agora${n ? ', ' + n : ''}, e o fim do mês agradece 🧾`,
   n => `${n ? n + ', h' : 'H'}oje ainda não teve nenhum gasto anotado. Milagre ou esquecimento? 🤔`
 ];
+// Cada envio tem uma tag própria: com a mesma tag, o iPhone troca a notificação anterior sem avisar.
 const CORPO = 'Toque pra anotar os gastos de hoje no Minhas finanças.';
 const primeiro = s => { const n = (s || '').trim().split(/\s+/)[0] || ''; return n ? n[0].toLocaleUpperCase('pt-BR') + n.slice(1).toLocaleLowerCase('pt-BR') : ''; };
 
@@ -69,7 +70,7 @@ for (const d of snap.docs) {
     try {
       await getMessaging().send({
         token,
-        data: { titulo: frase, corpo: MODO === 'teste' ? 'Teste do servidor: chegou! ' + CORPO : MODO === 'mensagem' ? 'Toque pra abrir o Minhas finanças.' : CORPO, url: './', tag: MODO === 'mensagem' ? 'mf-mensagem' : 'mf-lembrete' },
+        data: { titulo: frase, corpo: MODO === 'teste' ? 'Teste do servidor: chegou! ' + CORPO : MODO === 'mensagem' ? 'Toque pra abrir o Minhas finanças.' : CORPO, url: './', tag: 'mf-' + MODO + '-' + Date.now() },
         webpush: { headers: { Urgency: 'high', TTL: '43200' } }
       });
       ok++;
