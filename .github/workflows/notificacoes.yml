@@ -1,12 +1,12 @@
 name: Notificações no celular
 
-# Todo dia às 20h de Brasília (23h UTC): manda só para quem ativou as notificações e tocou em Permitir,
-# e pula quem já mexeu no site no dia.
+# Todo dia às 8h, 12h e 19h de Brasília (11h, 15h e 22h UTC): manda só para quem ativou as notificações
+# e tocou em Permitir, e pula quem já mexeu no site no dia.
 # Rodando à mão (Run workflow), o modo "teste" manda só para o e-mail do secret NOTIF_TESTE_EMAIL,
 # e o modo "mensagem" manda o texto escrito para todo mundo que ativou as notificações.
 on:
   schedule:
-    - cron: '0 23 * * *'
+    - cron: '0 11,15,22 * * *'
   workflow_dispatch:
     inputs:
       modo:
