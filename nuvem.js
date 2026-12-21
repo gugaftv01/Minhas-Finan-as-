@@ -18,18 +18,12 @@ else{
   /* sai sozinho depois de 30 minutos sem uso; salva antes e mostra o aviso na tela de entrar */
   window.mfSairInativo=async()=>{if(!auth.currentUser)return;clearTimeout(tm);if(ref&&pronto)try{await F.setDoc(ref,{dados:window.mfDados(),atualizado:Date.now()})}catch(e){}
     try{sessionStorage.removeItem('mf-intro');sessionStorage.setItem('mf-saiu','1')}catch(e){}await A.signOut(auth);window.mfLimpar();location.reload()};
-  /* lembrete semanal por e-mail: fica em lembretes/{uid}, só com "ativo" e "atualizado"; o e-mail vem da conta Google, nunca é digitado */
-  const LT='Domingo e segunda de manhã, no seu e-mail. Dá pra desligar quando quiser.';
-  let lref=null;const lTxt=t=>{$('cLembTxt').textContent=t||LT};
-  const lMostra=on=>{$('cLembOn').checked=!!on;const bt=$('sinoBt');bt.setAttribute('aria-checked',on?'true':'false');bt.setAttribute('aria-label','Lembrete por e-mail '+(on?'ligado':'desligado'));$('sino').classList.toggle('on',!!on)};
-  const lGrava=async on=>{if(!lref)return false;try{await F.setDoc(lref,{ativo:!!on,atualizado:Date.now()});lMostra(on);lTxt(on?'Pronto! 🔔 Lembrete ligado: domingo e segunda de manhã.':'Lembrete desligado. Você não vai mais receber esse e-mail.');return true}
-    catch(e){lMostra(!on);lTxt('O lembrete ainda não está disponível. Tente de novo mais tarde.');return false}};
-  $('cLembOn').onchange=e=>lGrava(e.target.checked);
-  $('sinoBt').onclick=async()=>{const on=$('sinoBt').getAttribute('aria-checked')!=='true';const ok=await lGrava(on);window.mfToast&&window.mfToast(ok?(on?'🔔 Lembrete ligado: domingo e segunda de manhã, no seu e-mail.':'Lembrete desligado.'):'O lembrete ainda não está disponível. Tente de novo mais tarde.',4000)};
-  const lAbre=async u=>{lref=F.doc(db,'lembretes',u.uid);$('cLemb').hidden=false;$('sino').hidden=false;lTxt();
-    let sair=false;try{const q=new URLSearchParams(location.search);sair=q.get('lembrete')==='sair';if(sair){q.delete('lembrete');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
-    try{const d=await F.getDoc(lref);lMostra(!!(d.exists()&&d.data().ativo))}catch(e){lMostra(false)}
-    if(sair){const ok=await lGrava(false);window.mfToast&&window.mfToast(ok?'Pronto, você não vai mais receber o lembrete semanal.':'Não consegui desligar o lembrete agora. Tente em Configurações.',5000)}};
+  /* Lembrete semanal por e-mail: desligado em 21/12/2026 (o sino e o quadro saíram do site).
+     Quem abrir o link "Não quero mais receber" de um e-mail antigo só tem o lembrete marcado como desligado. */
+  let lref=null;
+  const lAbre=async u=>{lref=F.doc(db,'lembretes',u.uid);let sair=false;
+    try{const q=new URLSearchParams(location.search);sair=q.get('lembrete')==='sair';if(sair){q.delete('lembrete');history.replaceState(null,'',location.pathname+(q.toString()?'?'+q:'')+location.hash)}}catch(e){}
+    if(sair){try{await F.setDoc(lref,{ativo:false,atualizado:Date.now()})}catch(e){}window.mfToast&&window.mfToast('Pronto, você não vai mais receber o lembrete por e-mail.',5000)}};
   /* Notificações no celular. Ficam em notificacoes/{uid} com "ativo", "tokens" (o código de cada aparelho, até 5)
      e "atualizado". Só recebe quem tocou em Ativar e permitiu. Depois de instalar o app, aparece um convite. */
   /* Contas novas (criadas a partir desta data) recebem o aviso de baixar o app e o convite de notificações.

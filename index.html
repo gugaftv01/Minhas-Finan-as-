@@ -17,7 +17,7 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=56">
+<link rel="stylesheet" href="style.css?v=57">
 </head>
 <body>
 
@@ -49,7 +49,7 @@
 </div>
 <main class="wrap">
   <header class="topo">
-    <div class="tl"><span class="logo" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="5" y="12" width="30" height="21" rx="5" fill="#fff"/><rect x="7" y="8" width="26" height="9" rx="4" fill="#c8f0d2"/><text x="17" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#137333" font-family="Roboto,Arial,sans-serif">R$</text><circle cx="30" cy="23" r="2.5" fill="#137333"/></svg></span><div><h1 id="hdTit">Minhas finanças</h1><p id="hdSub"></p></div><div class="sino" id="sino" hidden><span class="sinoI" aria-hidden="true">🔔</span><button type="button" role="switch" aria-checked="false" id="sinoBt" aria-label="Lembrete por e-mail desligado"><span class="sinoK"></span></button></div></div>
+    <div class="tl"><span class="logo" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="5" y="12" width="30" height="21" rx="5" fill="#fff"/><rect x="7" y="8" width="26" height="9" rx="4" fill="#c8f0d2"/><text x="17" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#137333" font-family="Roboto,Arial,sans-serif">R$</text><circle cx="30" cy="23" r="2.5" fill="#137333"/></svg></span><div><h1 id="hdTit">Minhas finanças</h1><p id="hdSub"></p></div></div>
     <div class="kpis"><div><span>Gastos</span><b id="kG"></b></div><div><span>Salário</span><b id="kS"></b></div><div id="kDb"><span>Sobra</span><b id="kD"></b></div></div>
   </header>
   <div class="progbar">
@@ -229,8 +229,6 @@
     <div><h3>Aparência</h3><label class="ckb"><input type="checkbox" id="cEsc"> Modo escuro</label><div id="tzW" hidden><p class="tzd">Modelos do modo escuro: cada um muda as cores e a letra.</p><div class="tzs" id="tzs"><button type="button" data-tz="" aria-pressed="false"><i style="background:linear-gradient(135deg,#121513 50%,#1e8e3e 50%)"></i>Verde (padrão)</button><button type="button" data-tz="azul" aria-pressed="false"><i style="background:linear-gradient(135deg,#0e1320 50%,#2f6fe0 50%)"></i>Noite azul</button><button type="button" data-tz="roxo" aria-pressed="false"><i style="background:linear-gradient(135deg,#130f20 50%,#7c4dde 50%)"></i>Roxo</button><button type="button" data-tz="preto" aria-pressed="false"><i style="background:linear-gradient(135deg,#000 50%,#0f8f80 50%)"></i>Preto total</button><button type="button" data-tz="cafe" aria-pressed="false"><i style="background:linear-gradient(135deg,#16110c 50%,#b86f1f 50%)"></i>Café</button><button type="button" data-tz="vinho" aria-pressed="false"><i style="background:linear-gradient(135deg,#190e11 50%,#b23a55 50%)"></i>Vinho</button></div></div></div>
     <div id="cNuvem"><h3>Conta Google</h3><p id="nvTxt">Entre com o Google para guardar seus dados na nuvem e abrir em qualquer aparelho.</p>
       <div class="row2"><button type="button" class="pri" id="nvEntrar">Entrar com Google</button><button type="button" id="nvSair" hidden>Sair</button></div></div>
-    <div id="cLemb" hidden><h3>🔔 Lembrete semanal</h3><label class="ckb"><input type="checkbox" id="cLembOn"> Receber lembrete semanal por e-mail</label>
-      <p class="tzd" id="cLembTxt" role="status">Domingo e segunda de manhã, no seu e-mail. Dá pra desligar quando quiser.</p></div>
     <div id="cNotif" hidden><h3>📲 Notificações no celular</h3>
       <p class="tzd" id="cNotifTxt" role="status"></p>
       <div class="row2" style="margin-top:8px"><button type="button" class="pri" id="cNotifOn" hidden>Ativar notificações</button><button type="button" id="cNotifOff" hidden>Desligar neste aparelho</button></div>
@@ -362,7 +360,7 @@
   </form>
 </dialog>
 
-<script src="app.js?v=56" defer></script>
-<script type="module" src="nuvem.js?v=56"></script>
+<script src="app.js?v=57" defer></script>
+<script type="module" src="nuvem.js?v=57"></script>
 </body>
 </html>
