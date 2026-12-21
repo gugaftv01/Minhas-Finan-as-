@@ -2,18 +2,23 @@ name: Notificações no celular
 
 # Todo dia às 20h de Brasília (23h UTC): manda só para quem ativou as notificações e tocou em Permitir,
 # e pula quem já mexeu no site no dia.
-# Rodando à mão (Run workflow), o modo "teste" manda só para o e-mail do secret NOTIF_TESTE_EMAIL.
+# Rodando à mão (Run workflow), o modo "teste" manda só para o e-mail do secret NOTIF_TESTE_EMAIL,
+# e o modo "mensagem" manda o texto escrito para todo mundo que ativou as notificações.
 on:
   schedule:
     - cron: '0 23 * * *'
   workflow_dispatch:
     inputs:
       modo:
-        description: 'teste (só para o seu e-mail)'
+        description: 'teste (só para o seu e-mail) ou mensagem (para todos que ativaram)'
         required: true
         default: teste
         type: choice
-        options: [teste]
+        options: [teste, mensagem]
+      texto:
+        description: 'Texto da mensagem (só no modo mensagem)'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -37,5 +42,6 @@ jobs:
         env:
           FIREBASE_SERVICE_ACCOUNT: ${{ secrets.FIREBASE_SERVICE_ACCOUNT }}
           NOTIF_TESTE_EMAIL: ${{ secrets.NOTIF_TESTE_EMAIL }}
+          TEXTO: ${{ inputs.texto }}
           MODO: ${{ github.event_name == 'schedule' && 'enviar' || inputs.modo }}
         run: node scripts/notificacoes.mjs

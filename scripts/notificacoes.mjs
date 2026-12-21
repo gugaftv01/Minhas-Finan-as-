@@ -3,15 +3,18 @@
 // e manda pelo Firebase Cloud Messaging, com o primeiro nome da pessoa.
 // MODO "teste": manda SÓ para a conta cujo e-mail está no secret NOTIF_TESTE_EMAIL. Sem esse secret, não manda nada.
 // MODO "enviar": manda para todo mundo que ligou, menos quem já mexeu no site hoje (horário de Brasília).
+// MODO "mensagem": manda o TEXTO escrito à mão para todo mundo que ligou, uma vez.
 // Nunca escreve e-mails, nomes ou códigos de aparelho no registro, porque o repositório é público: só conta quantos.
 
 const { FIREBASE_SERVICE_ACCOUNT, NOTIF_TESTE_EMAIL } = process.env;
 const MODO = (process.env.MODO || 'teste').trim();
+const TEXTO = (process.env.TEXTO || '').trim().slice(0, 120);
 const fim = msg => { console.log(msg); process.exit(0); };
 
 if (!FIREBASE_SERVICE_ACCOUNT) fim('Notificações desligadas: falta a chave do Firebase (FIREBASE_SERVICE_ACCOUNT). Nada foi enviado.');
 if (MODO === 'teste' && !(NOTIF_TESTE_EMAIL || '').trim()) fim('Modo teste: falta o secret NOTIF_TESTE_EMAIL com o seu e-mail. Nada foi enviado.');
-if (MODO !== 'teste' && MODO !== 'enviar') fim('Modo desconhecido. Nada foi enviado.');
+if (!['teste', 'enviar', 'mensagem'].includes(MODO)) fim('Modo desconhecido. Nada foi enviado.');
+if (MODO === 'mensagem' && !TEXTO) fim('Modo mensagem: faltou o texto. Nada foi enviado.');
 
 let conta;
 try { conta = JSON.parse(FIREBASE_SERVICE_ACCOUNT); }
@@ -55,14 +58,14 @@ for (const d of snap.docs) {
     try { const x = await db.collection('usuarios').doc(d.id).get(); if (x.exists && (x.data().atualizado || 0) >= inicioHoje) { pulou++; continue; } } catch {}
   }
   pessoas++;
-  const frase = FRASES[Math.floor(Math.random() * FRASES.length)](primeiro(u.displayName));
+  const frase = MODO === 'mensagem' ? TEXTO : FRASES[Math.floor(Math.random() * FRASES.length)](primeiro(u.displayName));
   const ruins = [];
   for (const token of tokens) {
     aparelhos++;
     try {
       await getMessaging().send({
         token,
-        data: { titulo: frase, corpo: MODO === 'teste' ? 'Teste do servidor: chegou! ' + CORPO : CORPO, url: './', tag: 'mf-lembrete' },
+        data: { titulo: frase, corpo: MODO === 'teste' ? 'Teste do servidor: chegou! ' + CORPO : MODO === 'mensagem' ? 'Toque pra abrir o Minhas finanças.' : CORPO, url: './', tag: MODO === 'mensagem' ? 'mf-mensagem' : 'mf-lembrete' },
         webpush: { headers: { Urgency: 'high', TTL: '43200' } }
       });
       ok++;
