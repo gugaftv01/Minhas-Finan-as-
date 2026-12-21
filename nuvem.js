@@ -78,7 +78,7 @@ else{
   $('notifBNao').onclick=()=>{$('notifB').hidden=true;try{localStorage.setItem('mf-notif-ate',String(Date.now()+7*864e5))}catch(e){}};
   $('notifBOk').onclick=async()=>{$('notifB').hidden=true;const ok=await nAtivar();window.mfToast&&window.mfToast(ok?'🔔 Pronto! Você vai receber o lembrete à noite.':$('cNotifTxt').textContent,5000)};
   A.getRedirectResult(auth).catch(e=>gmsg('Não consegui entrar: '+e.message));
-  A.onAuthStateChanged(auth,async u=>{pronto=false;window.mfContaNova=false;ref=null;lref=null;nref=null;$('cLemb').hidden=true;$('cNotif').hidden=true;$('notifB').hidden=true;$('fNotif').hidden=true;$('sino').hidden=true;$('nvSair').hidden=!u;
+  A.onAuthStateChanged(auth,async u=>{pronto=false;window.mfContaNova=false;ref=null;lref=null;nref=null;$('cNotif').hidden=true;$('notifB').hidden=true;$('fNotif').hidden=true;$('nvSair').hidden=!u;
     if(!u){$('gate').hidden=false;$('gateEntrar').disabled=false;let sa=false;try{sa=sessionStorage.getItem('mf-saiu')==='1';sessionStorage.removeItem('mf-saiu')}catch(e){}gmsg(sa?'Você saiu da conta porque ficou 30 minutos sem usar. Toque em Entrar para voltar.':'');return}
     if(navigator.onLine&&window.mfExpirou&&window.mfExpirou()){window.mfSairInativo();return}window.mfContaNova=contaNova(u);window.mfAtivo&&window.mfAtivo();
     if(quem&&quem!==u.uid){window.mfLimpar();location.reload();return}quem=u.uid;
