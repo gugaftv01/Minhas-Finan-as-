@@ -44,6 +44,17 @@ const primeiro = s => { const n = (s || '').trim().split(/\s+/)[0] || ''; return
 const agora = new Date(), br = new Date(agora.getTime() - 3 * 3600e3);
 const inicioHoje = Date.UTC(br.getUTCFullYear(), br.getUTCMonth(), br.getUTCDate()) + 3 * 3600e3;
 
+// Horário exato: quem chama às 8h, 12h e 19h é um agendador de fora (ex.: cron-job.org) e o agendamento do GitHub
+// fica de reserva, porque costuma atrasar. Cada horário só sai uma vez por dia: o primeiro a rodar grava envios/{dia-hora}
+// e quem chegar depois (até 4 horas depois) não manda de novo.
+if (MODO === 'enviar') {
+  const h = br.getUTCHours() + br.getUTCMinutes() / 60;
+  const slot = [19, 12, 8].find(x => h >= x - 0.25 && h < x + 4);
+  if (slot === undefined) fim('Fora dos horários de envio (8h, 12h e 19h). Nada foi enviado.');
+  const dia = br.toISOString().slice(0, 10);
+  try { await db.collection('envios').doc(`${dia}-${slot}h`).create({ em: Date.now() }); }
+  catch { fim(`O envio das ${slot}h de hoje já saiu. Nada foi enviado de novo.`); }
+}
 const snap = await db.collection('notificacoes').where('ativo', '==', true).get();
 if (MODO === 'contar') {
   let ap = 0; for (const d of snap.docs) ap += Array.isArray(d.data().tokens) ? d.data().tokens.length : 0;
