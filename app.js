@@ -1,7 +1,7 @@
 {
 const KEY='minhas-financas-v3';
 /* versão dos arquivos (igual à do index.html e do sw.js) e avisos de atraso na lista desligados por enquanto */
-const VER='58',MOSTRA_ATR=false;
+const VER='59',MOSTRA_ATR=false;
 /* títulos iniciais: vazio, as perguntas do primeiro acesso montam tudo */
 const PADRAO=[];
 const uid=()=>Math.random().toString(36).slice(2,10);
@@ -82,7 +82,11 @@ const tot={};
 
 let secAtual='despesas';
 function hd(){if(!tot.k)return;$('hdSub').textContent=mesNome(mesAtual)+' · '+(todos()?'Todos':P().nome);
-  $('kG').textContent=brl(tot.k.g);$('kS').textContent=brl(tot.k.s);$('kD').textContent=brl(tot.k.d);$('kDb').className=tot.k.d<0?'neg':'pos'}
+  $('kG').textContent=brl(tot.k.g);$('kS').textContent=brl(tot.k.s);$('kD').textContent=brl(tot.k.d);$('kDb').className=tot.k.d<0?'neg':'pos';anel(tot.k.g,tot.k.s)}
+/* anel do topo: quanto do salário do mês já foi registrado em gastos */
+function anel(g,s){const a=$('anel');if(!a)return;const sem=!(s>0),p=sem?0:Math.round(g/s*100);
+  $('anelP').setAttribute('stroke-dasharray',Math.min(Math.max(p,0),100)+' 100');$('anelN').textContent=sem?'—':p+'%';
+  a.classList.toggle('alto',p>100);a.setAttribute('aria-label',sem?'Salário: toque para colocar o seu salário':'Salário: você já registrou '+p+'% do salário em gastos')}
 
 /* linha que arrasta para a esquerda e mostra Mês que vem e Apagar */
 const swRow=(tipo,sid,cls,html,nome)=>`<div class="sw" data-sw="${tipo}" data-s="${sid}"><div class="swa"><button type="button" class="nx" data-act="next" tabindex="-1" aria-label="Jogar ${esc(nome)} para o próximo mês">Próximo mês</button><button type="button" class="ap" data-act="del" tabindex="-1" aria-label="Excluir ${esc(nome)}">Excluir</button></div><div class="swc ${cls}">${html}</div></div>`;
