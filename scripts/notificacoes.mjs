@@ -58,7 +58,22 @@ if (MODO === 'enviar') {
 const snap = await db.collection('notificacoes').where('ativo', '==', true).get();
 if (MODO === 'contar') {
   let ap = 0; for (const d of snap.docs) ap += Array.isArray(d.data().tokens) ? d.data().tokens.length : 0;
-  fim(`Modo contar: ${snap.size} conta(s) com notificação ligada, ${ap} aparelho(s). Nada foi enviado.`);
+  // Só números: quantas contas existem no login e quantas entraram nos últimos 30 dias. Nenhum e-mail vai pro registro.
+  let total = 0, ativos30 = 0, salvos = 0, token;
+  const limite = Date.now() - 30 * 864e5;
+  try {
+    do {
+      const r = await getAuth().listUsers(1000, token);
+      for (const u of r.users) {
+        total++;
+        const ult = Math.max(Date.parse(u.metadata.lastSignInTime || 0) || 0, Date.parse(u.metadata.lastRefreshTime || 0) || 0);
+        if (ult >= limite) ativos30++;
+      }
+      token = r.pageToken;
+    } while (token);
+  } catch (e) { console.log('Não consegui listar as contas do login: ' + (e && e.code || 'erro')); }
+  try { salvos = (await db.collection('usuarios').count().get()).data().count; } catch {}
+  fim(`Modo contar: ${total} conta(s) no login, ${ativos30} usaram nos últimos 30 dias, ${salvos} com dados salvos. ${snap.size} conta(s) com notificação ligada, ${ap} aparelho(s). Nada foi enviado.`);
 }
 let pessoas = 0, aparelhos = 0, ok = 0, falhou = 0, pulou = 0, removidos = 0;
 const alvo = (NOTIF_TESTE_EMAIL || '').trim().toLowerCase();
