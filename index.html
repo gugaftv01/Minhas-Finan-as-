@@ -6,8 +6,8 @@
 <meta http-equiv="Content-Security-Policy" content="object-src 'none'; base-uri 'self'; form-action 'self'">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>Minhas finanças</title>
-<meta name="claude:search" content="Protótipo de controle de finanças pessoais em página branca no estilo de planilha, com um perfil por pessoa e uma visão Todos que soma os perfis. A pessoa toca num nome ou valor para digitar direto, segura um título para adicionar subtítulo ou excluir, vê o total geral, o salário e a diferença do mês, acompanha quem lhe deve dinheiro e cadastra as rendas de cada um (salário, comissão, bico) com o jeito de receber: dia fixo, duas vezes no mês, toda semana ou sem data certa.">
-<meta name="theme-color" content="#1e8e3e">
+<meta name="claude:search" content="Controle de finanças pessoais com a cara de um livro-caixa: papel claro com linhas finas, números grandes e o verde da carteira como única cor de destaque. A pessoa vê no topo quanto gastou, quanto entrou e quanto sobra no mês, toca num nome ou valor para digitar direto, marca as contas pagas e acompanha quem lhe deve dinheiro e as rendas do mês.">
+<meta name="theme-color" content="#f7f9fc">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="icon-180.png">
@@ -16,24 +16,25 @@
 <meta name="apple-mobile-web-app-title" content="Finanças">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="preconnect" href="https://www.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" media="print" onload="this.media='all'">
-<link rel="stylesheet" href="style.css?v=59">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap" media="print" onload="this.media='all'">
+<noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap"></noscript>
+<link rel="stylesheet" href="style.css?v=60">
 </head>
 <body>
 
 
-<div id="espera" hidden role="status" aria-live="polite"><div class="ebox"><div class="ecai" aria-hidden="true"><span>R$</span><span>R$</span><span>R$</span></div><svg viewBox="0 0 40 40" class="elogo" aria-hidden="true"><rect x="5" y="12" width="30" height="21" rx="5" fill="#1e8e3e"/><rect x="7" y="8" width="26" height="9" rx="4" fill="#c8f0d2"/><circle cx="28" cy="22.5" r="2.5" fill="#fff"/></svg><p>Esperando internet...</p></div></div>
+<div id="espera" hidden role="status" aria-live="polite"><div class="ebox"><div class="ecai" aria-hidden="true"><span>R$</span><span>R$</span><span>R$</span></div><svg viewBox="0 0 40 40" class="elogo" aria-hidden="true"><rect x="5" y="12" width="30" height="21" rx="5" style="fill:var(--color-accent)"/><rect x="7" y="8" width="26" height="9" rx="4" style="fill:var(--color-accent-soft)"/><circle cx="28" cy="22.5" r="2.5" style="fill:var(--color-accent-ink)"/></svg><p>Esperando internet…</p></div></div>
 <div id="intro" hidden role="presentation">
-  <svg viewBox="0 0 200 190" aria-hidden="true"><rect x="46" y="84" width="108" height="40" rx="8" fill="#0d652d"/><rect class="aba" x="40" y="90" width="120" height="38" rx="14" fill="#34a853"/><g class="moeda m1"><circle cx="100" cy="70" r="17" fill="#fff" stroke="#1e8e3e" stroke-width="4"/><text x="100" y="76" text-anchor="middle" font-size="16" font-weight="700" fill="#137333" font-family="Roboto,Arial,sans-serif">R$</text></g><g class="moeda m2"><circle cx="78" cy="70" r="17" fill="#fff" stroke="#1e8e3e" stroke-width="4"/><text x="78" y="76" text-anchor="middle" font-size="16" font-weight="700" fill="#137333" font-family="Roboto,Arial,sans-serif">R$</text></g><g class="moeda m3"><circle cx="122" cy="70" r="17" fill="#fff" stroke="#1e8e3e" stroke-width="4"/><text x="122" y="76" text-anchor="middle" font-size="16" font-weight="700" fill="#137333" font-family="Roboto,Arial,sans-serif">R$</text></g><rect x="36" y="96" width="128" height="84" rx="16" fill="#1e8e3e"/><rect x="128" y="124" width="36" height="28" rx="8" fill="#137333"/><circle cx="146" cy="138" r="6" fill="#fff"/></svg>
+  <svg viewBox="0 0 200 190" aria-hidden="true"><rect x="46" y="84" width="108" height="40" rx="8" style="fill:var(--color-accent-edge)"/><rect class="aba" x="40" y="90" width="120" height="38" rx="14" style="fill:var(--g-62)"/><g class="moeda m1"><circle cx="100" cy="70" r="17" style="fill:var(--color-accent-ink);stroke:var(--color-accent)" stroke-width="4"/><text x="100" y="76" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--color-accent-deep)" font-family="Roboto,Arial,sans-serif">R$</text></g><g class="moeda m2"><circle cx="78" cy="70" r="17" style="fill:var(--color-accent-ink);stroke:var(--color-accent)" stroke-width="4"/><text x="78" y="76" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--color-accent-deep)" font-family="Roboto,Arial,sans-serif">R$</text></g><g class="moeda m3"><circle cx="122" cy="70" r="17" style="fill:var(--color-accent-ink);stroke:var(--color-accent)" stroke-width="4"/><text x="122" y="76" text-anchor="middle" font-size="16" font-weight="700" style="fill:var(--color-accent-deep)" font-family="Roboto,Arial,sans-serif">R$</text></g><rect x="36" y="96" width="128" height="84" rx="16" style="fill:var(--color-accent)"/><rect x="128" y="124" width="36" height="28" rx="8" style="fill:var(--color-accent-deep)"/><circle cx="146" cy="138" r="6" style="fill:var(--color-accent-ink)"/></svg>
   <div class="nome">Minhas finanças</div>
 </div>
 <div id="gate" role="dialog" aria-modal="true" aria-labelledby="gateT">
   <div class="gbox">
-    <div class="glogo" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="5" y="12" width="30" height="21" rx="5" fill="#1e8e3e"/><rect x="7" y="8" width="26" height="9" rx="4" fill="#c8f0d2"/><text x="20" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#fff" font-family="system-ui,sans-serif">R$</text></svg></div>
+    <div class="glogo" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="5" y="12" width="30" height="21" rx="5" style="fill:var(--color-accent)"/><rect x="7" y="8" width="26" height="9" rx="4" style="fill:var(--color-accent-soft)"/><text x="20" y="28" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--color-accent-ink)" font-family="system-ui,sans-serif">R$</text></svg></div>
     <h1 id="gateT">Minhas finanças</h1>
     <p>Suas contas do mês num lugar só: quanto falta pagar, o que vence primeiro e o que está atrasado.</p>
     <button type="button" class="gbtn" id="gateEntrar"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.6 5.4 2.6 13.2l7.8 6.1C12.3 13.6 17.7 9.5 24 9.5z"/><path fill="#4285F4" d="M46.5 24.5c0-1.6-.1-3.1-.4-4.5H24v9h12.7c-.6 3-2.3 5.5-4.8 7.2l7.5 5.8c4.4-4 7.1-10 7.1-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-3-.8-4.7s.3-3.2.8-4.7l-7.8-6.1C.9 16.6 0 20.2 0 24s.9 7.4 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.5 0 11.9-2.1 15.9-5.8l-7.5-5.8c-2.1 1.4-4.8 2.3-8.4 2.3-6.3 0-11.7-4.1-13.6-9.8l-7.8 6.1C6.6 42.6 14.6 48 24 48z"/></svg>Entrar com Google</button>
-    <p class="gmsg" id="gateMsg" aria-live="polite">Carregando...</p>
+    <p class="gmsg" id="gateMsg" aria-live="polite">Carregando…</p>
     <small>Cada pessoa só vê os próprios dados.</small>
   </div>
 </div>
@@ -49,15 +50,15 @@
 </div>
 <main class="wrap">
   <header class="topo">
-    <div class="tl"><span class="logo" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="5" y="12" width="30" height="21" rx="5" fill="#fff"/><rect x="7" y="8" width="26" height="9" rx="4" fill="#c8f0d2"/><text x="17" y="28" text-anchor="middle" font-size="10" font-weight="700" fill="#137333" font-family="Roboto,Arial,sans-serif">R$</text><circle cx="30" cy="23" r="2.5" fill="#137333"/></svg></span><div><h1 id="hdTit">Minhas finanças</h1><p id="hdSub"></p></div><a class="anel" id="anel" href="#salario" aria-label="Salário"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="anT" cx="32" cy="32" r="27"/><circle class="anP" id="anelP" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="0 100"/></svg><b id="anelN" aria-hidden="true">0</b><span aria-hidden="true">Salário</span></a></div>
+    <div class="tl"><span class="logo" aria-hidden="true"><svg viewBox="0 0 40 40"><rect x="5" y="12" width="30" height="21" rx="5" style="fill:var(--color-accent-ink)"/><rect x="7" y="8" width="26" height="9" rx="4" style="fill:var(--color-accent-soft)"/><text x="17" y="28" text-anchor="middle" font-size="10" font-weight="700" style="fill:var(--color-accent-deep)" font-family="Roboto,Arial,sans-serif">R$</text><circle cx="30" cy="23" r="2.5" style="fill:var(--color-accent-deep)"/></svg></span><div><h1 id="hdTit">Minhas finanças</h1><p id="hdSub"></p></div><a class="anel" id="anel" href="#salario" aria-label="Salário"><svg viewBox="0 0 64 64" aria-hidden="true"><circle class="anT" cx="32" cy="32" r="27"/><circle class="anP" id="anelP" cx="32" cy="32" r="27" pathLength="100" stroke-dasharray="0 100"/></svg><b id="anelN" aria-hidden="true">0</b><span aria-hidden="true">Salário</span></a></div>
     <div class="kpis"><div><span>Gastos</span><b id="kG"></b></div><div><span>Salário</span><b id="kS"></b></div><div id="kDb"><span>Sobra</span><b id="kD"></b></div></div>
   </header>
   <div class="progbar">
     <nav class="abas" aria-label="Seções">
-      <a href="#despesas" data-s="despesas"><span class="ni" aria-hidden="true">💸</span><span class="nt">Despesas</span></a>
-      <a href="#devedores" data-s="devedores"><span class="ni" aria-hidden="true">🤝</span><span class="nt">Devedores</span></a>
-      <a href="#salario" data-s="salario"><span class="ni" aria-hidden="true">💰</span><span class="nt">Salário</span></a>
-      <a href="#painel" data-s="painel"><span class="ni" aria-hidden="true">📈</span><span class="nt">Painel</span></a>
+      <a href="#despesas" data-s="despesas"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M7 9.5v5M17 9.5v5"/></svg></span><span class="nt">Despesas</span></a>
+      <a href="#devedores" data-s="devedores"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5"/><path d="M16 5.5a3 3 0 0 1 0 5.5M17.5 14c1.7.6 2.7 2.4 3 5"/></svg></span><span class="nt">Devedores</span></a>
+      <a href="#salario" data-s="salario"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h13a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a2 2 0 0 1-2-2z"/><path d="M4 7.5 14 4l1.5 3.5"/><circle cx="16" cy="13.5" r="1.2"/></svg></span><span class="nt">Salário</span></a>
+      <a href="#painel" data-s="painel"><span class="ni" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4v16h16"/><path d="m7.5 15 3.5-4 3 2.5 5-6"/></svg></span><span class="nt">Painel</span></a>
     </nav>
   </div>
   <div class="perfis" id="perfis" role="group" aria-label="Perfis"></div>
@@ -69,12 +70,12 @@
         <div class="qhead"><b>Nova despesa</b><button type="button" class="xfecha" id="qX" aria-label="Fechar">✕</button></div>
         <label>Título<input id="qT" maxlength="60" placeholder="Ex.: Apartamento" autocomplete="off" autocorrect="off" autocapitalize="sentences" spellcheck="false"></label>
         <input id="qTv" type="hidden">
-        <div class="qesc" id="qEsc" hidden><span>O que quer colocar nesse título?</span><div class="qescb"><button type="button" data-qe="sub">➕ Criar subtítulo</button><button type="button" data-qe="val">💲 Valor</button></div></div>
-        <div class="qsuba" id="qSubA" hidden><span style="font-size:13px">Subtítulos <small class="dhint">Cada subtítulo tem o seu nome e o seu valor.</small></span><div id="qDs" class="dbox"></div><button type="button" class="dmais" id="qDa"><span class="dmi">＋</span> Outro subtítulo</button></div>
+        <div class="qesc" id="qEsc" hidden><span>O que quer colocar nesse título?</span><div class="qescb"><button type="button" data-qe="sub">Criar subtítulo</button><button type="button" data-qe="val">Valor</button></div></div>
+        <div class="qsuba" id="qSubA" hidden><span style="font-size:13px">Subtítulos <small class="dhint">Cada subtítulo tem o seu nome e o seu valor.</small></span><div id="qDs" class="dbox"></div><button type="button" class="dmais" id="qDa"><span class="dmi" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round"><path d="M12 5v14M5 12h14"/></svg></span> Outro subtítulo</button></div>
         <div class="qrow" id="qVr" hidden><label id="qVl">Valor por mês<input id="qV" type="number" step="0.01" placeholder="R$ 0,00"></label><label>Dia de vencimento<input id="qD" type="number" step="1" min="1" max="31" inputmode="numeric" placeholder="10"></label></div>
         <div class="qesc" id="qPq" hidden><span>Essa conta é parcelada?</span><div class="qescb"><button type="button" data-qp="1">Sim</button><button type="button" data-qp="0">Não</button></div></div>
         <div class="qparc" id="qParc" hidden>
-          <div class="qptit">📦 Parcelado <small>Tudo desta parte é sobre as parcelas.</small></div>
+          <div class="qptit">Parcelado <small>Tudo desta parte é sobre as parcelas.</small></div>
           <label>Tipo<select id="qTp"><option>Financiamento</option><option>Consórcio</option><option>Empréstimo</option><option>Cartão</option><option>Outro</option></select></label>
           <div class="qrow"><label>Total de parcelas<input id="qN" type="number" step="1" min="1" inputmode="numeric" placeholder="48"></label></div>
           <div class="qrow myr"><div class="myl">Começou em<span class="myp" data-my="qIni"></span></div><div class="myl">Termina em<span class="myp" data-my="qFim"></span></div></div>
@@ -89,7 +90,7 @@
   </section>
 
   <section id="s-devedores" hidden>
-    <div class="hero h-dev"><span class="ic" aria-hidden="true">🤝</span><small id="hVT"></small><b id="hVV"></b><div class="bar"><i id="hVB"></i></div><small class="bt" id="hVX"></small></div>
+    <div class="hero h-dev"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.5 19c.6-3 2.8-5 5.5-5s4.9 2 5.5 5"/><path d="M16 5.5a3 3 0 0 1 0 5.5M17.5 14c1.7.6 2.7 2.4 3 5"/></svg></span><small id="hVT"></small><b id="hVV"></b><div class="bar"><i id="hVB"></i></div><small class="bt" id="hVX"></small></div>
     <p class="lbl" style="margin:0 0 10px">Pessoas que devem dinheiro. Marque como pago quando acertarem.</p>
     <p class="aviso soTodos">Aqui aparecem os devedores de todos os perfis. Escolha um perfil para adicionar.</p>
     <form class="row soPerfil" id="fDev">
@@ -103,7 +104,7 @@
   </section>
 
   <section id="s-salario" hidden>
-    <div class="hero h-sal"><span class="ic" aria-hidden="true">💰</span><small id="hST"></small><b id="hSV"></b><div class="bar"><i id="hSB"></i></div><small class="bt" id="hSX"></small></div>
+    <div class="hero h-sal"><span class="ic" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7.5h13a3 3 0 0 1 3 3v6a3 3 0 0 1-3 3H6a2 2 0 0 1-2-2z"/><path d="M4 7.5 14 4l1.5 3.5"/><circle cx="16" cy="13.5" r="1.2"/></svg></span><small id="hST"></small><b id="hSV"></b><div class="bar"><i id="hSB"></i></div><small class="bt" id="hSX"></small></div>
     <p class="aviso soTodos">Os números somam as rendas de todos os perfis. Escolha um perfil para cadastrar.</p>
     <div class="stats">
       <div class="stat k5"><div class="ct" id="salTit">Salário do mês</div><div class="big" id="salTot"></div></div>
@@ -148,17 +149,17 @@
 
 <button type="button" class="fab" id="fab" aria-label="Mais opções" aria-haspopup="menu" aria-expanded="false">+</button>
 <div class="fabmenu" id="fabMenu" role="menu" hidden>
-  <button type="button" role="menuitem" id="fNovo"><span class="fmi" aria-hidden="true">📝</span><span class="fmt">Nova despesa</span></button>
-  <button type="button" role="menuitem" id="fOff"><span class="fmi" aria-hidden="true">🦖</span><span class="fmt">Salvar para usar sem internet</span></button>
-  <button type="button" role="menuitem" id="fIns"><span class="fmi" aria-hidden="true">📲</span><span class="fmt">Adicionar app na tela inicial</span></button>
-  <button type="button" role="menuitem" id="fNotif" hidden><span class="fmi" aria-hidden="true">🔔</span><span class="fmt">Ativar notificações</span></button>
-  <button type="button" role="menuitem" id="fRap" hidden><span class="fmi" aria-hidden="true">⚡</span><span class="fmt">Lançamento rápido</span></button>
-  <button type="button" role="menuitem" id="fDividir" hidden><span class="fmi" aria-hidden="true">➗</span><span class="fmt">Dividir conta</span></button>
-  <button type="button" role="menuitem" id="fBus" hidden><span class="fmi" aria-hidden="true">🔎</span><span class="fmt">Buscar</span></button>
-  <button type="button" role="menuitem" id="fUndo" hidden><span class="fmi" aria-hidden="true">↩️</span><span class="fmt">Desfazer</span></button>
-  <button type="button" role="menuitem" id="fCsv" hidden><span class="fmi" aria-hidden="true">📤</span><span class="fmt">Exportar o mês (planilha)</span></button>
-  <button type="button" role="menuitem" id="fCfg"><span class="fmi" aria-hidden="true">⚙️</span><span class="fmt">Configurações</span></button>
-  <button type="button" role="menuitem" id="fRel"><span class="fmi" aria-hidden="true">📊</span><span class="fmt">Relatório geral das minhas contas</span></button>
+  <button type="button" role="menuitem" id="fNovo"><span class="fmi" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="fmt">Nova despesa</span></button>
+  <button type="button" role="menuitem" id="fOff"><span class="fmi" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 15a5 5 0 0 1 1-9.8A6 6 0 0 1 16.6 6 4.5 4.5 0 0 1 19 14.6"/><path d="M12 11v8m-3-3 3 3 3-3"/></svg></span><span class="fmt">Salvar para usar sem internet</span></button>
+  <button type="button" role="menuitem" id="fIns"><span class="fmi" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M12 8v6m-2.5-2.5L12 14l2.5-2.5M10.5 18h3"/></svg></span><span class="fmt">Adicionar app na tela inicial</span></button>
+  <button type="button" role="menuitem" id="fNotif" hidden><span class="fmi" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20.5a2 2 0 0 0 4 0"/></svg></span><span class="fmt">Ativar notificações</span></button>
+  <button type="button" role="menuitem" id="fRap" hidden><span class="fmi" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13 3 5 13.5h6L10 21l8-10.5h-6z"/></svg></span><span class="fmt">Lançamento rápido</span></button>
+  <button type="button" role="menuitem" id="fDividir" hidden><span class="fmi" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="6" r="1.3"/><circle cx="12" cy="18" r="1.3"/><path d="M5 12h14"/></svg></span><span class="fmt">Dividir conta</span></button>
+  <button type="button" role="menuitem" id="fBus" hidden><span class="fmi" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m20 20-4.5-4.5"/></svg></span><span class="fmt">Buscar</span></button>
+  <button type="button" role="menuitem" id="fUndo" hidden><span class="fmi" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></svg></span><span class="fmt">Desfazer</span></button>
+  <button type="button" role="menuitem" id="fCsv" hidden><span class="fmi" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 15V4m-4 4 4-4 4 4"/><path d="M5 13v5a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-5"/></svg></span><span class="fmt">Exportar o mês (planilha)</span></button>
+  <button type="button" role="menuitem" id="fCfg"><span class="fmi" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg></span><span class="fmt">Configurações</span></button>
+  <button type="button" role="menuitem" id="fRel"><span class="fmi" aria-hidden="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M10 20V5M15 20v-7M20 20V8"/></svg></span><span class="fmt">Relatório geral das minhas contas</span></button>
 </div>
 
 
@@ -170,8 +171,8 @@
       <input id="ajVp" type="hidden">
       <div class="ajvw" id="ajVw"><label id="ajVl"><span id="ajVlT">Valor</span><input id="ajV" type="text" inputmode="numeric" data-brl="1" autocomplete="off" placeholder="R$ 0,00"></label><small class="dhint" id="ajVh"></small></div>
       <div class="ajvw"><label>Dia que vence<input id="ajDia" type="number" min="1" max="31" step="1" inputmode="numeric" autocomplete="off" placeholder="Ex.: 10"></label><small class="dhint">Aparece no cartão como "Vence dia" e entra nos avisos e no calendário.</small></div>
-      <div style="display:grid;gap:6px"><span>Subtítulos <small class="dhint">Sem nome, o valor fica no próprio título.</small></span><div id="ajDs" class="dbox"></div><button type="button" class="dmais" id="ajDa"><span class="dmi">⤵</span> Criar novo subtítulo</button></div>
-      <div class="icw"><label>Ícone<input name="ic" maxlength="8" placeholder="Ex.: 🏠"></label><button type="button" class="icab" id="icAb">😀 Ver todos os ícones</button><div class="icp" id="icP" hidden></div></div>
+      <div style="display:grid;gap:6px"><span>Subtítulos <small class="dhint">Sem nome, o valor fica no próprio título.</small></span><div id="ajDs" class="dbox"></div><button type="button" class="dmais" id="ajDa"><span class="dmi" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round"><path d="M12 5v14M5 12h14"/></svg></span> Criar novo subtítulo</button></div>
+      <div class="icw"><label>Ícone<input name="ic" maxlength="8" placeholder="Ex.: 🏠"></label><button type="button" class="icab" id="icAb">Ver todos os ícones</button><div class="icp" id="icP" hidden></div></div>
       <div><div class="lbl" style="margin-bottom:6px">Cor</div><div class="cores" id="ajCores"></div></div>
       <div><div class="lbl" style="margin-bottom:6px">Comprovante de <span id="ajMes"></span></div><div id="ajComp"></div><input type="file" name="comp" accept="image/*" style="margin-top:6px"></div>
       <div class="acoes"><button type="button" id="xAj">Cancelar</button><button class="pri">Salvar</button></div>
@@ -195,7 +196,7 @@
 
 <dialog id="dBus">
   <div class="dh"><h2>Buscar</h2><button type="button" class="mx" id="xBus" aria-label="Fechar">×</button></div>
-  <input id="busQ" type="search" placeholder="Título, subtítulo, devedor, renda" aria-label="Buscar" style="width:100%;font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border:1px solid #c7c7c7;border-radius:10px">
+  <input id="busQ" type="search" placeholder="Título, subtítulo, devedor, renda" aria-label="Buscar" style="width:100%;font:inherit;font-size:16px;min-height:44px;padding:6px 12px;border:1px solid var(--color-rule-2);border-radius:10px">
   <div class="bres" id="busR" aria-live="polite"></div>
 </dialog>
 
@@ -229,22 +230,22 @@
     <div><h3>Aparência</h3><label class="ckb"><input type="checkbox" id="cEsc"> Modo escuro</label><div id="tzW" hidden><p class="tzd">Modelos do modo escuro: cada um muda as cores e a letra.</p><div class="tzs" id="tzs"><button type="button" data-tz="" aria-pressed="false"><i style="background:linear-gradient(135deg,#121513 50%,#1e8e3e 50%)"></i>Verde (padrão)</button><button type="button" data-tz="azul" aria-pressed="false"><i style="background:linear-gradient(135deg,#0e1320 50%,#2f6fe0 50%)"></i>Noite azul</button><button type="button" data-tz="roxo" aria-pressed="false"><i style="background:linear-gradient(135deg,#130f20 50%,#7c4dde 50%)"></i>Roxo</button><button type="button" data-tz="preto" aria-pressed="false"><i style="background:linear-gradient(135deg,#000 50%,#0f8f80 50%)"></i>Preto total</button><button type="button" data-tz="cafe" aria-pressed="false"><i style="background:linear-gradient(135deg,#16110c 50%,#b86f1f 50%)"></i>Café</button><button type="button" data-tz="vinho" aria-pressed="false"><i style="background:linear-gradient(135deg,#190e11 50%,#b23a55 50%)"></i>Vinho</button></div></div></div>
     <div id="cNuvem"><h3>Conta Google</h3><p id="nvTxt">Entre com o Google para guardar seus dados na nuvem e abrir em qualquer aparelho.</p>
       <div class="row2"><button type="button" class="pri" id="nvEntrar">Entrar com Google</button><button type="button" id="nvSair" hidden>Sair</button></div></div>
-    <div id="cNotif" hidden><h3>📲 Notificações no celular</h3>
+    <div id="cNotif" hidden><h3>Notificações no celular</h3>
       <p class="tzd" id="cNotifTxt" role="status"></p>
       <div class="row2" style="margin-top:8px"><button type="button" class="pri" id="cNotifOn" hidden>Ativar notificações</button><button type="button" id="cNotifOff" hidden>Desligar neste aparelho</button></div>
       <button type="button" id="cNotifTeste" hidden style="margin-top:8px">Mandar uma de teste agora</button></div>
     <div><button type="button" id="cRefaz">Ver o tutorial de novo</button><button type="button" id="cTeste" hidden>Teste</button></div>
     <div><h3>Usar sem internet</h3><p>O site fica guardado no celular e abre mesmo sem internet. O que você mudar sem internet fica salvo aqui e vai para a nuvem sozinho quando a internet voltar.</p>
       <p class="offst" id="offSt" role="status"></p>
-      <button type="button" class="pri" id="offBx">🦖 Deixar pronto para usar sem internet</button>
+      <button type="button" class="pri" id="offBx">Deixar pronto para usar sem internet</button>
       <details class="offmais"><summary>Cópia em arquivo (opcional)</summary><p>Para passar os dados para outro aparelho sem a conta Google.</p>
-      <div class="row2"><button type="button" id="cBk">💾 Salvar cópia</button><label class="btn" style="display:inline-flex;align-items:center">📂 Abrir cópia<input type="file" id="cRs" accept="application/json,.json" hidden></label></div>
+      <div class="row2"><button type="button" id="cBk">Salvar cópia</button><label class="btn" style="display:inline-flex;align-items:center">Abrir cópia<input type="file" id="cRs" accept="application/json,.json" hidden></label></div>
       <div id="cRsOk" class="row2" hidden style="margin-top:8px"><span id="cRsTxt"></span><button type="button" class="pri" id="cRsSim">Trocar meus dados</button><button type="button" id="cRsNao">Cancelar</button></div></details></div>
     <div hidden><h3>Senha ou digital</h3><p id="cPinTxt"></p>
       <form id="fPin" class="row2"><input name="a" type="password" inputmode="numeric" pattern="[0-9]{4,8}" maxlength="8" placeholder="Nova senha (4 a 8 números)" aria-label="Nova senha" autocomplete="new-password" required style="width:200px"><input name="b" type="password" inputmode="numeric" maxlength="8" placeholder="Repita" aria-label="Repita a senha" autocomplete="new-password" required style="width:110px"><button class="pri">Salvar senha</button></form>
-      <div class="row2" style="margin-top:8px"><button type="button" id="cBio" hidden>👆 Usar digital ou rosto</button><button type="button" class="del" id="cPinOff" hidden>Tirar senha</button></div>
+      <div class="row2" style="margin-top:8px"><button type="button" id="cBio" hidden>Usar digital ou rosto</button><button type="button" class="del" id="cPinOff" hidden>Tirar senha</button></div>
       <small id="cPinMsg" role="status"></small></div>
-    <div><h3>Instalar no celular</h3><p id="cInsTxt">No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início". No Android: menu ⋮ e "Instalar app" ou "Adicionar à tela inicial". No computador: ícone de instalar na barra de endereço do Chrome ou do Edge.</p><button type="button" class="pri" id="cIns" hidden>📲 Instalar agora</button></div>
+    <div><h3>Instalar no celular</h3><p id="cInsTxt">No iPhone: toque em Compartilhar e depois em "Adicionar à Tela de Início". No Android: menu ⋮ e "Instalar app" ou "Adicionar à tela inicial". No computador: ícone de instalar na barra de endereço do Chrome ou do Edge.</p><button type="button" class="pri" id="cIns" hidden>Instalar agora</button></div>
   </div>
 </dialog>
 
@@ -252,7 +253,7 @@
   <h2 id="lockT">Minhas finanças</h2>
   <p>Digite sua senha para abrir.</p>
   <form id="fLock" style="display:grid;gap:10px;justify-items:center"><input id="lockP" type="password" inputmode="numeric" maxlength="8" aria-label="Senha" autocomplete="current-password"><button class="pri">Entrar</button></form>
-  <button type="button" id="lockBio" hidden>👆 Entrar com digital ou rosto</button>
+  <button type="button" id="lockBio" hidden>Entrar com digital ou rosto</button>
   <small id="lockMsg" role="alert"></small>
 </div>
 
@@ -263,9 +264,9 @@
   <div class="acoes"><button type="button" id="onbVolta">Voltar</button><button type="button" class="pri" id="onbVai">Próximo</button></div>
 </dialog>
 
-<div class="instb" id="instB" hidden role="dialog" aria-labelledby="instBT"><span class="logo" aria-hidden="true"><img src="icon-192.png" alt="" width="40" height="40"></span><div><b id="instBT">Coloque na tela do celular</b><p id="instBD">Abre como um aplicativo, com o ícone da carteira.</p><div class="row2"><button type="button" class="pri" id="instBOk">📲 Adicionar à tela inicial</button><button type="button" id="instBNao">Agora não</button></div></div></div>
-<div class="instb" id="notifB" hidden role="dialog" aria-labelledby="notifBT"><span class="logo" aria-hidden="true"><img src="icon-192.png" alt="" width="40" height="40"></span><div><b id="notifBT">Quer um lembrete à noite?</b><p id="notifBD">Se você não anotar nada no dia, o Minhas finanças te chama às 20h, com o seu nome. Só chega se você aceitar.</p><div class="row2"><button type="button" class="pri" id="notifBOk">🔔 Ativar notificações</button><button type="button" id="notifBNao">Agora não</button></div></div></div>
-<div id="instG" hidden role="dialog" aria-modal="true" aria-labelledby="igT"><div class="igseta" aria-hidden="true"><svg viewBox="0 0 56 84"><path d="M28 2 L54 34 H38 V82 H18 V34 H2 Z" fill="#fff"/></svg></div><div class="igbox"><p class="ign" id="igN"></p><video id="igVid" hidden controls playsinline muted preload="none" style="width:100%;max-height:260px;border-radius:12px;background:#000;margin:0 0 10px"></video><h2 id="igT"></h2><p id="igD"></p><div class="igmenu" id="igMenu" hidden></div><div class="igbt"><button type="button" id="igVolta">Fechar</button><button type="button" class="pri" id="igVai">Próximo</button></div></div></div>
+<div class="instb" id="instB" hidden role="dialog" aria-labelledby="instBT"><span class="logo" aria-hidden="true"><img src="icon-192.png" alt="" width="40" height="40"></span><div><b id="instBT">Coloque na tela do celular</b><p id="instBD">Abre como um aplicativo, com o ícone da carteira.</p><div class="row2"><button type="button" class="pri" id="instBOk">Adicionar à tela inicial</button><button type="button" id="instBNao">Agora não</button></div></div></div>
+<div class="instb" id="notifB" hidden role="dialog" aria-labelledby="notifBT"><span class="logo" aria-hidden="true"><img src="icon-192.png" alt="" width="40" height="40"></span><div><b id="notifBT">Quer um lembrete à noite?</b><p id="notifBD">Se você não anotar nada no dia, o Minhas finanças te chama às 20h, com o seu nome. Só chega se você aceitar.</p><div class="row2"><button type="button" class="pri" id="notifBOk">Ativar notificações</button><button type="button" id="notifBNao">Agora não</button></div></div></div>
+<div id="instG" hidden role="dialog" aria-modal="true" aria-labelledby="igT"><div class="igseta" aria-hidden="true"><svg viewBox="0 0 56 84"><path d="M28 2 L54 34 H38 V82 H18 V34 H2 Z" style="fill:var(--color-accent-ink)"/></svg></div><div class="igbox"><p class="ign" id="igN"></p><video id="igVid" hidden controls playsinline muted preload="none" style="width:100%;max-height:260px;border-radius:12px;background:var(--n-11);margin:0 0 10px"></video><h2 id="igT"></h2><p id="igD"></p><div class="igmenu" id="igMenu" hidden></div><div class="igbt"><button type="button" id="igVolta">Fechar</button><button type="button" class="pri" id="igVai">Próximo</button></div></div></div>
 <div class="toast" id="toast" hidden role="status"><span id="toastT"></span><button type="button" id="toastU">Desfazer</button></div>
 
 <dialog id="dRel">
@@ -278,7 +279,7 @@
   <div class="dh"><h2 id="mTitle"></h2><button type="button" class="mx" id="xMenu" aria-label="Fechar">×</button></div>
   <div class="opcoes">
     <button type="button" class="pri" id="mSub">＋ Inserir subtítulo</button>
-    <button type="button" id="mAj">⚙️ Ajustes do título</button>
+    <button type="button" id="mAj">Ajustes do título</button>
     <button type="button" class="del" id="mDel">Excluir título</button>
   </div>
   <div id="mSubs"></div>
@@ -324,11 +325,11 @@
   <form id="fNew">
     <div class="dh" style="display:flex;justify-content:space-between;align-items:center"><h2>Nova despesa</h2><button type="button" class="xfecha" id="newX" aria-label="Fechar sem salvar">✕</button></div>
     <div style="display:grid;gap:14px">
-      <label class="lbl soTodos" style="display:grid;gap:4px">Perfil<select name="perfil" id="selPerfil" style="font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border:1px solid #c7c7c7;border-radius:8px;background:#fff"></select></label>
-      <div class="lbl" style="display:grid;gap:6px">Escolha várias de uma vez<span style="font-weight:400;font-size:13px;color:#777">Toque nas despesas e já coloque o valor de cada uma.</span><div id="nMulti"></div></div>
-      <div class="lbl" style="font-size:13px;color:#777">Ou crie uma com o nome que quiser:</div>
+      <label class="lbl soTodos" style="display:grid;gap:4px">Perfil<select name="perfil" id="selPerfil" style="font:inherit;font-size:16px;min-height:42px;padding:6px 10px;border:1px solid var(--color-rule-2);border-radius:8px;background:var(--color-surface)"></select></label>
+      <div class="lbl" style="display:grid;gap:6px">Escolha várias de uma vez<span style="font-weight:400;font-size:13px;color:var(--color-muted)">Toque nas despesas e já coloque o valor de cada uma.</span><div id="nMulti"></div></div>
+      <div class="lbl" style="font-size:13px;color:var(--color-muted)">Ou crie uma com o nome que quiser:</div>
       <label class="lbl" style="display:grid;gap:4px">Nome da despesa<input name="nome" placeholder="Ex.: Mercado"></label>
-      <div class="lbl" style="display:grid;gap:6px">Subtítulos (opcional)<div id="newDs" class="dbox"></div><button type="button" class="dmais" id="newDa"><span class="dmi">⤵</span> Criar novo subtítulo</button></div>
+      <div class="lbl" style="display:grid;gap:6px">Subtítulos (opcional)<div id="newDs" class="dbox"></div><button type="button" class="dmais" id="newDa"><span class="dmi" aria-hidden="true"><svg viewBox="0 0 24 24" width="14" height="14" style="fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round"><path d="M12 5v14M5 12h14"/></svg></span> Criar novo subtítulo</button></div>
       <div class="tipo" role="radiogroup" aria-label="Tipo de despesa"><label><input type="radio" name="tipo" value="comum" checked><span>Comum</span></label><label><input type="radio" name="tipo" value="parc"><span>Parcelado</span></label><label><input type="radio" name="tipo" value="cart"><span>Cartão de crédito</span></label></div>
       <div class="passo" data-t="parc" hidden>
         <p>Financiamento, empréstimo, consórcio ou compra parcelada. Eu lanço todas as parcelas, nos meses que já passaram e nos que vêm.</p>
@@ -360,7 +361,7 @@
   </form>
 </dialog>
 
-<script src="app.js?v=59" defer></script>
-<script type="module" src="nuvem.js?v=59"></script>
+<script src="app.js?v=60" defer></script>
+<script type="module" src="nuvem.js?v=60"></script>
 </body>
 </html>
